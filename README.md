@@ -81,3 +81,9 @@ Grok dove's sharpest next test — see
 [`joint-gain-test/`](joint-gain-test/README.md). Gain-conditioning
 rescues dynamic gain but does not beat fixed g at equal compute.
 Surprise-timed plasticity remains the only equal-compute winner.
+
+## PF-J2 surprise confirmation (2026-12-26)
+
+See [`pf-j2-surprise-confirmation/`](pf-j2-surprise-confirmation/README.md)
+and the falsification ledger. Surprise timing confirmed on unfamiliar
+distributions: ~97% of continuous performance at ~22% of updates.
