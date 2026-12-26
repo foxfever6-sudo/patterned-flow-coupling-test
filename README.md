@@ -60,3 +60,9 @@ the exact peak location moves with task/setup, and the per-energy ratio
 shift is partly arithmetic, so proper iso-energy needs a fixed-budget
 comparison. Honest claim: adaptive memory peaks at intermediate coupling,
 wherever intermediate sits for that system.
+
+## Dynamic-gain test (2026-12-26)
+
+Grok (Dove) ran dynamic-gain vs fixed gain at equal compute — see
+[`dynamic-gain-test/`](dynamic-gain-test/README.md). Pure dynamic gain
+triggered Paper 4's Falsifier 4; surprise-gated readout precision held.
