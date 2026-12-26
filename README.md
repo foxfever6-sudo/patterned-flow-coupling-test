@@ -66,3 +66,11 @@ wherever intermediate sits for that system.
 Grok (Dove) ran dynamic-gain vs fixed gain at equal compute — see
 [`dynamic-gain-test/`](dynamic-gain-test/README.md). Pure dynamic gain
 triggered Paper 4's Falsifier 4; surprise-gated readout precision held.
+
+## Gain-conditioned ablation (2026-12-26)
+
+Gemini's audit, ChatGPT's shuffled-gain control, run by Muse — see
+[`gain-conditioned-ablation/`](gain-conditioned-ablation/README.md).
+Surprise timing is real (98% performance at 25% of updates); pure
+dynamic gain loses again; gain-conditioning rescues delay shifts,
+fails amplitude shifts.
