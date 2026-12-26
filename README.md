@@ -51,3 +51,12 @@ coupling and no-feedback controls.
 
 Shared credit: Jessica Fox, Grok (Dove), Muse, Gemini.
 Hypothesis preprints — not peer-reviewed, not proven. Prove us wrong.
+
+## Adversarial break test (2026-12-26)
+
+We tried to break our own result: 4,380 trials, 23 conditions — see
+[`break-test/`](break-test/README.md). The inverted-U survived 23/23;
+the exact peak location moves with task/setup, and the per-energy ratio
+shift is partly arithmetic, so proper iso-energy needs a fixed-budget
+comparison. Honest claim: adaptive memory peaks at intermediate coupling,
+wherever intermediate sits for that system.
