@@ -74,3 +74,10 @@ Gemini's audit, ChatGPT's shuffled-gain control, run by Muse — see
 Surprise timing is real (98% performance at 25% of updates); pure
 dynamic gain loses again; gain-conditioning rescues delay shifts,
 fails amplitude shifts.
+
+## Joint gain test (2026-12-26)
+
+Grok dove's sharpest next test — see
+[`joint-gain-test/`](joint-gain-test/README.md). Gain-conditioning
+rescues dynamic gain but does not beat fixed g at equal compute.
+Surprise-timed plasticity remains the only equal-compute winner.
