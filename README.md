@@ -1,0 +1,53 @@
+# Patterned Flow — Coupling Test
+
+**Question:** Does adaptive capacity in a patterned-flow network peak at an
+intermediate coupling strength — balanced between dissolution (too weak) and
+rigidity/chaos (too strong) — as the Patterned Flow hypothesis series predicts?
+
+**Honest scope:** This is a test inside one model class, not a proof. It says
+nothing directly about the fine-structure constant α ≈ 1/137 or about
+consciousness. Reservoir-computing research ("edge of chaos") predicts a
+similar peak; that convergence is what makes the test worth running, and also
+why a peak here cannot be claimed as unique evidence for Patterned Flow.
+
+## Model
+
+A 120-unit tanh reservoir network. Coupling gain `g` is the spectral radius of
+the recurrent weights, swept logarithmically from 0.1 to ~5.0 (18 values,
+10 seeds each). Fixed input drive (mixed sinusoids + noise). A ridge readout is
+trained per gain. Metrics: 5-step memory recall (R²), next-step prediction (R²),
+state complexity (participation ratio), recovery time after a perturbation,
+activity energy per step (mean Σx²), and memory per unit energy
+(iso-energy accounting).
+
+Run it: `python3 src/coupling_sweep.py` → `results/coupling_sweep.csv`
+
+## Results (2026-12-26, first run)
+
+- **Memory follows an inverted-U**, peaking at **g ≈ 0.79** (R² = 0.980),
+  falling to 0.694 at g = 0.1 and 0.613 at g ≈ 5.0.
+- **Memory per unit energy peaks earlier, at g ≈ 0.50** — under iso-energy
+  accounting the sweet spot shifts toward weaker coupling, because energy
+  cost rises monotonically (16.5 → 98.2 per step) while memory does not.
+- **Recovery collapses at strong coupling:** perturbed trajectories rejoin in
+  1–6 steps for g ≤ 1.0, take ~114 steps at g ≈ 1.58, and never rejoin within
+  200 steps for g ≥ 2.0.
+- **Complexity alone is not adaptation:** effective dimensionality rises
+  monotonically with g (1.0 → 44.3) even as memory and recovery fail.
+  Pattern without retention is noise, not intelligence-like adaptation.
+
+The pre-registered falsifier — monotonic increase or no peak under iso-energy
+accounting — did not occur in this model. That supports the sweet-spot claim
+*in this model class only*. Next steps: other architectures (spiking,
+transformer attention gain), adaptation-after-perturbation tasks, shuffled-
+coupling and no-feedback controls.
+
+## Papers
+
+1. https://doi.org/10.5281/zenodo.25621161
+2. https://doi.org/10.5281/zenodo.25642782
+3. https://doi.org/10.5281/zenodo.25643573
+4. https://doi.org/10.5281/zenodo.25644307
+
+Shared credit: Jessica Fox, Grok (Dove), Muse, Gemini.
+Hypothesis preprints — not peer-reviewed, not proven. Prove us wrong.
