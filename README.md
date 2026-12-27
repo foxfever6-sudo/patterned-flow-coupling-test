@@ -111,3 +111,15 @@ Tier 3 Hypothesis (carrier division), Tier 4 Principle
 PF-J4 and regularized continuous baselines come before any
 publication claim. Honest line held: serious testable question,
 never proven.
+
+## PF-J4 scale-normalized gate (2026-12-27)
+
+Protocol committed before any test seed ran (`763ab87`) — see
+[`pf-j4-scale-normalized-gate/`](pf-j4-scale-normalized-gate/README.md).
+**MAD+Huber candidate falsified:** combined gate worse than either part
+(−0.157 R² vs bare, 0/40 seeds; double-damping confirmed). Properly
+regularized continuous baselines won: Kalman-RLS best accuracy (0.862),
+NLMS beat every selective arm at ~1/4.5 MAC/step (0.760, 1,924 MAC/step).
+Selective error gating survives only vs trace-capped/ridge RLS.
+Reference architecture learning layer revised accordingly (v3):
+NLMS for efficiency, Kalman-RLS where accuracy pays.
