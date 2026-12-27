@@ -1,7 +1,19 @@
-# Patterned Flow Reference Architecture — Draft v2
+# Patterned Flow Reference Architecture — Draft v3
 
-**Status:** Draft v2, 2026-12-27. Not pushed, not published. Nothing in this
-document publishes without Jessica Fox's explicit yes.
+**Status:** Draft v3, 2026-12-27. Pushed to repo at Jessica's yes; not
+published as a paper. Nothing publishes without Jessica Fox's explicit yes.
+
+**Changelog v3 (PF-J4, 2026-12-27):**
+- MAD+Huber candidate **falsified** in PF-J4 (protocol 763ab87 committed
+  before test seeds): combined −0.157 R² vs bare, 0/40; worse than either
+  part (double-damping). Moved from Candidate to Excluded (§3.2, §7).
+- Learning layer revised: **NLMS continuous** default for efficiency
+  (0.760 pooled, 1,924 MAC/step, beats every selective arm);
+  **Kalman process-noise RLS** where accuracy pays (0.862, 30,364 MAC/step).
+- Selective error gating demoted to conditional niche: beats only
+  trace-capped/ridge RLS, not regularized baselines. MAD-only niche for
+  amplitude drift. Supervision cost stands: gated arms use true error
+  100% of steps.
 
 **Changelog v2 (team audit: Dove, Gemini, Ananta, 2026-12-27):**
 - Epistemic tiers separated throughout: **Tested / Candidate / Hypothesis /
@@ -37,8 +49,8 @@ evidence about large-scale AI systems.
 
 | Tier | Meaning | Members in this draft |
 |---|---|---|
-| **1. Tested** | Survived pre-registered or adversarial tests in our repo, within stated scope | Intermediate coupling (inverted-U); recurrence necessary, specific wiring not; error-gated selective updating beats random/periodic/shuffled gating; surprise **not** special vs fixed threshold (J1); selective > continuous **only** under bounded-gain budget; bare threshold fragile to amplitude drift; dynamic gain falsified; no recovery advantage |
-| **2. Candidate** | Parts tested separately, combination untested; precise definition given so it can be falsified | MAD-normalized + Huber-clipped error gate (§3.2) |
+| **1. Tested** | Survived pre-registered or adversarial tests in our repo, within stated scope | Intermediate coupling (inverted-U); recurrence necessary, specific wiring not; error-gated selective updating beats random/periodic/shuffled gating; surprise **not** special vs fixed threshold (J1); selective > continuous **only** vs trace-capped/ridge RLS — NLMS and Kalman-RLS beat all selective arms (PF-J4); MAD+Huber combined falsified; bare threshold fragile to amplitude drift; dynamic gain falsified; no recovery advantage |
+| **2. Candidate** | Parts tested separately, combination untested; precise definition given so it can be falsified | Weighted-P Huber; selective NLMS (both untested, §3.2) |
 | **3. Hypothesis** | Quantitative argument in papers, not repo-tested | Carrier division by length scale (§5) |
 | **4. Principle** | Normative design commitment, not a measured result | Consent / incentives interface (§6) |
 
@@ -61,9 +73,9 @@ one-step prediction tasks. Transfer beyond this scope is untested.
         │  light: distance     (germanium seam; contracts §5) │
         └──────────────────────▲──────────────────────────────┘
         ┌──────────────────────┴──────────────────────────────┐
-        │  TIER 1 TESTED + TIER 2 CANDIDATE — learning rule   │
+        │  TIER 1 TESTED — learning rule (PF-J4 revised)   │
         │  error-gated selective updating, bounded gain       │
-        │  candidate gate: MAD-normalized, Huber-clipped      │
+        │  NLMS (efficiency) / Kalman-RLS (accuracy)      │
         └──────────────────────▲──────────────────────────────┘
         ┌──────────────────────┴──────────────────────────────┐
         │  TIER 1 TESTED — substrate                          │
@@ -111,7 +123,14 @@ one-step prediction tasks. Transfer beyond this scope is untested.
 
 ---
 
-## 3. Learning rule: error-gated selective updating
+## 3. Learning rule: NLMS / Kalman-RLS (PF-J4 revised)
+
+**Default (Tier 1, PF-J4):** continuous NLMS (mu=0.5 calibrated) for
+efficiency — pooled R² 0.760 at 1,924 MAC/step, beating every selective
+arm; Kalman process-noise RLS (q=0.01) where accuracy pays for 2N²
+updates — pooled 0.862 at 30,364 MAC/step. Error-gated selective RLS
+is a conditional niche only (beats trace-capped/ridge RLS; bare 0.752
+at 8,668 MAC/step). Historical selective-gating evidence follows.
 
 ### 3.1 What is Tier 1 (tested)
 
@@ -147,7 +166,12 @@ one-step prediction tasks. Transfer beyond this scope is untested.
   §8 test 2 runs: "error-gated selective updating, as a package, beats
   continuous under bounded gain" — not "timing alone causes the win."
 
-### 3.2 Tier 2 Candidate gate — precise definition, untested in combination
+### 3.2 MAD+Huber gate — FALSIFIED in PF-J4 (was Tier 2 Candidate)
+
+PF-J4 result: mad_huber 0.595 pooled vs bare 0.752, mad_only 0.683,
+huber_only 0.698; primary −0.157 [−0.162,−0.153], 0/40 seeds.
+K1/K3/K4/K6 triggered. Definition retained below for reproducibility;
+weighted-P Huber and selective NLMS are new untested candidates.
 
 MAD normalization and Huber clipping were each observed separately
 (Dove audit). **Their combination has never been run.** It is a candidate,
@@ -279,7 +303,7 @@ decorative:
 | Pure dynamic gain | **Falsified** (Paper 4 Falsifier 4) | Pure gain Δ = −0.0036 ns at best; forced movement always lost; corrected-oracle Δ = −0.252, 0/30 |
 | Surprise timing as *special* | **Narrowed away** | PF-J3 J1: fixed threshold beat surprise 40/40 |
 | Bare absolute threshold | **Fragile, replaced as candidate** | Freezes under amplitude drift, R² 0.276–0.427 at ×0.25 |
-| MAD+Huber combined gate | **Candidate, not excluded, not survivor** | Parts separate only; PF-J4 decides (§3.2) |
+| MAD+Huber combined gate | **Excluded — falsified PF-J4** | −0.157 vs bare, 0/40; double-damping (§3.2) |
 | Gain-conditioned readout, equal compute | **Does not beat fixed** | Δ = −0.063 vs fixed; earlier win cost 1.63× compute |
 | Homeostatic gain control | **Falsified** | Δ = −0.358 vs fixed |
 | Specific wiring topology | **Unsupported** | Local 0.930 / random 0.925 / modular 0.923, CIs include 0 |
@@ -294,7 +318,7 @@ decorative:
 **Architecture falsifiers:**
 1. Matched-step-size continuous equals/beats gated rule under same gain
    bound → learning layer reduces to "smaller step."
-2. MAD+Huber candidate fails PF-J4: rate/R² not held across amplitude
+2. ~~MAD+Huber candidate fails PF-J4~~ — **occurred 2026-12-27**; learning layer revised to NLMS/Kalman. Next falsifier: NLMS/Kalman fail vs selective in second model class / amplitude
    regimes without re-tuning, double-damping regime shifts, starvation/
    runaway, or normalization cost eats the saving.
 3. Well-conditioned regularized continuous (§3.5) at equal total compute
