@@ -137,3 +137,14 @@ no inverted-U in grid (monotonic to g=2.25, peak 0.117); transfer
 unshown, not disproven — wider gain grid needs a new protocol.
 Online: Kalman top in linear, selective close niche; NLMS
 efficiency did not transfer here.
+
+## PF-J6 gated Kalman (2026-12-27)
+
+Protocol committed before any test seed ran (`ae53c56`) — see
+[`pf-j6-gated-kalman/`](pf-j6-gated-kalman/README.md).
+**Gated Kalman falsified as stated:** pooled R² 0.381 at 27.5% updates /
+4,322 MAC/step vs continuous Kalman 0.431 / 13,602 MAC/step
+(paired −0.050 [−0.054,−0.046], 5/320 wins), and dominated by
+selective_bare (0.391 at 26.4% / 4,179 MAC/step). M1, M3, M4, M5, M6
+triggered; M2 efficiency passed. Architecture learning layer unchanged:
+Kalman accuracy ceiling, selective efficiency niche, NLMS tanh-scoped.
