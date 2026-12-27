@@ -162,3 +162,17 @@ still dominated stress (+0.089 vs fixed, 160/160) at ~1/3 MAC.
 Freezing remains the robust mechanism; damping is weaker.
 Architecture unchanged: Kalman ceiling (adaptive-R preferable in
 tanh), selective niche, NLMS tanh-scoped.
+
+## PF-J8 unclamped adaptive R, linear (2026-12-27)
+
+Protocol committed before any test seed ran (`73669e8`) — see
+[`pf-j8-unclamped-adaptive/`](pf-j8-unclamped-adaptive/README.md).
+**Primary FAILED as stated (only P3 triggered); linear rescue real.**
+With rho=0 excluded from calibration, adaptive observation noise
+rescued linear_ssm under amplitude drift / observation-noise stress
+(+0.048 R² [+0.038,+0.059], 79/80 rows, 40/40 seeds; no stationary
+cost) — PF-J7's linear N6 was a calibration artefact, not a limit.
+Adaptive R now rescues both tested classes. Selective_bare still
+leads stress (−0.061 adaptive−selective, 0/80) at ~1/2.9 MAC.
+Architecture unchanged: Kalman ceiling with adaptive-R variant
+preferable, selective niche, NLMS tanh-scoped.
