@@ -123,3 +123,17 @@ NLMS beat every selective arm at ~1/4.5 MAC/step (0.760, 1,924 MAC/step).
 Selective error gating survives only vs trace-capped/ridge RLS.
 Reference architecture learning layer revised accordingly (v3):
 NLMS for efficiency, Kalman-RLS where accuracy pays.
+
+## PF-J5 second model class (2026-12-27)
+
+Protocol committed before any test seed ran (`0d9cb02`) — see
+[`pf-j5-second-model-class/`](pf-j5-second-model-class/README.md).
+**Primary FAILED as stated (L1 triggered); classes split.**
+Linear state-space: inverted-U transfers cleanly (peak g=1.15,
+R²=0.691 vs low 0.229 / high 0.432; +0.240 [0.188, 0.292], 37/40
+seeds) — substrate effect is not tanh-specific, with a clipping
+caveat at peak (near-peak at g=1.0 without the guard). Spiking LIF:
+no inverted-U in grid (monotonic to g=2.25, peak 0.117); transfer
+unshown, not disproven — wider gain grid needs a new protocol.
+Online: Kalman top in linear, selective close niche; NLMS
+efficiency did not transfer here.
