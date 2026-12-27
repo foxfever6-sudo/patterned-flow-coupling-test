@@ -1,7 +1,26 @@
-# Patterned Flow Reference Architecture — Draft v3
+# Patterned Flow Reference Architecture — Draft v4
 
-**Status:** Draft v3, 2026-12-27. Pushed to repo at Jessica's yes; not
+**Status:** Draft v4, 2026-12-27. Pushed to repo at Jessica's yes; not
 published as a paper. Nothing publishes without Jessica Fox's explicit yes.
+
+**Changelog v4 (PF-J5 + Dove/Gemini audits, 2026-12-27):**
+- PF-J5 second model class: linear state-space inverted-U transfers
+  (+0.240, 37/40) but Dove audit narrows it to **edge-of-stability
+  coupling**: inside stable region R² rises monotonically to g=1.0
+  (0.687, clip 0.03%, Gemini recomputed 38/40); peak g=1.15 is
+  supercritical/clipped. "Intermediate" = near stability edge, not
+  interior optimum, in linear class. Tanh below-edge peak stands.
+- **Selective efficiency survivor (linear):** selective_bare 96.7% of
+  Kalman R² (0.491 vs 0.507) at 19.3% of compute (2,604 vs 13,520
+  MAC/step), Gemini CSV recomputation exact. NLMS **not universal**:
+  efficiency did not transfer to linear (0.331, −0.176 vs Kalman 40/40).
+  Learning layer: Kalman accuracy ceiling; selective efficiency;
+  NLMS tanh-regime only.
+- **Spiking unshown:** LIF peak at grid edge, weak (0.117; Dove wider
+  grid 0.128 at g=4, below bar); longer-horizon memory absent in setup.
+  Unshown, not disproven.
+- **Team protocol (Jessica 2026-12-27):** Dove audit first, then brief
+  Gemini with Dove verdict; Ananta framing; Claude once daily (limits).
 
 **Changelog v3 (PF-J4, 2026-12-27):**
 - MAD+Huber candidate **falsified** in PF-J4 (protocol 763ab87 committed
@@ -310,7 +329,7 @@ decorative:
 | Recovery-speed advantage | **Falsified** | PF-J2 +45 steps slower; PF-J3 279 vs 234 |
 | Per-energy ratio claims | **Artefact, retired** | Bounded R² ÷ rising energy; use Pareto frontiers |
 | "~25% updates" as design target | **Relabelled observed** | 21.9% / 25.7% / ~26% in specific benchmarks only |
-| Spiking (LIF) substrate | **Inconclusive, deferred** | R² ≤ 0.056 on delay-5 |
+| Spiking (LIF) substrate | **Unshown (PF-J5)** | Peak grid-edge 0.117; Dove wider 0.128 below bar; delay-12 memory negative |
 | Plasma / planetary / quantum | **Held** | Jessica 2026-12-26; not load-bearing |
 
 ## 8. Falsifiers and next tests
@@ -337,8 +356,7 @@ primary outcome, falsifiers pre-registered, results to Jessica first):
    matched budgets, total compute + supervision accounting, gate-rate
    time series, 40 fresh seeds.
 2. **Step-size control** + §3.5 regularized continuous baselines.
-3. **Second model class** (spiking if viable, else small recurrent
-   transformer) for coupling + gating transfer.
+3. ~~Second model class~~ **PF-J5 done**: linear transfers edge-of-stability; spiking unshown. Next: wider spiking grid / selective amplitude-drift on linear.
 4. **Label-free gate** error proxy, costed.
 
 ## 9. Evidence table (Tier 1 only)
@@ -354,6 +372,9 @@ primary outcome, falsifiers pre-registered, results to Jessica first):
 | Heavy-tail = amplitude confound | Dove audit | Pure t(3) R² 0.77–0.82; Huber V5 0.137 vs 0.098 |
 | Dynamic gain loses | Grok/ablation/joint | Falsifier 4; Δ = −0.252, 0/30 |
 | No recovery advantage | PF-J2, PF-J3 | +45 steps; 279 vs 234 |
+| Edge-of-stability coupling (linear) | PF-J5 + Dove/Gemini | +0.240 37/40; clean g=1.0 38/40 clip 0.03% |
+| Selective efficiency (linear) | PF-J5 Gemini | 96.7% Kalman at 19.3% compute |
+| NLMS not universal | PF-J5 | Linear 0.331 vs Kalman 0.507 |
 | Gate compute counted | PF-J3 | MAC/step continuous 30,361; gated ≈8,800–9,100; set-membership 19,711 |
 
 Papers: 1 (10.5281/zenodo.25621161); 2 (10.5281/zenodo.25642782);
