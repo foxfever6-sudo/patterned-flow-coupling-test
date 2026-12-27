@@ -148,3 +148,17 @@ Protocol committed before any test seed ran (`ae53c56`) — see
 selective_bare (0.391 at 26.4% / 4,179 MAC/step). M1, M3, M4, M5, M6
 triggered; M2 efficiency passed. Architecture learning layer unchanged:
 Kalman accuracy ceiling, selective efficiency niche, NLMS tanh-scoped.
+
+## PF-J7 adaptive-noise Kalman (2026-12-27)
+
+Protocol committed before any test seed ran (`61045e4`) — see
+[`pf-j7-adaptive-noise/`](pf-j7-adaptive-noise/README.md).
+**Primary FAILED as stated (N3, N6 triggered); partial rescue.**
+Adaptive observation noise rescued fixed Kalman under amplitude
+drift / observation-noise stress in tanh (+0.024 R² pooled stress,
+tanh +0.049, 80/80; no stationary cost), but linear calibration
+froze rho=0 (adaptation off, untested there), and selective_bare
+still dominated stress (+0.089 vs fixed, 160/160) at ~1/3 MAC.
+Freezing remains the robust mechanism; damping is weaker.
+Architecture unchanged: Kalman ceiling (adaptive-R preferable in
+tanh), selective niche, NLMS tanh-scoped.
