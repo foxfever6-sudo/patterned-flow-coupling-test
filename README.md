@@ -98,3 +98,16 @@ updating; the reference architecture builds on the cheapest survivor,
 a plain fixed threshold. Selective updaters beat continuous updating
 (109% at 25.7% of updates), beside the standing heavy-tail boundary
 where all selective rules fail.
+
+## Reference architecture draft v2 (2026-12-27)
+
+See [`reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md`](reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md).
+Statistically calibrated draft built only on mechanisms that survived
+testing, with epistemic tiers separated: Tier 1 Tested (intermediate
+coupling; error-gated selective updating), Tier 2 Candidate
+(scale-normalized MAD + Huber-clipped gate, not yet run combined),
+Tier 3 Hypothesis (carrier division), Tier 4 Principle
+(consent/incentives interface). Audit-grade draft, not a paper:
+PF-J4 and regularized continuous baselines come before any
+publication claim. Honest line held: serious testable question,
+never proven.
