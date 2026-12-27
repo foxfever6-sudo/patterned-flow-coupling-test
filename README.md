@@ -87,3 +87,14 @@ Surprise-timed plasticity remains the only equal-compute winner.
 See [`pf-j2-surprise-confirmation/`](pf-j2-surprise-confirmation/README.md)
 and the falsification ledger. Surprise timing confirmed on unfamiliar
 distributions: ~97% of continuous performance at ~22% of updates.
+
+## PF-J3 standard baselines (2026-12-27)
+
+Protocol committed before any test seed ran (`ad4c77c`) — see
+[`pf-j3-standard-baselines/`](pf-j3-standard-baselines/README.md).
+**J1 triggered:** fixed-threshold error gating beat surprise timing
+40/40 seeds (−0.023 R²), so the claim narrows to error-gated selective
+updating; the reference architecture builds on the cheapest survivor,
+a plain fixed threshold. Selective updaters beat continuous updating
+(109% at 25.7% of updates), beside the standing heavy-tail boundary
+where all selective rules fail.
