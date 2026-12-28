@@ -225,11 +225,40 @@ overall. Reference architecture updated to **v5**.
 ## Reference architecture draft v5 (2026-12-28)
 
 See [`reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md`](reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md).
-Incorporates PF-J6..PF-J11 + Dove/Gemini/Claude/Ananta audits: plain
-adaptive / `floor1` Kalman ceiling (with per-cell win counts beside
-pooled means), `selective_bare` strictly scoped to stationary/efficiency
-vs its ungated trace-cap twin, mandatory continuous controls, per-cell
-`>= 3/4` dominance rule, and standalone public protocol commits before
-code/runs. Scope remains N=80–120 1D delay benchmarks; next candidate
-breaks out to a non-delay multidimensional benchmark (PF-J12).
-Honest line: serious testable question, never proven.
+Incorporated PF-J6..PF-J11 + Dove/Gemini/Claude/Ananta audits (superseded
+by v6 after PF-J12).
+
+## PF-J12 3D MIMO non-delay benchmark (2026-12-28)
+
+Separate public protocol commit BEFORE any code or test seeds
+(`8577243`) — see [`pf-j12-multidim-nondelay/`](pf-j12-multidim-nondelay/README.md).
+Dove clean-room audit reproduced all metrics from `8577243:PROTOCOL.md`
+alone and confirmed identically on 40 fresh OOS seeds (`4601–4640`).
+**Primary FAILED ONLY on `T6` (`7/8` passed including all per-cell floors):**
+on 3D MIMO strongly coupled VAR(2) and Lorenz-63 (`H=5`, structural `W*`
+shifts, anisotropic shocks), `adaptive_floor1` cleanly rescued
+`fixed_kalman` on pure amplitude/noise stress (+0.0326, 40/40, 4/4 cells)
+and won `3/4` `(tanh/linear × VAR/Lorenz)` family cells (+0.2263 vs
+`continuous_control`), **but lost `3/4` equal-block stress cells to
+`continuous_control` (−0.0003, `T6` FAIL)**. Dove break tests exposed two
+key mechanistic limits of error-only `R_t`: catastrophic collapse under
+combined amplitude + `W*` concept drift (`-0.5677` eq-block on
+`linear_ssm`, mistaking drift for noise) and `-0.0932` clean-channel `ch2`
+collateral damping under anisotropic noise (`M5` blk3). Firewalled
+diagnostics (`D1–D3`): `cont_nlms` reached `94.3%` of all-bench R²
+(0.7862) at `10.2%` total MAC/step (`2.48%` readout-only MAC) across both
+classes; `selective_bare` vs `continuous_control` narrowed to `3/4`
+stationary cells and reflected trace-cap RLS collapse on `W*` shifts
+rather than competitive MIMO accuracy.
+
+## Reference architecture draft v6 (2026-12-28)
+
+See [`reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md`](reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md).
+Updated after PF-J12 + Dove audit: continuous Kalman (`adaptive_floor1` /
+`adaptive_kalman`) holds the 3D MIMO all-bench ceiling (~0.833) on pure
+noise/amplitude stress but fails combined drift+noise; `cont_nlms` is
+promoted to mandatory `O(N)` Pareto baseline across both classes in 3D
+MIMO (94.3% R² at 10.2% MAC); trace-cap RLS (`selective_bare` /
+`continuous_control`) is dropped for `W*`-shifting MIMO tasks without
+process-noise injection. Next candidate: drift-vs-noise decoupled Kalman
+(PF-J13). Honest line: serious testable question, never proven.

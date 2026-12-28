@@ -1,0 +1,72 @@
+{
+  "protocol_commit": "8577243af7b5ad2c70a43b61868a8e621c11c726",
+  "cal_seeds": [
+    3501,
+    3502,
+    3503,
+    3504,
+    3505,
+    3506,
+    3507,
+    3508,
+    3509,
+    3510
+  ],
+  "stream_base": 610000,
+  "q_grid": [
+    1e-05,
+    0.0001,
+    0.001,
+    0.01
+  ],
+  "alpha_grid": [
+    0.001,
+    0.002,
+    0.005,
+    0.02,
+    0.1
+  ],
+  "rho_grid": [
+    0.1,
+    0.5,
+    2.0,
+    8.0
+  ],
+  "mu_grid": [
+    0.05,
+    0.1,
+    0.3,
+    0.5,
+    1.0
+  ],
+  "knobs": {
+    "tanh": {
+      "q": 0.001,
+      "q_edge": false,
+      "alpha": 0.002,
+      "alpha_edge": false,
+      "rho": 2.0,
+      "rho_edge": false,
+      "s_ref": 0.08655966993225502,
+      "mu": 0.5,
+      "mu_edge": false,
+      "theta_sel": 0.5104367747496527,
+      "cal_rate_sel": 0.24636250000000004,
+      "cal_iters_sel": 7
+    },
+    "linear_ssm": {
+      "q": 0.001,
+      "q_edge": false,
+      "alpha": 0.1,
+      "alpha_edge": true,
+      "rho": 0.5,
+      "rho_edge": false,
+      "s_ref": 0.08733957872452545,
+      "mu": 0.5,
+      "mu_edge": false,
+      "theta_sel": 0.6666737007917387,
+      "cal_rate_sel": 0.2462875,
+      "cal_iters_sel": 8
+    }
+  }
+}

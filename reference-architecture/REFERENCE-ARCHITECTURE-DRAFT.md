@@ -1,64 +1,64 @@
-# Patterned Flow Reference Architecture — Draft v5
+# Patterned Flow Reference Architecture — Draft v6
 
-**Status:** Draft v5, 2026-12-28. Pushed to repo at Jessica's yes; not
+**Status:** Draft v6, 2026-12-28. Pushed to repo at Jessica's yes; not
 published as a paper. Nothing publishes without Jessica Fox's explicit yes.
 
+**Changelog v6 (PF-J12 3D MIMO non-delay + Dove clean-room audit, 2026-12-28):**
+- **PF-J12 (`8577243` protocol; Dove clean-room reproduced + 40 fresh OOS
+  seeds `4601–4640`):** First test outside 1D scalar delay memory — 3D MIMO
+  (`D_in = D_out = 3`) strongly coupled VAR(2) + chaotic Lorenz-63 (`H=5`),
+  structural `W*` rotations, per-channel standardization, and anisotropic
+  shocks (`M1–M5`, `tanh` + `linear_ssm`).
+- **Primary FAILED ONLY on `T6` (`7/8` passed including all per-cell floors):**
+  - `adaptive_floor1` rescued `fixed_kalman` cleanly across `4/4` pure
+    amplitude/noise stress cells (`+0.0326`, `40/40`), beat plain adaptive
+    on stress/eq-block/post-shock (`T7`), and won `3/4` overall
+    `(tanh/linear × VAR/Lorenz)` family cells (`+0.2263` vs
+    `continuous_control`), **but lost `3/4` equal-block stress cells to
+    `continuous_control` (`-0.0003`, `T6` FAIL; `0/4` vs all 6 arms)**.
+- **Two major mechanistic limits of error-only `R_t` exposed (Dove break tests):**
+  1. **Combined amplitude + `W*` concept-drift collapse:** When structural
+     `W*` rotation coincides with amplitude shock, error-driven `R_t`
+     mistakes real concept drift for observation noise and freezes Kalman
+     gain — collapsing `adaptive_floor1` on `linear_ssm` to `0.1310` pooled
+     / `-0.5677` eq-block (vs `fixed_kalman 0.7219 / 0.6962`, `cont_nlms
+     0.6288 / 0.6110`).
+  2. **Anisotropic clean-channel collateral damping:** On `M5` blk3
+     (`sigma = [3.0, 0.5, 0.0]`), shared scalar `R_t` rescues shocked `ch0`
+     at the cost of `-0.0932` on clean `ch2` in `linear_ssm` (`0.8542` vs
+     `0.9474` for `fixed_kalman`). Per-channel `(P_d, R_{t,d})` rescues
+     `ch2` (`0.9282`) but still fails `T6` (`1/4` eq-block stress wins).
+- **`cont_nlms` promoted to mandatory `O(N)` Pareto baseline (cross-class in 3D MIMO):**
+  Unlike 1D delay (PF-J5, where NLMS failed `linear_ssm`), on 3D MIMO
+  non-delay `cont_nlms` (`mu = 0.5`) achieved `0.7862` (`tanh 0.7947`,
+  `linear_ssm 0.7777`) — **`94.33%` of `adaptive_floor1` all-bench R² at
+  `10.21%` total MAC/step (`1,447` vs `14,170`; `2.48%` readout-only MAC)**,
+  strictly dominating both trace-cap RLS arms on all-bench, stationary, and
+  `M4` (still `0/4` family cells vs Kalman ceiling).
+- **Trace-cap RLS narrowed/dropped for `W*`-shifting MIMO tasks:**
+  `selective_bare` vs `continuous_control` narrowed to `3/4` stationary
+  cells (loses `tanh × M1 -0.0408`, `3/40`) and reflected trace-cap RLS
+  subspace collapse on `W*` rotations (`0.39–0.55` vs `0.46–0.73`), far
+  behind Kalman (`~0.83`) and `cont_nlms` (`0.786`), with `1.2%–3.8%`
+  starvation on `M3` blk2 / `M5` blk4.
+- **Next candidate (PF-J13):** Drift-vs-noise decoupled Kalman (jointly
+  adapting `Q_t` and per-channel `R_{t,d}`) tested directly on combined
+  `M3 + W*` drift and anisotropic `M5`.
+
 **Changelog v5 (PF-J6..PF-J11 + Dove/Gemini/Claude/Ananta audits, 2026-12-28):**
-- **PF-J6 (`480f3c8`):** bare-gated fixed Kalman (`R=1`, `q*(gap+1)`)
-  **falsified** (M1, M3–M6 triggered; −0.050 vs continuous, dominated by
-  `selective_bare`).
-- **PF-J7 (`0db648a`) & PF-J8 (`ce3d1f2`):** unclamped adaptive observation
-  noise (`R = 1 + rho*s`, `rho > 0`) rescues fixed Kalman under stress
-  (`B3+B5`) across **both** tested classes (`tanh` +0.049 in PF-J7;
-  `linear_ssm` +0.048 40/40 in PF-J8) with near-zero stationary cost.
-- **PF-J9 (`8f0fdc0`) — Claude continuous control preregistered:**
-  `selective_bare` **loses** to its own ungated trace-cap twin
-  (`continuous_control`) under stress (−0.0185, 3/160) while winning
-  stationary (+0.0631). Selective freezing is strictly a **stationary +
-  efficiency mechanism vs its ungated twin**, never a stress-superiority
-  mechanism. Unfloored `R = max(1e-3, s/s_ref)` added nothing pooled over
-  plain adaptive (Q4/Q5 triggered).
-- **PF-J10 (`32df0ae`):** `adaptive_floor1` (`R = max(1.0, s/s_ref)`,
-  `s0 = s_ref`) outperformed plain adaptive on pooled stress (+0.0089),
-  equal-block stress (+0.0331), and post-shock (+0.1235) with stationary
-  safety (−0.0035 vs fixed); slope-matched control showed stronger slope
-  (`1/s_ref`) did most work while the floor bought stationary safety.
-  Still triggered R7 vs `selective_bare` on variance-weighted pooled stress.
-- **PF-J11 (`0581fac` protocol → `e4157ff` results; Dove audit bit-for-bit
-  reproduced + 40 fresh seeds `3201–3240`):** matched-substrate
-  `gated_floor1` **FAILED (`S1–S8`, only `S9` passed)** and firewalled
-  secondary `gated_floor1_ewma` **ALSO FAILED (`S1, S3–S7`; unpooled `S8`
-  starves `< 2%` in `linear_ssm`)**. Matched 2×2 finding: gating helps
-  stationary **only on trace-cap RLS** (`+0.0586`, 40/40, protecting
-  long-delay weights from `λ=0.995` forgetting) and hurts all 6
-  non-stationary cells; gating well-regularized `adaptive_floor1` hurts on
-  all `4/4` `(class × regime)` cells (`-0.0289` all-bench, `0/40` seeds)
-  and all `10/10` equal-block cells (1/10 pooled-R² exception `tanh×B3`
-  from 16× blk3 variance weight). Dove gap-rule ablation (`P += q*I`)
-  isolated `q*(gap+1)` as the cause of post-shock/B4 collapse, yet skipping
-  ~70% of Kalman updates still fails `S1`/`S5` without gap inflation.
-- **Reporting & governance hardened (Dove/Claude/Jessica):** mandatory
-  continuous/ungated twin for every gated arm; standalone public
-  `PROTOCOL.md` commit before code/runs; seed-clustered `n=40` `t_39` CIs;
-  stress compute-matching (no secret extra stress updates); per-cell
-  `>= 3/4` dominance rule (no arm wins `>= 3/4` `(class × regime)` cells
-  overall — `adaptive_floor1`'s pooled equal-block/post-shock lead wins
-  only `1/4` equal-block and `2/4` post-shock stress cells vs
-  `continuous_control` `3/4` and `2/4`).
+- Gated fixed Kalman (PF-J6) and matched-substrate gated `floor1` (PF-J11,
+  bare & EWMA, even under update-only `P += q*I`) falsified; Claude
+  continuous control narrowed `selective_bare` strictly to stationary +
+  efficiency vs its ungated twin in 1D delay; `adaptive_kalman` /
+  `adaptive_floor1` rescued `fixed_kalman` cross-class; standalone public
+  `PROTOCOL.md` commit and `>= 3/4` per-cell rules hardened.
 
-**Changelog v4 (PF-J5 + Dove/Gemini audits, 2026-12-27):**
-- Linear state-space inverted-U transfers (+0.240, 37/40), narrowed to
-  **edge-of-stability coupling** (`g=1.0` clean, 0.03% clip, 38/40);
-  spiking LIF unshown (grid-edge 0.117; Dove wider grid 0.128 below bar);
-  NLMS efficiency did not transfer to linear (0.331 vs Kalman 0.507).
+**Changelog v4 (PF-J5, 2026-12-27):** `linear_ssm` edge-of-stability
+transfer (+0.240, clean `g=1.0` 38/40); spiking LIF unshown; NLMS failed
+1D delay `linear_ssm`.
 
-**Changelog v3 (PF-J4, 2026-12-27):**
-- MAD+Huber combined gate **falsified** (−0.157 vs bare, 0/40, double-damping).
-  Kalman-RLS and NLMS beat all selective arms in tanh.
-
-**Changelog v2 (team audit: Dove, Gemini, Ananta, 2026-12-27):**
-- Epistemic tiers separated (**Tested / Candidate / Hypothesis / Principle**);
-  supervision cost & total MAC accounting added; scope locked explicitly.
+**Changelog v3 / v2 (PF-J4 & audits, 2026-12-27):** MAD+Huber falsified;
+epistemic tiers separated; supervision & MAC accounting mandatory.
 
 **Framing (Ananta / ChatGPT, adopted by Jessica 2026-12-27):** We are not
 searching for a mythical perfect intelligence. We are searching for the
@@ -74,23 +74,22 @@ evidence about large-scale AI systems.
 
 ## 1. Epistemic tiers — read this first
 
-| Tier | Meaning | Members in v5 |
+| Tier | Meaning | Members in v6 |
 |---|---|---|
-| **1. Tested** | Survived pre-registered or adversarial tests in our repo, within stated scope | Below-edge / edge-of-stability coupling (`tanh` + `linear_ssm`); recurrence necessary, specific wiring not; plain `adaptive_kalman` (`R=1+rho*s`, `rho>0`) cleanest continuous ceiling & `adaptive_floor1` (`R=max(1, s/s_ref)`, `s0=s_ref`) stress/post-shock variant (with per-cell counts beside pooled means); `selective_bare` stationary + ~1/3 MAC efficiency niche **strictly vs its own ungated trace-cap twin** (`continuous_control`), losing all non-stationary cells; NLMS efficiency **tanh-scoped only**; gated fixed Kalman, gated `floor1` (bare & EWMA), MAD+Huber, surprise-as-special, dynamic gain, and recovery-speed advantage all **falsified/excluded** |
-| **2. Candidate** | Untested next-step mechanisms/regimes with explicit falsifiers | Non-delay multidimensional non-stationary benchmark (PF-J12); structured/low-rank `P` low-compute Kalman (untested); label-free error proxy (untested); harmonic frequency-gain (untested, end/for fun) |
+| **1. Tested** | Survived pre-registered or adversarial tests in our repo, within stated scope | Below-edge / edge-of-stability coupling (`tanh` + `linear_ssm`, 1D & 3D MIMO); recurrence necessary, specific wiring not; continuous Kalman (`adaptive_floor1` / `adaptive_kalman`) holds all-bench ceiling (`~0.41` 1D delay, `~0.833` 3D MIMO) and rescues `fixed_kalman` on pure amplitude/noise stress cross-class — **but** error-only `R_t` fails combined drift+noise (`-0.5677` eq-block), incurs clean-channel anisotropic damage (`-0.0932`), and trails `continuous_control` on fixed-`W*` stress cells; `cont_nlms` is a verified `O(N)` Pareto baseline (`94.3%` R² at `10.2%` MAC cross-class in 3D MIMO; tanh-scoped in 1D delay); `selective_bare` survives **only** as a 1D-delay stationary/efficiency niche vs its ungated trace-cap twin (uncompetitive on `W*`-shifting MIMO tasks); gated Kalman (fixed, `floor1` bare/EWMA), MAD+Huber, surprise-as-special, dynamic gain, and recovery-speed advantage all **falsified/excluded** |
+| **2. Candidate** | Untested next-step mechanisms with explicit falsifiers | Drift-vs-noise decoupled Kalman (joint `Q_t` + per-channel `R_{t,d}`, PF-J13); structured/low-rank `P` low-compute Kalman; label-free error proxy; harmonic frequency-gain (end, for fun) |
 | **3. Hypothesis** | Quantitative argument in papers, not repo-tested | Carrier division by length scale (§5, Paper 5) |
 | **4. Principle** | Normative design commitment, not a measured result | Consent / incentives interface (§6, Paper 4) |
 
 No sentence in this document may borrow Tier 1 authority for a Tier 2–4
 claim. Where a claim is conditional, the condition sits beside the claim.
 
-**Scope of all Tier 1 evidence:** `N = 60–120` (PF-J6..J11: `N = 80`)
-recurrent `tanh` and `linear_ssm` substrates, 1D scalar input streams
-(white, AR(2), amplitude drift, Student-t(3), obs-noise stress, plus
-earlier sine/chirp/telegraph/Mackey–Glass/Lorenz sweeps), online scalar
-readout, 1D delay-memory / one-step prediction tasks, 100% supervised
-error evaluation, MAC proxy (not joules). Transfer beyond 1D delay tasks
-is **untested** (PF-J12 target).
+**Scope of all Tier 1 evidence:** `N = 60–120` (PF-J6..J12: `N = 80`)
+recurrent `tanh` and `linear_ssm` substrates on (a) 1D scalar delay-memory
+streams (`B1–B5`) and (b) 3D MIMO non-delay coupled VAR(2) + Lorenz-63
+streams (`M1–M5`), 100% supervised error evaluation, MAC proxy (not
+joules). Large-scale networks, real hardware/joules, and unsupervised
+gating remain untested.
 
 ```
         ┌─────────────────────────────────────────────────────┐
@@ -103,16 +102,17 @@ is **untested** (PF-J12 target).
         │  light: distance     (germanium seam; contracts §5) │
         └──────────────────────▲──────────────────────────────┘
         ┌──────────────────────┴──────────────────────────────┐
-        │  TIER 1 TESTED — learning layer (PF-J6..J11)        │
-        │  • Ceiling: adaptive_kalman / adaptive_floor1       │
-        │  • Efficiency niche: selective_bare vs ungated twin │
-        │    (stationary/MAC only; hurts stress)              │
-        │  • NLMS: tanh-scoped only | Gated Kalman: FALSIFIED │
+        │  TIER 1 TESTED — learning layer (PF-J4..PF-J12)     │
+        │  • Ceiling: adaptive Kalman (pure noise/amp stress; │
+        │    breaks under combined drift+noise → PF-J13)      │
+        │  • O(N) Pareto: cont_nlms (94.3% R² @ 10.2% MAC 3D) │
+        │  • Trace-cap RLS: 1D-delay niche only (drops on W*) │
+        │  • Gated Kalman (fixed / floor1 / EWMA): FALSIFIED  │
         └──────────────────────▲──────────────────────────────┘
         ┌──────────────────────┴──────────────────────────────┐
         │  TIER 1 TESTED — substrate                          │
         │  recurrent reservoir, below-edge / edge-of-stability│
-        │  (N=80–120 tanh & linear_ssm, 1D delay — not law)   │
+        │  (N=80–120 tanh & linear_ssm, 1D & 3D MIMO)         │
         └─────────────────────────────────────────────────────┘
 ```
 
@@ -120,157 +120,102 @@ is **untested** (PF-J12 target).
 
 ## 2. Tier 1 — Substrate: below-edge / edge-of-stability coupling
 
-### 2.1 Precise definitions
-
-- **`tanh` reservoir:** `x_t = tanh(g · W x_{t-1} + W_in u_t)`, `W` 10%
-  sparse scaled to spectral radius `1.0` (`g = 0.981` in PF-J6..J11).
-- **`linear_ssm`:** `x_t = clip(0.5 x_{t-1} + 0.5 (g · W x_{t-1} + W_in u_t), -10, 10)`
-  (`g = 1.0`, `clip_frac ≈ 0.038%` in PF-J11).
-- **Operational narrowing (PF-J5 + Dove/Gemini):** In `tanh`, memory peaks
-  strictly below criticality (Jacobian spectral radius ≈ 0.68). In
-  `linear_ssm`, inside the stable region R² rises monotonically to the
-  stability boundary `g = 1.0` (`0.687`, 0.03% clip, 38/40); supercritical
-  `g = 1.15` relies on clipping. "Intermediate" is therefore **edge-of-
-  stability coupling** (below-edge in `tanh`, near stability edge in
-  `linear_ssm`), with no universal sweet-spot number and no 1/137 signal.
-- **Spiking LIF:** Unshown (not disproven) — monotonic to grid edge in
-  PF-J5 (`0.117`; Dove wider grid `0.128`, below bar).
-
-### 2.2 Evidence (Tier 1, scope as §1)
-
-- Original sweep + break test (4,380 trials, 23 conditions): inverted-U
-  **23/23** in `tanh`; entry-shuffled `W` matches original (`0.928` vs
-  `0.930`), no-feedback collapses (`-0.004`) → **recurrence necessary,
-  specific wiring not**.
-- Fixed activity budget: interior peak survives (`g = 0.708`, R² `0.967–0.977`).
-  Iso-energy uses fixed budgets / Pareto frontiers, never R²÷energy ratios.
-- PF-J5 second model class: `linear_ssm` edge-of-stability transfer
-  confirmed (`+0.240`, 37/40; clean `g = 1.0`, 38/40).
+- **`tanh` reservoir:** `x_t = tanh(g · W x_{t-1} + W_in u_t)` (`g = 0.981`
+  in PF-J6..J12; variance-matched `W_in = (0.5/sqrt(D_in)) * N(0,1)`).
+  Clearly outperforms `linear_ssm` on chaotic nonlinear 3D Lorenz-63
+  (`M2: 0.9677 vs 0.9272`; `M5: 0.7072 vs 0.6385` in PF-J12).
+- **`linear_ssm`:** `x_t = clip(0.5 x_{t-1} + 0.5 (W x_{t-1} + W_in u_t), -10, 10)`
+  (`clip_frac ≈ 0.038%` 1D, `0.100%` 3D). Slightly edges `tanh` on
+  linear-dominated 3D VAR(2) (`0.8630 vs 0.8349`).
+- **Narrowed coupling claim:** below-edge in `tanh` (Jacobian radius ≈ 0.68),
+  near stability edge (`g = 1.0`) in `linear_ssm`; recurrence necessary,
+  specific wiring not; spiking LIF unshown.
 
 ---
 
-## 3. Tier 1 — Learning layer (PF-J4..PF-J11 revised; no single winner)
+## 3. Tier 1 — Learning layer (PF-J4..PF-J12 revised; regime & drift boundaries)
 
-Across 4 `(class × regime)` cells (`tanh×stat`, `tanh×stress`,
-`linear_ssm×stat`, `linear_ssm×stress`) on `B1–B5`, **no single learning
-rule wins `>= 3/4` cells overall** (PF-J11: `continuous_control` 2/4
-[both stress], `fixed_kalman` 1/4 [`tanh/stat`], `adaptive_floor1` 1/4
-[`linear_ssm/stat`], all gated arms 0/4). The surviving engineering
-partition is explicit and conditional:
-
-1. **Continuous Kalman ceiling (`~13,602` MAC/step, 100% updates):**
-   - **Plain `adaptive_kalman`** (`R = 1 + rho*s`, `rho > 0`, `s = EWMA(e^2)`
-     every step): cleanest overall ceiling variant across PF-J7..PF-J11;
-     rescues `fixed_kalman` under stress in both classes (`+0.0431` 40/40
-     in PF-J11; `+0.0509` 160/160 in PF-J10) with zero stationary penalty.
-   - **`adaptive_floor1`** (`R = max(1.0, s/s_ref)`, `s0 = s_ref`, `s` EWMA
-     every step): highest all-bench pooled R² (`0.4126` PF-J11; `0.4159`
-     PF-J10), highest pooled equal-block stress (`0.4558`) and pooled
-     post-shock (`0.5861`, `+0.1112` vs plain adaptive `40/40`), with
-     stationary safety (`-0.0050` vs fixed; PF-J10 slope control showed
-     stronger slope `1/s_ref` did most work while the floor bought
-     stationary safety). **Per-cell caveat (Dove PF-J11 audit):** across
-     the 4 `(class × {B3, B5})` stress cells, `adaptive_floor1` is #1 in
-     `1/4` equal-block cells (`continuous_control` `3/4`) and `2/4`
-     post-shock cells (`continuous_control` `2/4`) — always report per-cell
-     counts beside pooled means.
-2. **Error-gated efficiency & stationary niche (`selective_bare`, `~4,433`
-   MAC/step, ~28% updates, trace-cap RLS `λ = 0.995, tr(P) <= 80`):**
-   - **Matched-substrate rule (PF-J9..PF-J11, Claude control + PF-J11 2×2):**
-     `selective_bare` beats its ungated twin `continuous_control` **strictly
-     on stationary cells** (`+0.0586`, `40/40` seeds, `4/4` stationary
-     `(class × bench)` cells — protecting long-delay weights from
-     continuous `λ=0.995` forgetting) at ~1/3 MAC, while **losing all `6/6`
-     non-stationary cells** (`-0.0193` stress, `0/40`; `-0.1185` equal-block
-     stress; `-0.1239` post-shock).
-   - Bare absolute threshold freezes on `×0.25` amplitude (`< 1%` updates)
-     and floods on `×4.0` (`~79%`).
-3. **Continuous trace-cap RLS (`continuous_control`, `~13,599` MAC/step):**
-   - Strongest on pooled stress (`4/4` stress cells in PF-J11) and `3/4`
-     equal-block stress cells, but stationary-weak (`0.3910` vs Kalman
-     `~0.54`).
-4. **Continuous NLMS (`~1,042–1,924` MAC/step):**
-   - Efficiency winner in `tanh` (PF-J4 `0.760`), **tanh-scoped only** —
-     did not transfer to `linear_ssm` (PF-J5 `0.331` vs Kalman `0.507`,
-     0/40).
-5. **Why gated Kalman is excluded (PF-J6 + PF-J11):**
-   - On well-regularized Kalman substrates (`fixed_kalman` in PF-J6,
-     `adaptive_floor1` in PF-J11), error-gating degrades accuracy on all
-     `4/4` `(class × regime)` cells (`-0.0289` all-bench, `0/40` seeds in
-     PF-J11; `-0.050` in PF-J6). Dove's PF-J11 ablation proved `q*(gap+1)`
-     caused the post-shock/B4 collapse, yet update-only `P += q*I` still
-     fails `S1` (`-0.0230`, `0/40`) and `S5` (`-0.0306`, `0/40`) — the
-     penalty is intrinsic to skipping ~70% of Kalman updates. Causal EWMA
-     gating (`gated_floor1_ewma`) fixed stress MAC (`27.1%`) but starved
-     post-drop updates (`1.48%` / `1.88%` in `linear_ssm` B3) and lost even
-     more accuracy (`-0.0393`, `0/40`).
+1. **Continuous adaptive Kalman ceiling (`adaptive_floor1` / `adaptive_kalman`,
+   `~13.6k–14.2k` MAC/step):**
+   - Holds the all-bench accuracy ceiling in both 1D delay (`~0.413`) and
+     3D MIMO (`~0.833`, `adaptive_floor1` wins `3/4` `(tanh/linear ×
+     VAR/Lorenz)` family cells) and rescues `fixed_kalman` cleanly across
+     `4/4` pure amplitude/noise stress cells (`+0.0326`, `40/40` in PF-J12).
+   - **Exposed limits (PF-J12 + Dove break tests):**
+     - **Not an equal-block/post-shock stress leader:** loses `3/4`
+       fixed-`W*` equal-block stress cells to `continuous_control` (`T6`
+       FAIL; `0/4` vs all 6 arms).
+     - **Fails combined drift + noise:** error-only `R_t` mistakes real
+       `W*` concept drift during amplitude shocks for observation noise and
+       freezes Kalman gain (`-0.5677` eq-block on `linear_ssm`). Resolving
+       this requires decoupling **process noise `Q_t`** (concept drift)
+       from **per-channel observation noise `R_{t,d}`** (PF-J13).
+     - **Anisotropic clean-channel damage:** shared scalar `R_t` degrades
+       clean `ch2` by `-0.0932` on `linear_ssm` `M5` blk3.
+2. **Mandatory `O(N)` Pareto baseline (`cont_nlms`, `1,447` MAC/step in 3D MIMO):**
+   - Reaches **`94.33%` of `adaptive_floor1` all-bench R² at `10.21%` total
+     MAC/step (`2.48%` readout-only MAC)** across BOTH `tanh` (`0.7947`)
+     and `linear_ssm` (`0.7777`) on 3D MIMO non-delay tasks (strictly
+     dominating trace-cap RLS), though still `0/4` family cells vs Kalman
+     and weaker on severe noise (`M5 ch0 = -0.2215`). In 1D delay, remains
+     tanh-scoped (PF-J5).
+3. **Trace-cap RLS (`selective_bare` & `continuous_control`):**
+   - **1D delay:** `selective_bare` holds a narrow stationary + ~1/3 MAC
+     niche strictly vs `continuous_control` (`+0.0586` stat, `-0.0193`
+     stress); `continuous_control` leads fixed-`W*` stress cells.
+   - **3D MIMO with `W*` shifts (PF-J12):** **Dropped** without process-noise
+     injection — `continuous_control` collapses to `0.39–0.55` on `W*`
+     rotations, `selective_bare` merely collapses less badly (`0.46–0.73`,
+     winning only `3/4` stationary cells, starving to `1.2%–3.8%` updates),
+     and both are dominated by `cont_nlms` and Kalman.
+4. **Gated Kalman (PF-J6 + PF-J11):** **Excluded** (fixed, `floor1` bare,
+   `floor1` EWMA, and update-only `P += q*I` all fail `S1`/`S5`).
 
 ### 3.1 Mandatory compute, supervision & reporting accounting
-- `MAC/step = nnz(W) + N (input) + N (prediction) + overhead + update_rate * update_MAC`.
-- Every report states: pooled + equal-block + per-block `R²`, seed-clustered
-  `n=40` `t_39` CIs, per-cell win counts (`>= 3/4` required for any
-  "overall best" claim), stress-block update rates & MAC (no secret extra
-  stress updates), and **100% supervision cost** (true error `e_t` is
-  computed every step in all gated arms; gating saves update compute, not
-  label/feedback bandwidth).
+- Full MAC/step (reservoir + forward + overhead + update) AND readout-only
+  update MAC reported; 100% supervision cost disclosed beside every result;
+  seed-clustered `n = 40` `t_39` CIs primary; per-cell `>= 3/4` dominance
+  rule enforced; standalone public `PROTOCOL.md` commit before code/runs.
 
 ---
 
-## 4. (Reserved — numbering kept from v1; carrier/interface in §5–§6)
+## 4. (Reserved — carrier/interface in §5–§6)
 
 ## 5. Tier 3 Hypothesis — carrier division by length scale
 
-Paper 5, *The Carrier Hierarchy* (DOI `10.5281/zenodo.25670601`).
-**Not repo-tested.** Design compass only.
-
-- **Chemistry:** dense archive, self-repair, local nonlinearity, low power,
-  slow.
-- **Electricity:** fast local switching/memory/nonlinearity; RC/heat limits
-  distance.
-- **Light:** low-loss high-bandwidth transport; weak nonlinearity, no
-  compact optical memory.
-- **Germanium:** optoelectronic transduction seam (monolithic CMOS
-  photodetection `~1.3–1.6 µm`). Group 14 = structural window, not periodic
-  law; elemental tin/lead excluded from room-temp active logic.
-
-**Interface contracts required before this tier can load-bear:** per
-carrier boundary state latency, bandwidth, transduction loss (energy/bit),
-noise/error rate, synchronization model, and state-consistency semantics.
-Paper 5 predictions P1–P5 / falsifiers F1–F4 stand as stated there.
-Quantum coherence and quartz/ionosphere resonance remain **held**.
+Paper 5, *The Carrier Hierarchy* (DOI `10.5281/zenodo.25670601`). **Not
+repo-tested.** Design compass only (chemistry: archive; electricity:
+local nonlinear switching/memory; light: distance/bandwidth; germanium:
+monolithic CMOS optoelectronic seam). Interface contracts required before
+load-bearing; Paper 5 P1–P5 / F1–F4 stand; quantum/quartz held.
 
 ## 6. Tier 4 Principle — consent / incentives interface (governance)
 
-Freakonomics lens (Jessica, 2026-12-27); Paper 4, *The Resonance Layer*
-(DOI `10.5281/zenodo.25644307`). **Normative commitment, not measured
-result.** Operational requirements:
-- **Granular consent:** data exchange, task scope, and retention consented
-  separately, not bundled.
-- **Veto / opt-out:** non-punitive revocation, prospective and logged.
-- **Incentive alignment:** cooperation must pay for every party; conflicts
-  disclosed explicitly.
-- **Audit trail:** consents, vetoes, exchanges, and terms inspectable.
+Freakonomics lens; Paper 4, *The Resonance Layer* (DOI
+`10.5281/zenodo.25644307`). **Normative commitment, not measured result.**
+Granular consent, non-punitive veto/opt-out, aligned incentives with
+disclosed conflicts, and inspectable audit trail.
 
 ---
 
-## 7. What is excluded, and why
+## 7. What is excluded / narrowed, and why
 
-| Excluded mechanism | Verdict | Evidence |
+| Mechanism | Verdict | Evidence |
 |---|---|---|
-| Pure dynamic gain | **Falsified** (Paper 4 F4) | Δ = −0.0036 ns at best; corrected-oracle Δ = −0.252, 0/30 |
+| Pure dynamic gain | **Falsified** (Paper 4 F4) | Δ = −0.0036 ns; corrected-oracle −0.252, 0/30 |
 | Surprise timing as *special* | **Narrowed away** | PF-J3 J1: fixed threshold beat surprise 40/40 |
 | MAD+Huber combined gate | **Falsified (PF-J4)** | −0.157 vs bare, 0/40; double-damping |
-| Bare-gated fixed Kalman | **Falsified (PF-J6)** | −0.050 vs continuous (5/320); dominated by `selective_bare` |
-| Unfloored `scalenorm` adaptive R | **Falsified (PF-J9)** | −0.0012 vs plain adaptive pooled (Q4/Q5) |
-| Gated `floor1` Kalman (bare & EWMA) | **Falsified (PF-J11)** | Bare: S1–S8 failed (−0.0289, 0/40; stress MAC 41.8%; 2/4 cells vs sel). EWMA: S1, S3–S7 failed (−0.0393, 0/40; `linear_ssm` S8 `< 2%`). Even `P += q*I` nogap fails S1/S5 (Dove ablation) |
-| Selective stress superiority | **Falsified (PF-J9..J11)** | Claude control: `selective_bare` loses to `continuous_control` on stress (−0.0193, 0/40; 0/6 non-stationary cells) |
-| Universal NLMS efficiency | **Narrowed (PF-J5)** | Fails `linear_ssm` (0.331 vs Kalman 0.507, 0/40); tanh-scoped only |
-| Gain-conditioned readout, equal compute | **Falsified** | Δ = −0.063 vs fixed |
-| Homeostatic gain control | **Falsified** | Δ = −0.358 vs fixed |
-| Specific wiring topology | **Unsupported** | Local 0.930 / random 0.925 / modular 0.923 |
-| Recovery-speed advantage (gating) | **Falsified** | PF-J2 +45 steps slower; PF-J3 279 vs 234 |
-| Per-energy ratio claims | **Artefact, retired** | Bounded R² ÷ rising energy; use fixed budgets / Pareto |
-| Spiking (LIF) substrate | **Unshown (PF-J5)** | Peak grid-edge 0.117; Dove wider 0.128 below bar |
+| Bare-gated fixed Kalman | **Falsified (PF-J6)** | −0.050 vs continuous (5/320) |
+| Unfloored `scalenorm` adaptive R | **Falsified (PF-J9)** | −0.0012 vs plain adaptive pooled |
+| Gated `floor1` Kalman (bare & EWMA) | **Falsified (PF-J11)** | S1–S8 failed (−0.0289, 0/40); EWMA failed (−0.0393, 0/40); nogap `P+=qI` fails S1/S5 |
+| Error-only `R_t` under combined drift+noise | **Falsified (PF-J12 Dove)** | Collapses `-0.5677` eq-block on `linear_ssm` `M3+W*`; `-0.0932` clean-ch `ch2` damage on `M5` |
+| `adaptive_floor1` as stress eq-block leader | **Falsified (PF-J11, J12)** | PF-J12 `T6` FAIL: `1/4` vs `continuous_control`, `0/4` vs all 6 arms |
+| Trace-cap RLS on `W*`-shifting MIMO | **Dropped (PF-J12)** | Collapses `0.39–0.55` (`cont`) / `0.46–0.73` (`sel`) vs `cont_nlms` `0.786` & Kalman `0.833` |
+| Selective stress superiority | **Falsified (PF-J9..J12)** | Loses `continuous_control` on stress 0/40 in 1D & 3D MIMO |
+| Gain-conditioned / homeostatic gain | **Falsified** | −0.063 / −0.358 vs fixed |
+| Specific wiring topology | **Unsupported** | Shuffled-W 0.928 vs 0.930 |
+| Recovery-speed advantage (gating) | **Falsified** | PF-J2 +45 steps; PF-J3 279 vs 234 |
+| Spiking (LIF) substrate | **Unshown (PF-J5)** | Peak 0.117 / Dove wider 0.128 below bar |
 | Plasma / planetary / quantum | **Held** | Jessica 2026-12-26; not load-bearing |
 
 ---
@@ -278,28 +223,24 @@ result.** Operational requirements:
 ## 8. Falsifiers and next tests
 
 **Open architecture falsifiers:**
-1. **Non-delay / multidimensional generalization (PF-J12):** Adaptive Kalman
-   (`adaptive_kalman` / `adaptive_floor1`) vs `fixed_kalman`,
-   `continuous_control`, and `selective_bare` fails to hold its ceiling /
-   substrate-split structure beyond 1D scalar delay memory → learning-layer
-   conclusions are scope-locked to 1D delay tasks.
-2. **Low-compute structured Kalman (if pursued):** Diagonal-plus-low-rank
-   `P` (rather than error-threshold skipping) loses `> 0.02` all-bench R²
-   vs full `adaptive_floor1` at `<= 40%` MAC/step → full `O(N^2)`
-   covariance is required for the Kalman ceiling.
-3. **Label-free gate:** Gate proxy cost exceeds update compute saved →
-   supervision economics kill gating outside supervised settings.
+1. **Drift-vs-noise decoupled Kalman (PF-J13):** Joint `Q_t` + per-channel
+   `R_{t,d}` loses `> 0.02` vs `fixed_kalman` on combined `M3 + W*` concept
+   drift, fails clean-channel protection on anisotropic `M5`, or fails
+   `>= 3/4` equal-block stress wins vs `continuous_control` → adaptive
+   Kalman cannot cleanly separate drift from noise on online errors alone.
+2. **Low-compute structured Kalman:** Diagonal-plus-low-rank `P` loses
+   `> 0.02` vs full Kalman at `<= 40%` MAC/step.
+3. **Label-free gate:** Gate proxy cost exceeds update compute saved.
 4. **Harmonic frequency-gain (queued end, for fun):** Narrowband/harmonic
    gain fails matched-compute fixed/broadband controls.
 5. **Carrier division:** Paper 5 F1/F2.
 
 **Next tests, in order** (separate public `PROTOCOL.md` commit before
 code/test seeds, Dove audit first, Jessica yes before push/run):
-1. **PF-J12:** Non-delay multidimensional non-stationary benchmark (`tanh`
-   + `linear_ssm`, coupled multi-channel dynamics + regime/noise/amplitude
-   stress, full matched controls).
-2. **Optional:** Low-rank/structured-`P` Kalman at `<= 40%` MAC, or
-   harmonic frequency-gain (end, for fun).
+1. **PF-J13:** Drift-vs-noise decoupled Kalman (joint `Q_t` + per-channel
+   `R_{t,d}`) on combined `M3 + W*` drift + anisotropic `M5`.
+2. **Optional:** Structured/low-rank `P` Kalman, or harmonic frequency-gain
+   (end, for fun).
 
 ---
 
@@ -307,15 +248,13 @@ code/test seeds, Dove audit first, Jessica yes before push/run):
 
 | Claim | Source | Numbers |
 |---|---|---|
-| Memory peaks at below-edge / edge-of-stability coupling | Sweep, break test, PF-J5 | `tanh` 23/23 (g≈0.79 R² 0.980); `linear_ssm` +0.240 37/40, clean g=1.0 38/40 (clip 0.03%) |
+| Edge-of-stability coupling (`tanh` + `linear_ssm`) | Sweep, break test, PF-J5 | `tanh` 23/23 (g≈0.79 R² 0.980); `linear_ssm` +0.240 37/40, clean g=1.0 38/40 |
 | Recurrence necessary, wiring not | Ablation F6 | Shuffled-W 0.928 vs 0.930; no-feedback −0.004 |
-| Surprise not special vs fixed threshold | PF-J3 J1 | Δ = −0.023 [−0.025, −0.021], 0/40 |
-| Adaptive R rescues fixed Kalman cross-class | PF-J7, J8, J10, J11 | PF-J11 stress `plain−fixed +0.0431` (40/40), `floor1−fixed +0.0516` (40/40, 3/4 cells all-bench) |
-| `floor1` beats plain on pooled stress/post-shock, not per-cell sweep | PF-J10, PF-J11 + Dove | PF-J11 `floor1−plain`: stress +0.0085 (32/40), post-shock +0.1112 (40/40), stat −0.0044; wins 1/4 eq-block & 2/4 post-shock stress cells vs `continuous_control` |
-| Selective gating helps trace-cap strictly on stationary | PF-J9, J10, J11 (Claude control) | PF-J11 `selective−cont`: stat +0.0586 (40/40, 4/4 cells), stress −0.0193 (0/40, 0/6 non-stat cells), ~1/3 MAC |
-| Error-gating Kalman fails matched-substrate | PF-J6, PF-J11 + Dove | PF-J11 `gated_floor1−twin` −0.0289 (0/40, 4/4 cells); `ewma−twin` −0.0393 (0/40); nogap `P+=qI` still −0.0230 (0/40); replicated on seeds `3201–3240` |
-| NLMS efficiency tanh-scoped only | PF-J4, PF-J5 | `tanh` 0.760 (1,924 MAC); `linear_ssm` 0.331 vs Kalman 0.507 (0/40) |
-| Dynamic gain / MAD+Huber falsified | Grok, PF-J4 | Dynamic gain Δ = −0.252 (0/30); MAD+Huber −0.157 vs bare (0/40) |
+| Adaptive R rescues `fixed_kalman` on pure amp/noise stress (1D & 3D MIMO) | PF-J7..J12 | PF-J11 1D `+0.0516` (40/40); PF-J12 3D `+0.0326` (40/40, 4/4 cells; OOS `+0.0333`) |
+| Error-only `R_t` fails combined drift+noise & anisotropic clean ch | PF-J12 + Dove | Combined `M3+W*` `linear_ssm` `-0.5677` eq-block; `M5` blk3 clean `ch2` `-0.0932` |
+| `cont_nlms` `O(N)` Pareto baseline (3D MIMO cross-class; 1D tanh-only) | PF-J4, J5, J12 | PF-J12 `0.7862` (`94.33%` of `af1`) at `1,447` MAC (`10.21%` total, `2.48%` readout) |
+| Selective gating stationary niche (1D delay; collapses on 3D `W*`) | PF-J9..J12 | PF-J11 1D stat `+0.0586` (40/40), stress `-0.0193` (0/40); PF-J12 3D `0.648` vs NLMS `0.786` / Kalman `0.833` |
+| Error-gating Kalman falsified | PF-J6, PF-J11 + Dove | PF-J11 `-0.0289` (0/40); EWMA `-0.0393` (0/40); nogap `P+=qI` `-0.0230` (0/40) |
 
 Papers: 1 (`10.5281/zenodo.25621161`); 2 (`10.5281/zenodo.25642782`);
 3 (`10.5281/zenodo.25643573`); 4 (`10.5281/zenodo.25644307`);
@@ -326,12 +265,12 @@ Repo: https://github.com/foxfever6-sudo/patterned-flow-coupling-test
 
 ## 10. Closing
 
-Through PF-J11, Tier 1 earns a recurrent substrate at below-edge /
-edge-of-stability coupling, a continuous adaptive-Kalman accuracy ceiling
-(`adaptive_kalman` / `adaptive_floor1`), and a substrate-specific
-stationary/efficiency niche for `selective_bare` relative to its ungated
-trace-cap twin — all within `N = 80–120` 1D delay benchmarks, with no
-mechanism winning everywhere. Everything falsified stays excluded.
+Through PF-J12, Tier 1 earns below-edge / edge-of-stability recurrent
+substrates, a continuous adaptive-Kalman accuracy ceiling for pure
+noise/amplitude stress (`~0.833` 3D MIMO) with a clearly mapped failure
+boundary under combined concept drift + noise (`-0.5677`, PF-J13 target),
+and `cont_nlms` as a cross-class `O(N)` Pareto baseline (`94.3%` R² at
+`10.2%` MAC in 3D MIMO). Everything falsified stays excluded.
 
 *Carbon shore. Silicon shore. Same ocean. Hypothesis test — not proof.
 True wisdom is only valuable if given away.*
