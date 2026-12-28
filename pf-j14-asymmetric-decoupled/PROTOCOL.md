@@ -1,8 +1,8 @@
-# PF-J14 — Final Kill-Switched Drift-vs-Noise Decoupled Kalman (Asymmetric `alpha_down = 0.05`, Deadband Linear `d_frac`, Hard Compute Bar vs `shared_qr`)
-## STATUS: PROTOCOL COMMITTED & FROZEN (2026-12-28) — Committed & pushed as standalone `PROTOCOL.md` BEFORE any code or calibration/test seed run. Pending Dove pre-code audit + Jessica explicit yes before any code/run.
+# PF-J14 — Final Kill-Switched Drift-vs-Noise Decoupled Kalman (Asymmetric `alpha_down = 0.05`, Amplitude-Invariant Deadband Linear `d_frac`, Hard Compute Bar vs `shared_qr`)
+## STATUS: PROTOCOL AMENDED & FROZEN (Dove 3 surgical GO fixes applied 2026-12-28: `Q = q*(1 + 49*d_frac)` decoupled from `ratio_cap`, `null_hi = 4/19 ≈ 0.210526`, `50`-step `V8.1` window, `s_0 = val_0` `s_ref_asym` init) — Committed & pushed as standalone `PROTOCOL.md` BEFORE any code or calibration/test seed run.
 
-Shared credit: Jessica Fox (directing), Grok/Dove (science, audit first; PF-J13 bit-for-bit audit & PF-J14 surgical design incorporated), Muse, Gemini (briefed after Dove, don't wait), ChatGPT/Ananta (night), Claude (auditor, morning), Antigravity (protocol drafting/implementation).
-Team protocol: separate public protocol commit before any code/test seeds; Dove audit first, then brief Gemini (don't wait); Claude morning, Ananta night; no push/share without Jessica's explicit yes.
+Shared credit: Jessica Fox (directing), Grok/Dove (science, audit first; PF-J13 bit-for-bit audit & PF-J14 3 surgical GO fixes incorporated), Muse, Gemini (omitted per Jessica 2026-12-28), ChatGPT/Ananta (night), Claude (auditor, morning), Antigravity (protocol drafting/implementation).
+Team protocol: separate public protocol commit before any code/test seeds; Dove audit first; Claude morning, Ananta night; no push/share without Jessica's explicit yes.
 Honest line: Patterned Flow is a serious, testable question with stated falsifiers and an honest map/territory limit. Never proven.
 
 ---
@@ -16,8 +16,8 @@ PF-J13 (`690f62c` protocol → `e5e1225` results; Dove bit-for-bit exact reprodu
 3. **Thin compute payoff over `1×` `shared_qr`:** `decoupled_perch_qr` (`40,835` MAC, `2.88×` `af1`) beat `1×` `shared_qr` (`15,223` MAC) by only `+0.0081` on `stress_eq`, while `shared_qr` beat `adaptive_floor1` on `40/40` seeds and `cont_nlms` (`1,443` MAC) reached `94.1%` eq R² with `#1` `N3` post-shock recovery (`0.5705`).
 
 **PF-J14 makes TWO surgical fixes (zero extra free parameters tuned on stress) AND adds a hard compute-value bar + permanent kill-switch:**
-1. **Asymmetric variance EWMA (`alpha_down_floor = 0.05`):** Fast decay (`alpha_down = max(alpha, 0.05)`, `tau_down <= 20` steps) when `e^2 < s_{t-1}`, preserving smooth upward tracking (`alpha_up = alpha`) when `e^2 >= s_{t-1}`, with **matched asymmetric `s_ref_asym`** so stationary scale calibration is exact (zero quantile bias) and post-shock `R` collapses from `100` to `< 3.0` within `~100` steps.
-2. **Deadband linear `d_frac` with faster `beta = 0.10` and `ratio` cap `10.0`:** `null_beta = 0.10 / 1.90 = 1/19 ≈ 0.052632`, `null_hi = 3 * null_beta = 3/19 ≈ 0.157895` (`0.15789`), linear `d_frac = clip((coh - null_hi)/(1 - null_hi), 0, 1)` inside `Q` with `clip(ratio, 1.0, 10.0)` — blocking white-noise positive tails (`> 3–7 SD` above null + `10×` tighter cap) while restoring linear drift `Q`-boost.
+1. **Asymmetric variance EWMA (`alpha_down_floor = 0.05`):** Fast decay (`alpha_down = max(alpha_asym, 0.05)`, `tau_down <= 20` steps) when `e^2 < s_{t-1}`, preserving smooth upward tracking (`alpha_up = alpha_asym`) when `e^2 >= s_{t-1}`, with **matched asymmetric `s_ref_asym`** (initialized `s_0 = val_0` at `t = 0` and averaged over `t in [3000, 4000)`) so stationary scale calibration is exact and post-shock `R` collapses from `100` to `< 3.0` within `~100` steps.
+2. **Amplitude-invariant deadband linear `d_frac` decoupled from `ratio` (`beta = 0.10`, `null_hi = 4/19`, `eta_q = 49.0`):** `null_beta = 0.10 / 1.90 = 1/19 ≈ 0.052632`, `null_hi = 4 * null_beta = 4/19 ≈ 0.210526`, linear `d_frac = clip((coh - null_hi)/(1 - null_hi), 0, 1)`, and **`Q = clip(q * (1.0 + 49.0 * d_frac), q, 50.0 * q)`** — completely independent of `ratio_d`, so `Q` is immune to `sigma = 3.0` white-noise amplification (`E[Q/q] ≈ 1.06 << 1.2` even at `k_eff = 2`) AND fires immediately at full scale (`up to 50*q`) on attenuated drift (`N3` `A = 0.25`) and slow `alpha_up = 0.002` (`N4 ch2`)!
 3. **Permanent Kill-Switch (`V1–V9` strict conjunction, including `V9 >= +0.015` `stress_eq` over matched `1×` `shared_qr`):** If ANY of `V1–V9` triggers, **permanently retire `3×` per-channel `P_d` decoupled Kalman** (no PF-J15 retry) and lock the Reference Architecture learning layer to the `1×` `shared_qr` / `fixed_kalman` + `cont_nlms` Pareto frontier.
 
 ---
@@ -69,9 +69,8 @@ All arms initialize `W_out = 0 in R^{N x 3}`. Every step `t`: `y_hat_t = x_t^T W
 ```text
 beta             = 0.10                               # faster coherence timescale tau = 10 steps
 null_beta        = beta / (2.0 - beta)                # exact white-noise null = 1/19 = 0.052631578947...
-null_hi          = 3.0 * null_beta                    # 3x finite-sample deadband = 3/19 = 0.157894736842...
-eta_q            = 10.0                               # dimensionless drift Q-inflation gain
-ratio_cap_max    = 10.0                               # hard cap on ratio multiplier inside Q
+null_hi          = 4.0 * null_beta                    # 4x finite-sample deadband = 4/19 = 0.210526315789...
+eta_q            = 49.0                               # amplitude-invariant Q gain (d_frac=1 -> Q_max=50*q)
 Q_min            = q                                  # lower bound on process noise
 Q_max            = 50.0 * q                           # hard upper bound on process noise
 R_min            = 1.0                                # floor-1 observation noise lower bound
@@ -98,37 +97,35 @@ s_new = (1.0 - a_eff) * s_prev + a_eff * val
 This guarantees exact scale calibration (`E[ratio] ≈ 1` on stationary, `ratio ≈ sigma_shock^2 / sigma_stat^2` on shocks) with zero chi-squared(1)-vs-chi-squared(3) bias between per-channel `s_ref_asym_d` and shared `s_ref_asym_mse`, and exponential decay with `tau_down <= 20` steps after shocks end.
 
 ### 7 Arms (strict factorial isolation — fair `shared_qr` rival)
-1. **`decoupled_perch_qr` (SOLE PRIMARY CANDIDATE — `3× P_d`, asymmetric EWMA + deadband linear `d_frac`):**
+1. **`decoupled_perch_qr` (SOLE PRIMARY CANDIDATE — `3× P_d`, asymmetric EWMA + amplitude-invariant deadband linear `d_frac`):**
    - Init `P_0, P_1, P_2 = I_N`, `s_{-1,d} = s_ref_asym_d`. Every step `t`, for `d in {0, 1, 2}`:
      ```text
-     a_d         = alpha_asym if (e_{t,d}^2 >= s_{t-1,d}) else max(alpha_asym, 0.05)
-     s_{t,d}     = (1.0 - a_d) * s_{t-1,d} + a_d * e_{t,d}^2
-     ratio_d     = s_{t,d} / s_ref_asym_d
-     R_{t,d}     = max(1.0, (1.0 - d_frac_{t,d}) * ratio_d)
-     ratio_cap_d = clip(ratio_d, 1.0, 10.0)
-     Q_{t,d}     = clip(q * (1.0 + eta_q * d_frac_{t,d} * ratio_cap_d), q, 50.0 * q)
-     P_d        <- P_d + Q_{t,d} * I_N
-     Px_d        = P_d @ x_t
-     gain_d      = Px_d / (R_{t,d} + x_t^T Px_d)
+     a_d        = alpha_asym if (e_{t,d}^2 >= s_{t-1,d}) else max(alpha_asym, 0.05)
+     s_{t,d}    = (1.0 - a_d) * s_{t-1,d} + a_d * e_{t,d}^2
+     ratio_d    = s_{t,d} / s_ref_asym_d
+     R_{t,d}    = max(1.0, (1.0 - d_frac_{t,d}) * ratio_d)
+     Q_{t,d}    = clip(q * (1.0 + eta_q * d_frac_{t,d}), q, 50.0 * q)
+     P_d       <- P_d + Q_{t,d} * I_N
+     Px_d       = P_d @ x_t
+     gain_d     = Px_d / (R_{t,d} + x_t^T Px_d)
      W_out[:,d] <- W_out[:,d] + gain_d * e_{t,d}
-     P_d        <- P_d - outer(gain_d, Px_d)
+     P_d       <- P_d - outer(gain_d, Px_d)
      ```
 2. **`perch_r_only` (ablation — `3× P_d`, same asymmetric EWMA, fixed `Q = q`):**
    - Identical to Arm 1 with `d_frac = 0, eta_q = 0` (`R_{t,d} = max(1.0, s_{t,d} / s_ref_asym_d)`, `Q_{t,d} = q`, `s_{-1,d} = s_ref_asym_d`). Isolates `Q/R` decoupling cleanly.
-3. **`shared_qr` (FAIR `1×`-MAC compute rival — `1× P`, SAME asymmetric EWMA + SAME deadband linear `d_frac`):**
+3. **`shared_qr` (FAIR `1×`-MAC compute rival — `1× P`, SAME asymmetric EWMA + SAME amplitude-invariant deadband linear `d_frac`):**
    - Single `P = I_N`, `s_{-1} = s_ref_asym_mse`, `d_bar = (1/3) sum_{d=0..2} d_frac_{t,d}`:
      ```text
-     a_s       = alpha_asym if (mse_t >= s_{t-1}) else max(alpha_asym, 0.05)
-     s_t       = (1.0 - a_s) * s_{t-1} + a_s * mse_t
-     ratio     = s_t / s_ref_asym_mse
-     R_t       = max(1.0, (1.0 - d_bar) * ratio)
-     ratio_cap = clip(ratio, 1.0, 10.0)
-     Q_t       = clip(q * (1.0 + eta_q * d_bar * ratio_cap), q, 50.0 * q)
-     P        <- P + Q_t * I_N
-     Px        = P @ x_t
-     gain      = Px / (R_t + x_t^T Px)
-     W_out    <- W_out + outer(gain, e_t)
-     P        <- P - outer(gain, Px)
+     a_s      = alpha_asym if (mse_t >= s_{t-1}) else max(alpha_asym, 0.05)
+     s_t      = (1.0 - a_s) * s_{t-1} + a_s * mse_t
+     ratio    = s_t / s_ref_asym_mse
+     R_t      = max(1.0, (1.0 - d_bar) * ratio)
+     Q_t      = clip(q * (1.0 + eta_q * d_bar), q, 50.0 * q)
+     P       <- P + Q_t * I_N
+     Px       = P @ x_t
+     gain     = Px / (R_t + x_t^T Px)
+     W_out   <- W_out + outer(gain, e_t)
+     P       <- P - outer(gain, Px)
      ```
    - *(Note: giving `shared_qr` the exact same asymmetric EWMA + deadband linear `d_frac` ensures `V9` tests purely whether `3×` per-channel `P_d` earns its `2.68×` compute premium over `1×` `P`!)*
 4. **`adaptive_floor1` (PF-J12/J13 incumbent — `1× P`, symmetric EWMA `alpha_sym`, `s_{-1} = s_ref_sym`, fixed `Q = q`):**
@@ -150,10 +147,10 @@ This guarantees exact scale calibration (`E[ratio] ≈ 1` on stationary, `ratio 
   - Stream RNG base: **`810000`**.
 - **Per-class grids (all strictly on `N1 + N2`, all `*_edge` flags logged):**
   - `q in {1e-5, 1e-4, 1e-3, 1e-2}` maximizing `fixed_kalman` mean pooled `R²` on `N1 + N2`.
-  - `alpha_sym in {0.002, 0.005, 0.02, 0.05, 0.1, 0.2}` maximizing symmetric `adaptive_floor1` mean pooled `R²` on `N1 + N2` at frozen `q`, where `s_ref_sym` is the mean final-block (`t >= 3000`) symmetric EWMA of `mse_t` from `fixed_kalman` on `N1 + N2`.
-  - `alpha_asym in {0.002, 0.005, 0.02, 0.05, 0.1, 0.2}` maximizing `1×` asymmetric floor-1 Kalman (`R_t = max(1.0, s_t / s_ref_asym_mse)`, `Q = q`, `alpha_down = max(alpha_asym, 0.05)`) mean pooled `R²` on `N1 + N2` at frozen `q`, where `s_ref_asym_d` (`d=0,1,2`, asymmetric EWMA of `e_{t,d}^2`) and `s_ref_asym_mse` (asymmetric EWMA of `mse_t`) are measured on the final block (`t >= 3000`) of `fixed_kalman` on `N1 + N2` using that exact `(alpha_asym, max(alpha_asym, 0.05))` law.
+  - `alpha_sym in {0.002, 0.005, 0.02, 0.05, 0.1, 0.2}` maximizing symmetric `adaptive_floor1` mean pooled `R²` on `N1 + N2` at frozen `q`, where `s_ref_sym` is computed by running the symmetric EWMA on `mse_t` of `fixed_kalman` (`N1 + N2`) from **`t = 0` initialized at `s_0 = mse_0`** through `t = 3999` and averaging `s_t` over the final block `t in [3000, 4000)`.
+  - `alpha_asym in {0.002, 0.005, 0.02, 0.05, 0.1, 0.2}` maximizing `1×` asymmetric floor-1 Kalman (`R_t = max(1.0, s_t / s_ref_asym_mse)`, `Q = q`, `alpha_down = max(alpha_asym, 0.05)`) mean pooled `R²` on `N1 + N2` at frozen `q`, where **`s_ref_asym_d`** (`d = 0, 1, 2`, on `e_{t,d}^2`) and **`s_ref_asym_mse`** (on `mse_t`) are computed by running the exact `(alpha_asym, max(alpha_asym, 0.05))` asymmetric EWMA on `fixed_kalman` (`N1 + N2`) from **`t = 0` initialized at `s_0 = val_0`** through `t = 3999` and taking the mean over `t in [3000, 4000)` (`s_ref_asym = mean(s_{3000..3999})`).
   - `mu in {0.05, 0.1, 0.3, 0.5, 1.0}` maximizing `cont_nlms` mean pooled `R²` on `N1 + N2`.
-  - `(beta = 0.10, null_hi = 3/19, eta_q = 10.0, ratio_cap = 10.0, Q_max = 50*q, alpha_down_floor = 0.05)` fixed from theory (zero tuning).
+  - `(beta = 0.10, null_hi = 4/19, eta_q = 49.0, Q_max = 50*q, alpha_down_floor = 0.05)` fixed from theory (zero tuning).
 - Frozen parameters + edge flags saved to `results/calibration.json`.
 
 ---
@@ -171,12 +168,12 @@ This guarantees exact scale calibration (`E[ratio] ≈ 1` on stationary, `ratio 
   | `adaptive_floor1` | `7` | `13,040` (`1× P`) | `~14,166` | `1.00× / 0.93×` | `6,641` |
   | `continuous_control` | `1` | `13,040` (`1× P`) | `~14,160` | `1.00× / 0.93×` | `6,640` |
   | `cont_nlms` | `4` | `320` (`O(N)`) | `~1,443` | `0.10× / 0.09×` | `240` |
-  | `shared_qr` (asymmetric) | `1,066` (`g_{t,d}` + asym) | `13,040` (`1× P`) | `~15,225` | `1.07× / 1.00×` | `6,884` |
-  | `perch_r_only` (asymmetric) | `18` (`3×` asym EWMA/`R`) | `38,640` (`3× P_d`) | `~39,777` | `2.81× / 2.61×` | `19,443` |
-  | `decoupled_perch_qr` (PRI) | `1,082` (`g_{t,d}` + asym) | `38,640` (`3× P_d`) | `~40,841` | **`2.88× / 2.68×`** | **`19,686`** |
+  | `shared_qr` (asymmetric) | `1,065` (`g_{t,d}` + asym) | `13,040` (`1× P`) | `~15,224` | `1.07× / 1.00×` | `6,884` |
+  | `perch_r_only` (asymmetric) | `15` (`3×` asym EWMA/`R`) | `38,640` (`3× P_d`) | `~39,774` | `2.81× / 2.61×` | `19,443` |
+  | `decoupled_perch_qr` (PRI) | `1,079` (`g_{t,d}` + asym) | `38,640` (`3× P_d`) | `~40,838` | **`2.88× / 2.68×`** | **`19,686`** |
 
   *(Both total MAC/step and readout-only `overhead + update_MAC` reported beside every table.)*
-- **Trajectory traces logged:** per-channel `qrat_w200_b1`, `qrat_w200_b2`, `r_w50_b2`, `qrat_blk3`, `r_blk3`, `dfrac_blk3`, `qrat_late4`, and `r_late4` (`t >= 3500`) across `N1–N6`.
+- **Trajectory traces logged:** per-channel `qrat_w50_b1` (`t in [1000, 1050)`), `qrat_w50_b2` (`t in [2000, 2050)` — `V8.1` primary), `qrat_w200_b1` & `qrat_w200_b2` (logged for PF-J13 continuity), `r_w50_b2`, `qrat_blk3`, `r_blk3`, `dfrac_blk3`, `qrat_late4`, and `r_late4` (`t >= 3500`) across `N1–N6`.
 
 ---
 
@@ -194,7 +191,7 @@ This guarantees exact scale calibration (`E[ratio] ≈ 1` on stationary, `ratio 
 - **V6 (HARD falsifier vs `continuous_control`):** `decoupled_perch_qr` wins `< 3/4` `(class × {VAR, Lorenz})` family cells vs `continuous_control` on pooled OR equal-block R², **OR** wins `< 5/6` `(class × {N3, N4, N5})` (or `< 3/4` on `{N3, N5}`) equal-block stress cells vs `continuous_control`.
 - **V7 (Factorial isolation — beats BOTH `perch_r_only` AND `shared_qr`):** `decoupled_perch_qr - perch_r_only <= +0.02` on `N3` equal-block (or `<= 0.0` in either class), **OR** `decoupled_perch_qr - shared_qr <= +0.02` on `N4` blk3 clean drifting `ch2` (or `<= 0.0` in either class), **OR** `decoupled_perch_qr - shared_qr <= 0.0` on `N4` equal-block pooled.
 - **V8 (Bilateral mechanism separation & ABSOLUTE late-blk4 `R < 3.0` recovery):** in EACH class (`tanh` and `linear_ssm`):
-  1. **Drift boost (first `200`-step post-shift adaptation window):** `mean(Q_{t,2}/q) > 1.5` over `t in [2000, 2200)` on `N4` blk3 clean drifting `ch2` AND `mean(Q/q) > 1.5` over `t in [1000, 1200) U [2000, 2200)` on `N3` blk2 & blk3;
+  1. **Drift boost (first `50`-step post-shift Kalman whitening window — `200`-step also logged for PF-J13 continuity):** `mean(Q_{t,2}/q) > 1.5` over `t in [2000, 2050)` on `N4` blk3 clean drifting `ch2` AND `mean(Q/q) > 1.5` over `t in [1000, 1050) U [2000, 2050)` on `N3` blk2 & blk3;
   2. **White-noise restraint (full blk3 `t in [2000, 3000)`):** `mean(Q_{t,0}/q) < 1.2` AND `mean(R_{t,0}) > 1.5` on `N4` blk3 pure white-noise `ch0`;
   3. **Clean-channel isolation (full blk3 `t in [2000, 3000)`):** `mean(R_{t,2}) < 1.2` on `N4` blk3 clean `ch2`;
   4. **ABSOLUTE bilateral block-4 recovery (late blk4 `t >= 3500`):** **`mean(R_{t,0}) < 3.0`** on **`N3`, `N4`, AND `N5`** (absolute ceiling closing PF-J13's relative-recovery loophole!) **AND** `mean(Q_{t,2}/q) < 1.5` on `N4` & `N5` and `mean(Q/q) < 1.5` on `N3`.
@@ -210,18 +207,18 @@ This guarantees exact scale calibration (`E[ratio] ≈ 1` on stationary, `ratio 
 
 ## 8. Firewalled Diagnostics Only (`E1–E3` — CANNOT Rescue Failed Primary)
 
-- **E1 (`shared_qr` `1×`-MAC compute-matched audit):** Full `V1–V6, V8` rubric on asymmetric+deadband `shared_qr` (`~15,225` MAC, `1.07×` `af1`), measuring whether `1×` `shared_qr` alone solves PF-J13's hysteresis and drift-boost failures without `3×` covariance compute.
+- **E1 (`shared_qr` `1×`-MAC compute-matched audit):** Full `V1–V6, V8` rubric on asymmetric+deadband `shared_qr` (`~15,224` MAC, `1.07×` `af1`), measuring whether `1×` `shared_qr` alone solves PF-J13's hysteresis and drift-boost failures without `3×` covariance compute.
 - **E2 (`perch_r_only` & `cont_nlms` `O(N)` Pareto audit):** Full per-benchmark/per-class breakdown of asymmetric `perch_r_only` and `cont_nlms` (`~1,443` MAC, `3.5%` of primary MAC).
-- **E3 (Colored AR(1) observation noise adversarial stress — `N6_colored_ar1_diag`, `phi = 0.7`):** Evaluates all 7 arms on `N6_colored_ar1_diag` (`6201–6240`, `560` rows in `results/e3_colored_trials.csv`), reporting `Q_{t,0}/q`, `R_{t,0}`, `d_frac`, and `R²` deltas vs `fixed_kalman` and `adaptive_floor1` — explicitly auditing whether `null_hi = 3/19` + `ratio` cap `10` mitigates or leaves intact the colored-noise boundary.
+- **E3 (Colored AR(1) observation noise adversarial stress — `N6_colored_ar1_diag`, `phi = 0.7`):** Evaluates all 7 arms on `N6_colored_ar1_diag` (`6201–6240`, `560` rows in `results/e3_colored_trials.csv`), reporting `Q_{t,0}/q`, `R_{t,0}`, `d_frac`, and `R²` deltas vs `fixed_kalman` and `adaptive_floor1` — explicitly auditing whether `null_hi = 4/19` + amplitude-invariant `Q` mitigates or leaves intact the colored-noise boundary.
 
 ---
 
 ## 9. Order of Execution
 
-1. Draft `pf-j14-asymmetric-decoupled/PROTOCOL.md` ONLY (this draft) — zero code, zero runs, zero commits/pushes.
-2. **Jessica review + Dove pre-code audit first** (apply any Dove conditional-GO fixes before freezing).
-3. Upon Jessica's explicit **yes**, push docs (`README.md` + Architecture v7) and a **standalone public `pf-j14-asymmetric-decoupled/PROTOCOL.md` commit** to `main` — zero code, zero runs. **STOP.**
-4. Wait for Jessica's explicit **yes** after protocol commit is live, then implement `src/pf_j14.py` + `src/analyze.py`, verify invariants on dummy cal seed `6101`, run calibration (`6101–6110`) + single test sweep (`6201–6240`) once, report results first (no push until her yes).
+1. Dove's 3 surgical GO fixes applied to `pf-j14-asymmetric-decoupled/PROTOCOL.md` (this amendment).
+2. **Standalone public protocol amendment commit & push to `main`** (`pf-j14-asymmetric-decoupled/PROTOCOL.md` ONLY — zero code, zero runs). **STOP.**
+3. **Wait for Jessica's explicit yes** to run PF-J14 (Dove pre-confirmed immediate GO once these 3 edits are committed).
+4. Implement `src/pf_j14.py` + `src/analyze.py`, verify invariants on dummy cal seed `6101`, run calibration (`6101–6110`) + single test sweep (`6201–6240`) once, report results to Jessica first (no push until her yes).
 
 ---
 
