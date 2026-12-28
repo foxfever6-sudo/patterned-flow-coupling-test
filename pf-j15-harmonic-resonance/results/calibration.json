@@ -1,0 +1,220 @@
+{
+  "protocol_commit": "458b38551bb0b83fc157923553301e6caa7bb0a6",
+  "cal_seeds": [
+    7101,
+    7102,
+    7103,
+    7104,
+    7105,
+    7106,
+    7107,
+    7108,
+    7109,
+    7110
+  ],
+  "stream_base": 910000,
+  "g_grid": [
+    0.7,
+    0.85,
+    0.92,
+    0.96,
+    0.985,
+    0.995
+  ],
+  "q_grid": [
+    1e-05,
+    0.0001,
+    0.001,
+    0.01
+  ],
+  "mu_grid": [
+    0.05,
+    0.1,
+    0.3,
+    0.5,
+    1.0
+  ],
+  "nlms_eps": 1e-06,
+  "cal_clip_limit": 0.01,
+  "freqs": {
+    "omega_0": 0.3141592653589793,
+    "phi": 1.618033988749895,
+    "h1": [
+      0.3141592653589793,
+      0.6283185307179586,
+      0.9424777960769379
+    ],
+    "h2_gap": [
+      0.7854,
+      1.39,
+      1.78
+    ],
+    "detuned": [
+      0.508320369231526,
+      1.016640738463052,
+      1.524961107694578
+    ]
+  },
+  "knobs": {
+    "tanh": {
+      "harmonic_bank": {
+        "g": 0.92,
+        "g_edge": false,
+        "q": 0.01,
+        "q_edge": true,
+        "cal_r2": 0.469649,
+        "cal_clip_frac": 0.0,
+        "clip_fallback": false,
+        "mu": 0.3,
+        "mu_edge": false,
+        "cal_nlms_r2": 0.357855,
+        "harm_low_g_h2_note": true
+      },
+      "broadband_ortho": {
+        "g": 0.92,
+        "g_edge": false,
+        "q": 0.0001,
+        "q_edge": false,
+        "cal_r2": 0.470656,
+        "cal_clip_frac": 0.0,
+        "clip_fallback": false,
+        "mu": 0.3,
+        "mu_edge": false,
+        "cal_nlms_r2": 0.401547,
+        "harm_low_g_h2_note": false
+      },
+      "detuned_narrowband": {
+        "g": 0.96,
+        "g_edge": false,
+        "q": 0.001,
+        "q_edge": false,
+        "cal_r2": 0.470889,
+        "cal_clip_frac": 0.0,
+        "clip_fallback": false,
+        "mu": 0.3,
+        "mu_edge": false,
+        "cal_nlms_r2": 0.385777,
+        "harm_low_g_h2_note": false
+      },
+      "harmonic_block_diag": {
+        "g": 0.96,
+        "g_edge": false,
+        "q": 0.01,
+        "q_edge": true,
+        "cal_r2": 0.498053,
+        "cal_clip_frac": 0.0,
+        "clip_fallback": false,
+        "mu": 0.3,
+        "mu_edge": false,
+        "cal_nlms_r2": 0.416231,
+        "harm_low_g_h2_note": false
+      },
+      "sparse_broadband_std": {
+        "g": 0.995,
+        "g_edge": true,
+        "q": 0.0001,
+        "q_edge": false,
+        "cal_r2": 0.434179,
+        "cal_clip_frac": 0.0,
+        "clip_fallback": false,
+        "mu": 0.3,
+        "mu_edge": false,
+        "cal_nlms_r2": 0.357907,
+        "harm_low_g_h2_note": false
+      },
+      "tapped_delay_ctrl": {
+        "g": 0.0,
+        "g_edge": false,
+        "q": 0.01,
+        "q_edge": true,
+        "cal_r2": 0.527656,
+        "cal_clip_frac": 0.0,
+        "clip_fallback": false,
+        "mu": 0.5,
+        "mu_edge": false,
+        "cal_nlms_r2": 0.492251,
+        "harm_low_g_h2_note": false
+      }
+    },
+    "linear_res": {
+      "harmonic_bank": {
+        "g": 0.96,
+        "g_edge": false,
+        "q": 0.001,
+        "q_edge": false,
+        "cal_r2": 0.551348,
+        "cal_clip_frac": 0.002573,
+        "clip_fallback": false,
+        "mu": 0.1,
+        "mu_edge": false,
+        "cal_nlms_r2": 0.44984,
+        "harm_low_g_h2_note": true
+      },
+      "broadband_ortho": {
+        "g": 0.96,
+        "g_edge": false,
+        "q": 0.01,
+        "q_edge": true,
+        "cal_r2": 0.586556,
+        "cal_clip_frac": 9.3e-05,
+        "clip_fallback": false,
+        "mu": 0.1,
+        "mu_edge": false,
+        "cal_nlms_r2": 0.511395,
+        "harm_low_g_h2_note": false
+      },
+      "detuned_narrowband": {
+        "g": 0.995,
+        "g_edge": true,
+        "q": 0.01,
+        "q_edge": true,
+        "cal_r2": 0.587706,
+        "cal_clip_frac": 0.002306,
+        "clip_fallback": false,
+        "mu": 0.3,
+        "mu_edge": false,
+        "cal_nlms_r2": 0.313845,
+        "harm_low_g_h2_note": false
+      },
+      "harmonic_block_diag": {
+        "g": 0.96,
+        "g_edge": false,
+        "q": 0.001,
+        "q_edge": false,
+        "cal_r2": 0.559201,
+        "cal_clip_frac": 0.003451,
+        "clip_fallback": false,
+        "mu": 0.1,
+        "mu_edge": false,
+        "cal_nlms_r2": 0.455986,
+        "harm_low_g_h2_note": false
+      },
+      "sparse_broadband_std": {
+        "g": 0.96,
+        "g_edge": false,
+        "q": 0.01,
+        "q_edge": true,
+        "cal_r2": 0.533602,
+        "cal_clip_frac": 0.000126,
+        "clip_fallback": false,
+        "mu": 0.1,
+        "mu_edge": false,
+        "cal_nlms_r2": 0.466789,
+        "harm_low_g_h2_note": false
+      },
+      "tapped_delay_ctrl": {
+        "g": 0.0,
+        "g_edge": false,
+        "q": 0.01,
+        "q_edge": true,
+        "cal_r2": 0.590033,
+        "cal_clip_frac": 0.0,
+        "clip_fallback": false,
+        "mu": 0.3,
+        "mu_edge": false,
+        "cal_nlms_r2": 0.509506,
+        "harm_low_g_h2_note": false
+      }
+    }
+  }
+}
