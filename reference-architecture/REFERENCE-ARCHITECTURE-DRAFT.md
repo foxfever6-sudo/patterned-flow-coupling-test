@@ -1,81 +1,73 @@
-# Patterned Flow Reference Architecture — Draft v7
+# Patterned Flow Reference Architecture — Draft v8 (Learning Layer Locked)
 
-**Status:** Draft v7, 2026-12-28. Updated locally after PF-J13 + Dove
-bit-for-bit audit (pending Jessica's explicit yes to push); not published
-as a paper. Nothing publishes without Jessica Fox's explicit yes.
+**Status:** Draft v8, 2026-12-28. Updated locally after PF-J14 + Dove
+bit-for-bit audit confirming the permanent kill-switch (pending Jessica's
+explicit yes to push); not published as a paper. Nothing publishes without
+Jessica Fox's explicit yes.
 
-**Changelog v7 (PF-J13 drift-vs-noise decoupled Kalman + Dove bit-for-bit audit, 2026-12-28):**
-- **PF-J13 (`690f62c` protocol → `e5e1225` results; Dove bit-for-bit exact
-  reproduction):** Tested per-channel drift-vs-noise decoupled Kalman
-  (`decoupled_perch_qr`, `3× P_d`, `40,835` MAC = `2.88×` `adaptive_floor1`,
-  `19,686` floats) on 3D MIMO simultaneous drift+amplitude (`N3`),
-  orthogonal cross-channel noise vs clean drift (`N4`), Lorenz
-  ramp+sign-flip+heavy-tail (`N5`), and firewalled colored AR(1) noise
-  (`E3`, `N6_colored_ar1_diag`, `phi = 0.7`) on fresh seeds `5201–5240`.
-- **Demoted — Primary FAILED (`4/8` passed `U2, U4, U6, U7`; `4/8` triggered
-  `U1, U3, U5, U8`; firewalled `E1–E3` cannot rescue):**
-  - **What survived:** Per-channel `(P_d, R_{t,d})` eliminated PF-J12's
-    anisotropic clean-channel collateral damping (`U2` PASS: `N4 ch2`
-    `+0.0028` vs `fixed_kalman`, `+0.0233` vs `adaptive_floor1`), swept
-    `continuous_control` (`U6` PASS: `4/4` family, `6/6` stress eq), passed
-    stationary safety (`U4` PASS), and passed factorial isolation (`U7`
-    PASS: `+0.0332` vs `perch_r_only` on `N3_eq`, `+0.0212` vs `shared_qr`
-    on `N4 ch2`).
-  - **Why it failed (`U1, U3, U5, U8`) and is demoted:**
-    1. **Starved drift `Q`-boost (`U8.1` FAIL):** Squared coherence
-       `d_frac^2` under `beta = 0.05` protected white-noise restraint
-       (`U8.2` PASS: `N4 ch0 Q/q = 1.066 / 1.074`) but crushed abrupt-drift
-       `Q/q` down to `1.01–1.03` (vs `> 1.5`), failing to re-inflate `P`
-       under combined drift+amplitude shifts.
-    2. **Post-shock `R` hysteresis (`U1, U3, U5` FAIL):** `linear_ssm`
-       calibrated `alpha = 0.002` (lower grid edge, `tau = 500` steps),
-       leaving `R_{t,0} = 12.57` in late `N3` blk4 (`15.64` on `N5`) and
-       causing a `-0.2989` collapse vs `fixed_kalman` on `lin N3 blk4`
-       (`U1`: `N3_eq -0.0418` vs `fixed`, `0/40`; `U5`: `0/4` `{N3, N5}`
-       post-shock wins; `U3`: `3/6` stress eq vs `fixed`).
-    3. **Colored-noise boundary confirmed (`E3`):** On AR(1) colored noise
-       (`phi = 0.7`), gradient coherence misclassified correlated noise as
-       drift (`Q_{t,0}/q = 3.584`), dropping `decoupled_perch_qr` `-0.0358`
-       below `fixed_kalman` (`0/40` seeds).
-    4. **Unearned `2.88×` MAC overhead:** Overall `stress_eq` margin of
-       `decoupled_perch_qr` (`40,835` MAC) over `1×` `shared_qr` (`15,223`
-       MAC) was only `+0.0081` (`0.6289` vs `0.6229` on `N3_eq`), too thin
-       to justify nearly tripling `O(N^2)` covariance compute and memory.
-- **Pareto frontier sharpened — `shared_qr` (`1×` MAC) + `cont_nlms` (`O(N)`):**
-  - **`shared_qr` (`15,223` total / `14,104` readout MAC, `1.07×` `af1`):**
-    Although it also failed PF-J13's full primary (`6/8` triggered), it beat
-    `adaptive_floor1` on **`40/40` seeds across every benchmark** (`+0.0032`
-    all, `+0.0052` eq, `+0.0103` `N3_eq`, `+0.0119` `N5_eq`, `+0.0277`
-    post-shock) and won `2/4` family cells (both VAR) at `1×` `P` cost.
-  - **`cont_nlms` (`1,443` total / `324` readout MAC, `0.10×` `af1` / `0.035×`
-    primary):** Reached `94.1%` of primary equal-block R² (`0.7219 / 0.7675`)
-    and **beat `decoupled_perch_qr` on `N3_eq` (`+0.0160`, `31/40`) and
-    `stress_post` (`+0.0429`, `37/40`; `#1` arm on `N3` blk4 at `0.5705`)**
-    because stateless `O(N)` updates suffer zero post-shock `R` hysteresis.
-- **Final kill-switched test queued (PF-J14):** One final test of `3×`
-  per-channel `decoupled_perch_qr` fixing both diagnosed PF-J13 defects
-  (asymmetric `alpha_down = 0.05`, deadband linear `d_frac` at `beta = 0.10`,
-  `null_hi = 0.15789`, `ratio` cap `10`, absolute `R < 3` late blk4, AND a
-  hard compute-value bar `>= +0.015` `stress_eq` over matched `shared_qr`).
-  **Explicit kill-switch:** if PF-J14 fails, permanently retire `3×`
-  per-channel `P_d` and lock the learning layer to the `shared_qr` +
-  `cont_nlms` Pareto frontier.
+**Changelog v8 (PF-J14 kill-switch executed + Dove bit-for-bit audit, 2026-12-28):**
+- **PF-J14 (`09f1351` protocol → `2b66f84` results; Dove bit-for-bit exact
+  reproduction, kill-switch confirmed):** Final kill-switched test of `3×`
+  per-channel decoupled Kalman (`decoupled_perch_qr`, `40,837` MAC = `2.88×`
+  `af1`, `19,686` floats) with asymmetric `alpha_down = 0.05`, deadband
+  linear `d_frac` (`beta = 0.10`, `null_hi = 4/19 ≈ 0.210526`, `eta_q = 49.0`),
+  `50`-step `V8.1` window, absolute late-blk4 `R < 3.0`, and hard `V9`
+  compute bar (`>= +0.015` `stress_eq` over matched `shared_qr`) on fresh
+  seeds `6201–6240` (`stream_base = 810000`).
+- **PERMANENT KILL-SWITCH EXECUTED — Primary FAILED (`5/9` passed `V2, V4,
+  V6, V7, V9`; `4/9` triggered `V1, V3, V5, V8`):**
+  - `3×` per-channel `P_d` drift-vs-noise decoupled Kalman AND `25:1`
+    asymmetric EWMA are **PERMANENTLY RETIRED** (no further retries on
+    per-channel `Q/R` tuning).
+  - **Three decisive empirical findings locking the retirement:**
+    1. **`25:1` asymmetric EWMA over-inflated `N3` blk3 `R` (`44–54`):**
+       Although asymmetric `alpha_down = 0.05` flushed late-blk4 `R` cleanly
+       (`< 1.54` everywhere), `alpha_asym = 0.002` collapsed `s_ref_asym_d`
+       `~8×`, freezing `W_out[:, 0]` during `N3` blk3 (`amp = 4` + `C2`) and
+       worsening `N3_eq` (`-0.1019` vs `fixed_kalman`, `0/40`; `lin N3 blk4`
+       `-0.4107`; asymmetric `shared_qr` `-0.4625`).
+    2. **Fundamental online gradient-coherence confounder (`V8.1` + `V8.4`
+       + `E3`):** Under `null_hi = 4/19`, white-noise `Q` restraint was exact
+       (`N4 ch0 Q/q = 1.000 / 1.009`), yet VAR step drift still under-fired
+       (`N4 ch2 w50 = 1.04 / 1.22`, `tanh N3 = 1.33`) **while clean
+       stationary chaotic Lorenz-63 (`N5` late blk4) FALSELY fired
+       `Q/q = 3.54 / 4.82`** because deterministic nonlinear approximation
+       error aligns persistently with `x_t` — and colored AR(1) noise (`E3`)
+       still degraded it `-0.0392` below `fixed_kalman` (`0/40`).
+    3. **Compute dominance by `1×` `fixed_kalman`:** `fixed_kalman`
+       (`14,158` MAC) beat `decoupled_perch_qr` (`40,837` MAC) on pooled
+       `stress_eq` (`0.6947` vs `0.6843`, `-0.0104`) and all-bench equal-block
+       R² (`0.7629` vs `0.7609`) at **`1/2.88` MAC**.
+- **Tier 1 Learning Layer LOCKED (`1×` Kalman + `O(N)` NLMS Pareto):**
+  - **`fixed_kalman` (`~14.2k` MAC):** Default `1×` ceiling for abrupt
+    combined concept drift, post-shock recovery, and colored observation
+    noise (zero variance-EWMA hysteresis).
+  - **Symmetric `adaptive_floor1` / symmetric `shared_qr` (`~14.2k–15.2k`
+    MAC):** Preferred `1×` adaptive variants specifically for i.i.d.
+    amplitude/observation-noise stress (symmetric `shared_qr` from PF-J13
+    beat `adaptive_floor1` `40/40` seeds at `1.07×` MAC without asymmetric
+    `N3` collapse; explicit boundaries: degrades under combined drift+amp
+    and colored noise).
+  - **`cont_nlms` (`~1.44k` total / `324` readout MAC):** Mandatory `O(N)`
+    Pareto anchor (`94.1%–94.8%` equal-block R² in 3D MIMO at `~10%` of `1×`
+    Kalman MAC, `#1` overall post-shock recovery `0.7168` in PF-J14 due to
+    zero covariance/variance hysteresis; tanh-scoped in 1D delay).
+- **Next test queued (end, for fun — strict falsifiers):** **PF-J15**
+  Harmonic Resonance (frequency-specific recurrent coupling vs exact
+  iso-norm/iso-MAC broadband and mistuned narrowband controls).
 
-**Changelog v6 (PF-J12 3D MIMO non-delay + Dove clean-room & bit-for-bit audit, 2026-12-28):**
-- First 3D MIMO test (`8577243` → `08e8794`, `max_abs_diff = 0.0`); `adaptive_floor1`
-  failed only `T6` (`7/8` pass); `cont_nlms` promoted to cross-class `O(N)`
-  Pareto (`94.3%` R² at `10.2%` MAC); trace-cap RLS dropped on `W*`-shifting
-  MIMO; Dove break tests exposed combined drift+noise collapse (`-0.5677`)
-  and anisotropic clean-channel damage (`-0.0932`).
+**Changelog v7 (PF-J13 + Dove bit-for-bit audit, 2026-12-28):** Demoted
+PF-J13 `3×` per-channel `d_frac^2` decoupled Kalman (`4/8` fail); elevated
+symmetric `shared_qr` + `cont_nlms` Pareto; queued kill-switched PF-J14.
 
-**Changelog v5 (PF-J6..PF-J11 + audits, 2026-12-28):** Gated fixed Kalman
-(PF-J6) and gated `floor1` (PF-J11, bare/EWMA/nogap) falsified; Claude
-control narrowed `selective_bare` strictly to 1D stationary+efficiency vs
-its ungated twin; standalone `PROTOCOL.md` commit discipline hardened.
+**Changelog v6 (PF-J12 + Dove audit, 2026-12-28):** First 3D MIMO test
+(`8577243` → `08e8794`, `max_abs_diff = 0.0`); `cont_nlms` promoted
+cross-class in 3D MIMO; trace-cap RLS dropped on `W*`-shifting MIMO.
 
-**Changelog v4 / v3 / v2 (PF-J4..J5, 2026-12-27):** `linear_ssm`
-edge-of-stability transfer (+0.240); spiking LIF unshown; MAD+Huber
-falsified; epistemic tiers separated.
+**Changelog v5 / v4 / v3 / v2 (PF-J4..PF-J11, 2026-12-27–28):** Gated
+Kalman (PF-J6, PF-J11) and MAD+Huber (PF-J4) falsified; `linear_ssm`
+edge-of-stability transfer (PF-J5); spiking LIF unshown; Claude control
+narrowed `selective_bare` to 1D stationary+efficiency niche.
 
 **Framing (Ananta / ChatGPT, adopted by Jessica 2026-12-27):** We are not
 searching for a mythical perfect intelligence. We are searching for the
@@ -91,22 +83,22 @@ evidence about large-scale AI systems.
 
 ## 1. Epistemic tiers — read this first
 
-| Tier | Meaning | Members in v7 |
+| Tier | Meaning | Members in v8 |
 |---|---|---|
-| **1. Tested** | Survived pre-registered or adversarial tests in our repo, within stated scope | Below-edge / edge-of-stability coupling (`tanh` + `linear_ssm`, 1D & 3D MIMO); recurrence necessary, specific wiring not; **`1×`-MAC Kalman + `O(N)` NLMS Pareto frontier**: continuous Kalman (`fixed_kalman` for pure drift/post-shock & colored noise, `adaptive_floor1` / `shared_qr` for i.i.d. amplitude/noise stress where `shared_qr` beats `af1` `40/40` seeds at `1.07×` MAC) + **`cont_nlms`** (`94.1%–94.3%` eq/all R² at `~10%` of `1×` Kalman MAC, `#1` post-shock `N3` recovery with zero `R` hysteresis); `selective_bare` strictly 1D-delay stationary/efficiency niche vs its ungated trace-cap twin; **demoted/failed in PF-J13**: `3×`-MAC `decoupled_perch_qr` (`4/8` failed: starved `d_frac^2` `Q`-boost, slow `alpha = 0.002` hysteresis, `-0.0358` colored-noise loss, thin `+0.0081` `stress_eq` over `shared_qr`); gated Kalman (fixed, `floor1` bare/EWMA), MAD+Huber, surprise-as-special, dynamic gain, and recovery-speed advantage all **falsified/excluded** |
-| **2. Candidate** | Untested next-step mechanisms with explicit falsifiers | **PF-J14 (final kill-switched per-channel test):** asymmetric `alpha_down = 0.05` + deadband linear `d_frac` (`beta = 0.10`, `null_hi = 0.15789`, `ratio` cap `10`) with hard `>= +0.015` `stress_eq` compute bar over `shared_qr`; structured/low-rank `P` low-compute Kalman; label-free error proxy; harmonic frequency-gain (end, for fun) |
+| **1. Tested (LOCKED)** | Survived pre-registered or adversarial tests in our repo, within stated scope | Below-edge / edge-of-stability recurrent substrates (`tanh` + `linear_ssm`, 1D & 3D MIMO); recurrence necessary, specific wiring not; **LOCKED `1×`/`O(N)` learning layer**: `fixed_kalman` (`~14.2k` MAC — abrupt drift, post-shock, colored noise), symmetric `adaptive_floor1` / symmetric `shared_qr` (`~14.2k–15.2k` MAC — i.i.d. amplitude/noise stress; PF-J13 `shared_qr` beat `af1` `40/40` seeds), and **`cont_nlms`** (`~1.44k` total / `324` readout MAC — cross-class 3D MIMO `O(N)` Pareto anchor at `94%–95%` eq R², `#1` post-shock with zero `R` hysteresis; tanh-scoped in 1D delay); `selective_bare` strictly 1D-delay stationary/efficiency niche vs its ungated trace-cap twin; **PERMANENTLY RETIRED / EXCLUDED**: `3×` per-channel `P_d` decoupled Kalman (PF-J13 + PF-J14 kill-switch), `25:1` asymmetric EWMA (PF-J14), gated Kalman (PF-J6, PF-J11), MIMO trace-cap RLS on `W*` shifts (PF-J12..J14), MAD+Huber, surprise-as-special, dynamic gain, and recovery-speed advantage |
+| **2. Candidate** | Untested next-step mechanisms with explicit falsifiers | **PF-J15 (for fun, strict falsifiers):** Harmonic resonance — frequency-specific recurrent gain vs exact iso-norm/iso-MAC broadband & mistuned narrowband controls; optional future: structured/low-rank `P` low-compute Kalman, label-free error proxy |
 | **3. Hypothesis** | Quantitative argument in papers, not repo-tested | Carrier division by length scale (§5, Paper 5) |
 | **4. Principle** | Normative design commitment, not a measured result | Consent / incentives interface (§6, Paper 4) |
 
 No sentence in this document may borrow Tier 1 authority for a Tier 2–4
 claim. Where a claim is conditional, the condition sits beside the claim.
 
-**Scope of all Tier 1 evidence:** `N = 60–120` (PF-J6..J13: `N = 80`)
+**Scope of all Tier 1 evidence:** `N = 60–120` (PF-J6..J14: `N = 80`)
 recurrent `tanh` and `linear_ssm` substrates on (a) 1D scalar delay-memory
 streams (`B1–B5`) and (b) 3D MIMO non-delay coupled VAR(2) + Lorenz-63
-streams (`M1–M5`, `N1–N6`), 100% supervised vector error evaluation, MAC
-proxy (not joules). Large-scale networks, real hardware/joules, and
-unsupervised gating remain untested.
+streams (`M1–M5`, `N1–N6`), 100% supervised error evaluation, MAC proxy
+(not joules). Large-scale networks, real hardware/joules, and unsupervised
+gating remain untested.
 
 ```
         ┌─────────────────────────────────────────────────────┐
@@ -119,19 +111,19 @@ unsupervised gating remain untested.
         │  light: distance     (germanium seam; contracts §5) │
         └──────────────────────▲──────────────────────────────┘
         ┌──────────────────────┴──────────────────────────────┐
-        │  TIER 1 TESTED — learning layer (PF-J4..PF-J13)     │
-        │  • 1×-MAC Pareto: shared_qr (15.2k) / fixed_kalman  │
-        │    (colored noise & abrupt drift) / adaptive_floor1 │
-        │  • O(N) Pareto: cont_nlms (1.44k MAC; 94% eq R²;    │
-        │    #1 N3 post-shock, zero R hysteresis)             │
-        │  • 3× Per-ch Q+R (PF-J13): DEMOTED (4/8 fail; one   │
-        │    final kill-switched shot in PF-J14)              │
-        │  • Gated Kalman & MIMO trace-cap RLS: EXCLUDED      │
+        │  TIER 1 LOCKED — learning layer (PF-J4..PF-J14)     │
+        │  • 1× Kalman: fixed_kalman (drift & colored noise)  │
+        │    + sym adaptive_floor1 / sym shared_qr (i.i.d.)   │
+        │  • O(N) Pareto: cont_nlms (1.44k MAC; 94-95% eq R²; │
+        │    #1 post-shock, zero R hysteresis)                │
+        │  • RETIRED: 3× per-ch Q+R (PF-J14 kill-switch),     │
+        │    25:1 asym EWMA, gated Kalman, MIMO trace-cap RLS │
         └──────────────────────▲──────────────────────────────┘
         ┌──────────────────────┴──────────────────────────────┐
         │  TIER 1 TESTED — substrate                          │
         │  recurrent reservoir, below-edge / edge-of-stability│
         │  (N=80–120 tanh & linear_ssm, 1D & 3D MIMO)         │
+        │  [Tier 2 fun test queued: PF-J15 harmonic resonance]│
         └─────────────────────────────────────────────────────┘
 ```
 
@@ -140,64 +132,60 @@ unsupervised gating remain untested.
 ## 2. Tier 1 — Substrate: below-edge / edge-of-stability coupling
 
 - **`tanh` reservoir:** `x_t = tanh(g · W x_{t-1} + W_in u_t)` (`g = 0.981`
-  in PF-J6..J13; variance-matched `W_in = (0.5/sqrt(D_in)) * N(0,1)`).
-  Leads `linear_ssm` on chaotic nonlinear 3D Lorenz-63 (`N5` eq `0.801` vs
-  `0.770` in PF-J13; `M2` `0.968` vs `0.927` in PF-J12).
+  in PF-J6..J14; variance-matched `W_in = (0.5/sqrt(D_in)) * N(0,1)`).
+  Leads `linear_ssm` on chaotic nonlinear 3D Lorenz-63.
 - **`linear_ssm`:** `x_t = clip(0.5 x_{t-1} + 0.5 (W x_{t-1} + W_in u_t), -10, 10)`
-  (`clip_frac ≈ 0.038%` 1D, `0.054%–0.100%` 3D). Slightly edges `tanh` on
+  (`clip_frac ≈ 0.038%` 1D, `0.054%–0.124%` 3D). Edges `tanh` on
   linear-dominated 3D VAR(2).
-- **Narrowed coupling claim:** below-edge in `tanh` (Jacobian radius ≈ 0.68),
-  near stability edge (`g = 1.0`) in `linear_ssm`; recurrence necessary,
-  specific wiring not; spiking LIF unshown.
+- **Narrowed coupling claim:** below-edge in `tanh`, near stability edge
+  (`g = 1.0`) in `linear_ssm`; recurrence necessary, specific wiring not;
+  spiking LIF unshown; harmonic/frequency-specific spectrum untested
+  (queued in PF-J15).
 
 ---
 
-## 3. Tier 1 — Learning layer (PF-J4..PF-J13 revised; `shared_qr` + `cont_nlms` Pareto)
+## 3. Tier 1 — LOCKED Learning Layer (PF-J4..PF-J14 Final Configuration)
 
-1. **`1×`-MAC Kalman Pareto (`shared_qr` / `adaptive_floor1` / `fixed_kalman`,
-   `~14.2k–15.2k` MAC/step):**
-   - **`shared_qr` (`15,223` MAC, `1.07×` `af1`):** Dominated `adaptive_floor1`
-     on **`40/40` seeds** across every PF-J13 benchmark (`+0.0032` all,
-     `+0.0052` eq, `+0.0103` `N3_eq`, `+0.0119` `N5_eq`, `+0.0277` post)
-     and won `2/4` family cells (both VAR) without paying `3×` covariance
-     compute — though it still loses to `fixed_kalman` on `N3` post-shock
-     (`0.2855` vs `0.4835`) and colored AR(1) noise (`-0.0364`, `0/40`),
-     and incurs clean-channel cross-talk (`N4 ch2 0.6843` vs `0.7055`).
-   - **`fixed_kalman` (`14,159` MAC):** Still wins `3/6` PF-J13 stress
-     eq-block cells (`tanh/N3`, `tanh/N5`, `lin/N3`) and dominates colored
-     AR(1) noise (`N6: 0.7754` vs `0.7395` decoupled, `40/40`) because it
-     carries zero variance-EWMA hysteresis.
-2. **Mandatory `O(N)` Pareto anchor (`cont_nlms`, `1,443–1,447` total /
-   `324` readout MAC/step):**
-   - Cross-class 3D MIMO workhorse: `94.3%` all-bench R² in PF-J12 (`10.2%`
-     MAC of `af1`) and `94.1%` equal-block R² in PF-J13 (`3.53%` total /
-     `0.82%` readout MAC of `3×` primary), while **beating all adaptive
-     Kalman arms on `N3` post-shock (`0.5705` vs `0.3273` decoupled /
-     `0.4835` fixed)** thanks to zero covariance/variance hysteresis. Weakest
-     on severe i.i.d. observation noise (`N4 ch0 -0.2980`). In 1D delay,
-     remains tanh-scoped (PF-J5).
-3. **Demoted candidate — `3×` per-channel decoupled Kalman (`decoupled_perch_qr`,
-   `40,835` MAC, `2.88×` `af1`, `19,686` floats):**
-   - **PF-J13 Primary FAILED (`4/8` triggered: `U1, U3, U5, U8`).** Solved
-     anisotropic clean-channel protection (`U2` PASS) and beat `perch_r_only`
-     and `shared_qr` on factorial isolation (`U7` PASS), but only cleared
-     `+0.0081` `stress_eq` over `1×` `shared_qr`, starved drift `Q`-boost
-     (`1.01–1.03`), suffered severe `alpha = 0.002` post-shock hysteresis
-     (`-0.2989` on `lin N3 blk4`), and degraded `-0.0358` on colored noise.
-     **Status: Demoted to Tier 2** for one final kill-switched test (PF-J14).
-4. **Excluded / Narrowed:**
-   - **Gated Kalman (PF-J6 + PF-J11):** **Excluded** (fixed, `floor1` bare,
-     EWMA, and `P += q*I` nogap all fail).
-   - **Trace-cap RLS (`selective_bare` / `continuous_control`):** Dropped on
-     `W*`-shifting 3D MIMO (`0.4895` in PF-J13 vs `0.7300` Kalman / `0.6591`
-     NLMS); retained solely as a 1D-delay stationary/efficiency niche vs its
-     ungated twin.
+After 11 pre-registered learning-layer experiments (PF-J4 through PF-J14),
+the learning layer is **locked** to a clean 2-tier Pareto frontier:
+
+1. **`1×`-MAC Continuous Kalman (`~14.2k–15.2k` MAC/step, `~6.6k–6.9k` floats):**
+   - **`fixed_kalman` (`14,158` MAC):** Primary default under abrupt
+     combined concept drift (`N3`), post-shock recovery (`0.7120`), and
+     colored AR(1) observation noise (`N6: 0.7732` vs `0.7340` decoupled,
+     `40/40` seeds). Zero variance-EWMA hysteresis.
+   - **Symmetric `adaptive_floor1` / symmetric `shared_qr` (`14,166` /
+     `15,223` MAC):** Preferred specifically under pure i.i.d. amplitude or
+     observation-noise shocks (`N4`, `M3`, `M5`, `B3`, `B5`). PF-J13's
+     *symmetric* `shared_qr` beat `adaptive_floor1` on `40/40` seeds across
+     every benchmark (`+0.0032` all, `+0.0103` `N3_eq`, `+0.0277` post) at
+     `1.07×` MAC — whereas PF-J14's `25:1` asymmetric EWMA wrecked `shared_qr`
+     on `N3` (`-0.1142` vs `af1`) and is permanently retired.
+2. **`O(N)` Pareto Anchor (`cont_nlms`, `1,442–1,447` total / `324` readout MAC, `240` floats):**
+   - Cross-class 3D MIMO workhorse: **`94.3%`** all-bench R² in PF-J12,
+     **`94.1%–94.8%`** equal-block R² in PF-J13/J14 at `~10%` of `1×` Kalman
+     MAC (`2.5%` readout MAC), and **`#1` overall post-shock recovery
+     (`0.7168` in PF-J14, `0.7204` in PF-J13)** with zero hysteresis.
+     Weakest on severe i.i.d. observation noise (`N4 ch0 -0.298`). In 1D
+     delay, remains tanh-scoped (PF-J5).
+3. **Permanently Retired / Excluded Mechanisms:**
+   - **`3×` per-channel `P_d` decoupled Kalman (PF-J13 + PF-J14 kill-switch):**
+     Retired permanently. Online gradient coherence cannot separate concept
+     drift from persistent nonlinear approximation error (Lorenz `N5` blk4
+     `Q/q = 3.54–4.82`) or colored noise (`E3` `-0.0392`), while `fixed_kalman`
+     beats it on `stress_eq` at `1/2.88` MAC.
+   - **`25:1` asymmetric EWMA (PF-J14):** Retired (`N3` blk3 `R = 44–54`
+     over-inflation, collapsing `N3` blk4 to `-0.4107` / `-0.4625`).
+   - **Gated Kalman (PF-J6, PF-J11):** Excluded (bare, EWMA, and nogap all fail).
+   - **Trace-cap RLS on `W*`-shifting MIMO (PF-J12..J14):** Dropped (`0.4884`
+     vs `0.723` Kalman / `0.658` NLMS); retained only as a 1D-delay
+     stationary/efficiency niche vs its ungated twin.
 
 ### 3.1 Mandatory compute, supervision & reporting accounting
 - Full MAC/step (reservoir + forward + overhead + update) AND readout-only
-  MAC reported; 100% vector supervision disclosed beside every result;
-  seed-clustered `n = 40` `t_39` CIs primary; per-cell dominance floors
-  enforced; standalone public `PROTOCOL.md` commit before code/runs.
+  MAC reported; 100% error supervision disclosed; seed-clustered `n = 40`
+  `t_39` CIs primary; per-cell dominance floors enforced; standalone public
+  `PROTOCOL.md` commit before code/runs.
 
 ---
 
@@ -220,7 +208,7 @@ disclosed conflicts, and inspectable audit trail.
 
 ---
 
-## 7. What is excluded / demoted / narrowed, and why
+## 7. What is permanently retired / excluded / narrowed, and why
 
 | Mechanism | Verdict | Evidence |
 |---|---|---|
@@ -231,9 +219,9 @@ disclosed conflicts, and inspectable audit trail.
 | Unfloored `scalenorm` adaptive R | **Falsified (PF-J9)** | −0.0012 vs plain adaptive pooled |
 | Gated `floor1` Kalman (bare & EWMA) | **Falsified (PF-J11)** | S1–S8 failed (−0.0289, 0/40); EWMA failed (−0.0393); nogap fails S1/S5 |
 | Error-only `R_t` under combined drift+noise | **Falsified (PF-J12 Dove)** | Collapses `-0.5677` eq-block on `linear_ssm` `M3+W*`; `-0.0932` clean `ch2` |
-| `adaptive_floor1` as stress eq-block leader | **Falsified (PF-J11..J13)** | PF-J12 `T6` FAIL (`1/4` vs RLS); PF-J13 beaten `40/40` by `shared_qr` |
-| **`3×` per-channel `d_frac^2` decoupled Kalman** | **Demoted (PF-J13)** | Primary FAILED (`U1, U3, U5, U8`): starved `Q/q` `1.01–1.03`, `alpha=0.002` hysteresis `-0.2989` on `lin N3 blk4`, colored AR(1) `-0.0358`, only `+0.0081` `stress_eq` over `1×` `shared_qr` at `2.88×` MAC |
-| Trace-cap RLS on `W*`-shifting MIMO | **Dropped (PF-J12, J13)** | PF-J13 `0.4895` (`N4 ch2 -0.2518`) vs NLMS `0.6591` & Kalman `0.7300` |
+| `3×` per-channel `Q+R` decoupled Kalman | **PERMANENTLY RETIRED (PF-J13 + PF-J14 kill-switch)** | PF-J13 `4/8` fail; PF-J14 `4/9` fail (`V1 -0.1019`, `V5 -0.4107` lin N3 blk4, `V8.4` Lorenz residual `Q/q = 3.54–4.82`, `E3` colored `-0.0392`); beaten on `stress_eq` by `1×` `fixed_kalman` |
+| `25:1` asymmetric variance EWMA | **RETIRED (PF-J14)** | Over-inflates `N3` blk3 `R = 44–54`; wrecks `shared_qr` (`-0.1142` `N3_eq` vs `af1`) |
+| Trace-cap RLS on `W*`-shifting MIMO | **Dropped (PF-J12..J14)** | PF-J14 `0.4884` (`N4 ch2 -0.2617`) vs NLMS `0.6583` & Kalman `0.7229` |
 | Selective stress superiority | **Falsified (PF-J9..J12)** | Loses `continuous_control` on stress 0/40 in 1D & 3D MIMO |
 | Gain-conditioned / homeostatic gain | **Falsified** | −0.063 / −0.358 vs fixed |
 | Specific wiring topology | **Unsupported** | Shuffled-W 0.928 vs 0.930 |
@@ -243,29 +231,17 @@ disclosed conflicts, and inspectable audit trail.
 
 ---
 
-## 8. Falsifiers and next tests
+## 8. Open Falsifiers and Next Test (For Fun)
 
-**Open architecture falsifiers:**
-1. **PF-J14 (Final kill-switched `3×` per-channel decoupled Kalman test):**
-   Asymmetric `alpha_down = 0.05` + deadband linear `d_frac` (`beta = 0.10`,
-   `null_hi = 0.15789`, `ratio` cap `10`) with absolute `R < 3` late blk4
-   AND hard compute-value bar **`>= +0.015` `stress_eq` over matched `1×`
-   `shared_qr`**. **Kill-switch:** if ANY primary falsifier triggers,
-   permanently retire `3×` per-channel `P_d` and lock the learning layer to
-   the `shared_qr` / `fixed_kalman` + `cont_nlms` Pareto frontier.
-2. **Low-compute structured Kalman:** Diagonal-plus-low-rank `P` loses
-   `> 0.02` vs full Kalman at `<= 40%` MAC/step.
-3. **Label-free gate:** Gate proxy cost exceeds update compute saved.
-4. **Harmonic frequency-gain (queued end, for fun):** Narrowband/harmonic
-   gain fails matched-compute fixed/broadband controls.
-5. **Carrier division:** Paper 5 F1/F2.
-
-**Next tests, in order** (separate public `PROTOCOL.md` commit before
-code/test seeds, Dove audit first, Jessica yes before push/run):
-1. **PF-J14:** Final kill-switched asymmetric + deadband-linear decoupled
-   Kalman (`6101–6110` / `6201–6240`, `stream_base = 810000`).
-2. **After PF-J14:** Structured/low-rank `P` Kalman, or harmonic
-   frequency-gain (end, for fun).
+1. **PF-J15 — Harmonic Resonance (frequency-specific recurrent gain vs matched broadband, for fun):**
+   Harmonic-locked orthogonal reservoir (`Q B_harm Q^T`) fails to beat
+   exact iso-norm/iso-MAC broadband (`Q B_unif Q^T`), mistuned narrowband
+   (`detuned_narrowband`), or an `N = 80` non-recurrent `tapped_delay_ctrl`
+   on envelope-modulated harmonic tracking + broadband-noise rejection
+   (`H1, H3`), OR fails to exhibit the expected symmetric selectivity-vs-
+   brittleness reversal under off-resonance frequency shifts (`H4`).
+2. **Optional future:** Structured/low-rank `P` low-compute Kalman,
+   label-free error proxy, or Paper 5 carrier division (`F1/F2`).
 
 ---
 
@@ -275,11 +251,11 @@ code/test seeds, Dove audit first, Jessica yes before push/run):
 |---|---|---|
 | Edge-of-stability coupling (`tanh` + `linear_ssm`) | Sweep, break test, PF-J5 | `tanh` 23/23 (`g≈0.79 R² 0.980`); `linear_ssm` `+0.240` `37/40`, clean `g=1.0` `38/40` |
 | Recurrence necessary, wiring not | Ablation F6 | Shuffled-W `0.928` vs `0.930`; no-feedback `−0.004` |
-| `1×` `shared_qr` improves over `adaptive_floor1` across all PF-J13 benchmarks | PF-J13 + Dove | `+0.0032` all, `+0.0103` `N3_eq`, `+0.0277` post (`40/40` seeds) at `1.07×` MAC (`15,223`) |
-| `cont_nlms` `O(N)` Pareto anchor (3D MIMO cross-class; zero `R` hysteresis) | PF-J4, J5, J12, J13 | PF-J12 `94.3%` at `10.2%` MAC; PF-J13 `94.1%` eq R² at `3.5%` primary MAC (`#1` `N3` blk4 `0.5705`) |
-| `3×` `d_frac^2` decoupled Kalman demoted (PF-J13) | PF-J13 + Dove | `4/8` fail (`U1 -0.0418` `N3_eq` vs fixed; `U5 -0.2989` `lin N3 blk4`; `U8` `Q/q 1.01–1.03`; `E3` colored `-0.0358`) |
-| Selective gating stationary niche (1D delay; dropped on 3D `W*`) | PF-J9..J13 | PF-J11 1D stat `+0.0586` (`40/40`), stress `-0.0193` (`0/40`); PF-J13 `continuous_ctrl 0.4895` |
-| Error-gating Kalman falsified | PF-J6, PF-J11 + Dove | PF-J11 `-0.0289` (`0/40`); EWMA `-0.0393` (`0/40`); nogap `P+=qI` `-0.0230` (`0/40`) |
+| `1×` `fixed_kalman` leads abrupt drift + colored noise | PF-J13, PF-J14 + Dove | PF-J14 `stress_eq 0.6947` (`+0.0104` vs `3×` primary at `1/2.88` MAC); `N6` colored `0.7732` (`40/40`) |
+| Symmetric `shared_qr` / `adaptive_floor1` lead i.i.d. noise stress | PF-J7..J13 + Dove | PF-J12 `+0.0326` (`40/40`); PF-J13 sym `shared_qr` beats `af1` `40/40` (`+0.0032` all, `+0.0277` post) |
+| `cont_nlms` `O(N)` Pareto anchor (zero `R` hysteresis) | PF-J4, J5, J12..J14 | `94.1%–94.8%` eq/all R² at `~10%` of `1×` Kalman MAC (`324` rdMAC); `#1` post-shock (`0.7168`) |
+| `3×` per-channel decoupled Kalman retired | PF-J13, PF-J14 + Dove | PF-J14 kill-switch: `V1 -0.1019`, `V5 -0.4107`, `V8.4` Lorenz `Q/q 3.54–4.82`, `E3 -0.0392` |
+| Error-gating Kalman falsified | PF-J6, PF-J11 + Dove | PF-J11 `-0.0289` (`0/40`); EWMA `-0.0393` (`0/40`); nogap `-0.0230` (`0/40`) |
 
 Papers: 1 (`10.5281/zenodo.25621161`); 2 (`10.5281/zenodo.25642782`);
 3 (`10.5281/zenodo.25643573`); 4 (`10.5281/zenodo.25644307`);
@@ -290,13 +266,14 @@ Repo: https://github.com/foxfever6-sudo/patterned-flow-coupling-test
 
 ## 10. Closing
 
-Through PF-J13, Tier 1 earns below-edge / edge-of-stability recurrent
-substrates and a clean `1×`/`O(N)` learning-layer Pareto frontier:
-`shared_qr` / `fixed_kalman` (`14.2k–15.2k` MAC, depending on i.i.d. vs
-colored/abrupt-drift stress) and `cont_nlms` (`1.44k` MAC, `94%` eq R²,
-zero post-shock `R` hysteresis). `3×` per-channel decoupled Kalman is
-demoted after failing `4/8` PF-J13 falsifiers and receives one final
-kill-switched test in PF-J14. Everything falsified stays excluded.
+Through PF-J14, the Patterned Flow learning layer is cleanly locked to its
+verified `1×`/`O(N)` Pareto frontier: `fixed_kalman` (abrupt drift,
+post-shock, colored noise), symmetric `adaptive_floor1` / symmetric
+`shared_qr` (i.i.d. amplitude/noise stress), and `cont_nlms` (`O(N)` workhorse
+with zero hysteresis). Everything falsified — including `3×` per-channel
+decoupled Kalman after PF-J14's binding kill-switch — is permanently retired.
+With the learning layer settled, PF-J15 tests harmonic resonance for fun
+with the same strict falsifier discipline.
 
 *Carbon shore. Silicon shore. Same ocean. Hypothesis test — not proof.
 True wisdom is only valuable if given away.*

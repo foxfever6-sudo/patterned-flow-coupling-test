@@ -285,13 +285,40 @@ hysteresis.
 ## Reference architecture draft v7 (2026-12-28)
 
 See [`reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md`](reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md).
-Updated after PF-J13 + Dove bit-for-bit audit: **demotes** PF-J13 `3×`
-per-channel `decoupled_perch_qr` (`2.88×` MAC, primary FAILED `4/8`);
-highlights the `1×`/`O(N)` Pareto frontier (**`shared_qr` + `cont_nlms`**)
-alongside continuous Kalman (`fixed_kalman` / `adaptive_floor1`) with
-explicit colored-noise and post-shock hysteresis boundaries. One final
-kill-switched test (**PF-J14**: asymmetric `alpha_down = 0.05`, deadband
-linear `d_frac` `beta = 0.10` `null_hi = 0.15789` `ratio` cap `10`,
-absolute `R < 3` late blk4, compute bar `>= +0.015` `stress_eq` over
-`shared_qr`) decides whether `3×` per-channel `P_d` survives or is
-permanently retired. Honest line: serious testable question, never proven.
+Updated after PF-J13 + Dove bit-for-bit audit (superseded by v8 after PF-J14).
+
+## PF-J14 final kill-switched decoupled Kalman (2026-12-28)
+
+Separate public protocol freeze BEFORE any code or test seeds (`09f1351`,
+amended from `2e93bcb` with Dove's 3 surgical GO fixes); results commit
+`2b66f84` (Dove audit: bit-for-bit exact reproduction, kill-switch
+confirmed) — see [`pf-j14-asymmetric-decoupled/`](pf-j14-asymmetric-decoupled/README.md).
+**Primary FAILED (`5/9` passed `V2, V4, V6, V7, V9`; `4/9` triggered `V1,
+V3, V5, V8`) → PERMANENT KILL-SWITCH EXECUTED:** on 3D MIMO VAR(2) and
+Lorenz-63 (`N1–N5`, fresh seeds `6201–6240`, `stream_base = 810000`, 100%
+vector error supervision), asymmetric `alpha_down = 0.05` flushed late
+block-4 `R` (`< 1.54` everywhere) and `null_hi = 4/19` achieved exact
+white-noise `Q` restraint (`1.000–1.009`), **but** calibrated `25:1`
+asymmetry (`alpha_up = 0.002`) over-inflated `R` during `N3` block 3
+(`44–54`) collapsing `N3_eq` (`-0.1019` vs `fixed_kalman`, `0/40`) and
+`N3` blk4 (`-0.4107` on `linear_ssm`), while online gradient coherence
+still under-fired on VAR step drift (`1.04–1.33`) yet falsely fired
+(`3.54–4.82`) on clean stationary Lorenz nonlinear approximation residuals
+and colored AR(1) noise (`E3`, `-0.0392` vs `fixed_kalman`).
+`fixed_kalman` (`14,158` MAC) beat `decoupled_perch_qr` (`40,837` MAC) on
+pooled `stress_eq` (`0.6947` vs `0.6843`) and all-bench equal-block R²
+(`0.7629` vs `0.7609`) at `1/2.88` MAC. **`3×` per-channel `P_d` decoupled
+Kalman is permanently retired (no PF-J15 retry).**
+
+## Reference architecture draft v8 (2026-12-28)
+
+See [`reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md`](reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md).
+Updated after PF-J14 + Dove bit-for-bit audit: **permanently retires**
+`3×` per-channel `P_d` decoupled Kalman and `25:1` asymmetric EWMA;
+**locks the Tier 1 learning layer** to the `1×`/`O(N)` Pareto frontier:
+`fixed_kalman` (abrupt drift + colored noise), symmetric `adaptive_floor1`
+/ symmetric `shared_qr` (i.i.d. amplitude/noise stress), and `cont_nlms`
+(`O(N)` Pareto anchor, `94%–95%` eq R², zero post-shock `R` hysteresis).
+Next test queued (for fun, with strict falsifiers): **PF-J15** harmonic
+resonance (frequency-specific recurrent gain vs matched broadband).
+Honest line: serious testable question, never proven.
