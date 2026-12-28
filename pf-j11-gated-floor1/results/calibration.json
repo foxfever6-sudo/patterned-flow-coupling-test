@@ -1,0 +1,69 @@
+{
+  "protocol_commit": "0581fac4ea475499caa65a4815d743487cdc76eb",
+  "cal_seeds": [
+    2101,
+    2102,
+    2103,
+    2104,
+    2105,
+    2106,
+    2107,
+    2108,
+    2109,
+    2110
+  ],
+  "stream_base": 510000,
+  "q_grid": [
+    0.0001,
+    0.001,
+    0.01
+  ],
+  "alpha_grid": [
+    0.001,
+    0.002,
+    0.005,
+    0.02,
+    0.1
+  ],
+  "rho_grid": [
+    0.5,
+    2.0,
+    8.0
+  ],
+  "knobs": {
+    "tanh": {
+      "q": 0.001,
+      "alpha": 0.005,
+      "rho": 0.5,
+      "s_ref": 0.21445774315459273,
+      "alpha_edge": false,
+      "rho_edge": true,
+      "theta_gf": 0.6830557865214393,
+      "cal_rate_gf": 0.246375,
+      "cal_iters_gf": 7,
+      "theta_sel": 0.7712060585836085,
+      "cal_rate_sel": 0.246375,
+      "cal_iters_sel": 8,
+      "k_gf": 1.0554496008786032,
+      "cal_rate_ewma": 0.250325,
+      "cal_iters_ewma": 8
+    },
+    "linear_ssm": {
+      "q": 0.0001,
+      "alpha": 0.002,
+      "rho": 0.5,
+      "s_ref": 0.4190753173192586,
+      "alpha_edge": false,
+      "rho_edge": true,
+      "theta_gf": 0.7346571836057731,
+      "cal_rate_gf": 0.2488625,
+      "cal_iters_gf": 8,
+      "theta_sel": 0.7712060585836085,
+      "cal_rate_sel": 0.24836249999999999,
+      "cal_iters_sel": 8,
+      "k_gf": 1.0746078283213176,
+      "cal_rate_ewma": 0.2515875,
+      "cal_iters_ewma": 6
+    }
+  }
+}
