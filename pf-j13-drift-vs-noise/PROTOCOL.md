@@ -1,7 +1,7 @@
 # PF-J13 — Drift-vs-Noise Decoupled Kalman (Per-Channel `P_d, Q_{t,d}, R_{t,d}`, 3D MIMO, tanh + linear_ssm, N1–N5)
-## STATUS: PROTOCOL FROZEN (Dove pre-code audit fixes & Jessica parameter locks applied 2026-12-28) — Committed & pushed as standalone `PROTOCOL.md` BEFORE any code or calibration/test seed run. NO code/run until Dove live GO + Jessica explicit yes.
+## STATUS: PROTOCOL AMENDED & FROZEN (Dove surgical GO fixes applied 2026-12-28: `d_frac^2` in `Q`, 200-step `U8` post-shift window, unified `N6_colored_ar1_diag`, explicit cell-win rule) — Committed & pushed as standalone `PROTOCOL.md` BEFORE any code or calibration/test seed run. NO code/run until Jessica explicit yes.
 
-Shared credit: Jessica Fox (directing), Grok/Dove (science, audit first; pre-code NO-GO fixes incorporated), Muse, Gemini (briefed after Dove, don't wait), ChatGPT/Ananta (night), Claude (auditor, morning), Antigravity (protocol drafting/implementation).
+Shared credit: Jessica Fox (directing), Grok/Dove (science, audit first; pre-code NO-GO & surgical GO fixes incorporated), Muse, Gemini (briefed after Dove, don't wait), ChatGPT/Ananta (night), Claude (auditor, morning), Antigravity (protocol drafting/implementation).
 Team protocol: separate public protocol commit before any code/test seeds; Dove audit first, then brief Gemini (don't wait); Claude morning, Ananta night; no push/share without Jessica's explicit yes.
 Honest line: Patterned Flow is a serious, testable question with stated falsifiers and an honest map/territory limit. Never proven.
 
@@ -15,7 +15,7 @@ PF-J12 (`8577243` protocol → `08e8794` results; bit-for-bit verified by Dove `
 2. **Anisotropic clean-channel collateral damping + `T6` failure:** On `M5` blk3 (`sigma = [3.0, 0.5, 0.0]`), shared scalar `R_t` damaged clean `ch2` on `linear_ssm` by `-0.0932` (`0.8542` vs `0.9474`), and `adaptive_floor1` won only `1/4` equal-block stress cells vs `continuous_control` (`T6` FAIL).
 
 **Identifiability principle of PF-J13:** Multiplying `(P_0, Q_t, R_t)` by any constant leaves Kalman gain invariant, so driving both `Q` and `R` from scalar `e_t^2` is non-identifiable. Instead, PF-J13 drives `Q_{t,d}` and `R_{t,d}` from an **amplitude-invariant normalized signed-gradient coherence statistic** `d_frac_{t,d} in [0, 1]`:
-- Under **i.i.d. zero-mean white observation noise** `e_{t,d} = v_{t,d}` (independent across time), `E[u_{t,d}^T u_{t-k,d}] = 0` for `k >= 1` **even when `x_t` is strongly autocorrelated** (VAR(2), Lorenz-63), giving exact white-noise variance ratio `E[||g_{t,d}||^2] / E[m_{t,d}] = beta / (2 - beta)`.
+- Under **i.i.d. zero-mean white observation noise** `e_{t,d} = v_{t,d}` (independent across time), `E[u_{t,d}^T u_{t-k,d}] = 0` for `k >= 1` **even when `x_t` is strongly autocorrelated** (VAR(2), Lorenz-63), giving exact white-noise variance ratio `E[||g_{t,d}||^2] / E[m_{t,d}] = beta / (2 - beta)`. Squaring `d_frac_{t,d}^2` inside `Q_{t,d}` suppresses finite-sample one-sided positive fluctuations (`~0.005^2 = 2.5e-5`) even under large `ratio_d ≈ 100` white-noise shocks while preserving strong `Q` boost under real drift (`d_frac ≈ 0.5–0.8`).
 - Under **structural concept drift** `e_{t,d} = x_t^T Delta_w`, normalized gradients `u_{t,d} = (e_{t,d} / ||x_t||^2) x_t` align coherently along `Delta_w`, pushing `||g_{t,d}||^2 / m_{t,d}` far above `beta / (2 - beta)` regardless of signal amplitude.
 - **Known theoretical boundary tested explicitly in `E3`:** temporally correlated **colored AR(1) observation noise** (`phi = 0.7`) has nonzero lag-1 correlation and can mimic drift to gradient-coherence detectors; `E3` measures this exact failure boundary openly without leaking into primary `U1–U8`.
 
@@ -31,7 +31,7 @@ PF-J12 (`8577243` protocol → `08e8794` results; bit-for-bit verified by Dove `
 
 ---
 
-## 3. Exact Frozen Equations for Benchmarks `N1–N5` & Firewalled `E3` (`N6_colored_diag`)
+## 3. Exact Frozen Equations for Benchmarks `N1–N5` & Firewalled `E3` (`N6_colored_ar1_diag`)
 
 ### Stream RNG firewall
 Fresh base **`710000`**: `rng = np.random.default_rng(710000 + seed * 37 + bench_idx * 131)` (disjoint from PF-J1..PF-J12 and Dove audits). Length `L = T + WASH + 40 = 4240`.
@@ -91,7 +91,7 @@ Fresh base **`710000`**: `rng = np.random.default_rng(710000 + seed * 37 + bench
    - Per-channel standardized Lorenz `z`, `H = 5`, `W* = I_3`, `inp[b] = z[idx]`.
    - Additive **temporally correlated AR(1) colored observation noise** (`phi = 0.7`, stationary unit variance `v_t = 0.7 * v_{t-1} + sqrt(1 - 0.7^2) * eps_t`, `v_{-1} = 0`) scaled per block by `sigma_N6 = [[0,0,0], [0.5,0,0.5], [3.0,0.5,0.0], [0,0,0]]`: `tgt[b] = z[idx + 5] + v[b] * sigma_N6[b]`.
 
-**Zero tuning on `N3`, `N4`, `N5`, or `N6`.** Calibration uses `N1 + N2` ONLY.
+**Zero tuning on `N3`, `N4`, `N5`, or `N6_colored_ar1_diag`.** Calibration uses `N1 + N2` ONLY.
 
 ---
 
@@ -126,7 +126,7 @@ d_frac_{t,d} = clip((coh_{t,d} - null_beta) / (1.0 - null_beta), 0.0, 1.0)
      s_{t,d}    = (1.0 - alpha) * s_{t-1,d} + alpha * e_{t,d}^2
      ratio_d    = s_{t,d} / s_ref_d
      R_{t,d}    = max(1.0, (1.0 - d_frac_{t,d}) * ratio_d)
-     Q_{t,d}    = clip(q * (1.0 + eta_q * d_frac_{t,d} * max(1.0, ratio_d)), q, 50.0 * q)
+     Q_{t,d}    = clip(q * (1.0 + eta_q * (d_frac_{t,d}^2) * max(1.0, ratio_d)), q, 50.0 * q)
      P_d       <- P_d + Q_{t,d} * I_N
      Px_d       = P_d @ x_t
      gain_d     = Px_d / (R_{t,d} + x_t^T Px_d)
@@ -141,7 +141,7 @@ d_frac_{t,d} = clip((coh_{t,d} - null_beta) / (1.0 - null_beta), 0.0, 1.0)
      s_t    = (1.0 - alpha) * s_{t-1} + alpha * mse_t
      ratio  = s_t / s_ref
      R_t    = max(1.0, (1.0 - d_bar) * ratio)
-     Q_t    = clip(q * (1.0 + eta_q * d_bar * max(1.0, ratio)), q, 50.0 * q)
+     Q_t    = clip(q * (1.0 + eta_q * (d_bar^2) * max(1.0, ratio)), q, 50.0 * q)
      P     <- P + Q_t * I_N
      Px     = P @ x_t
      gain   = Px / (R_t + x_t^T Px)
@@ -163,7 +163,7 @@ d_frac_{t,d} = clip((coh_{t,d} - null_beta) / (1.0 - null_beta), 0.0, 1.0)
 
 - **Seed firewall (strictly disjoint from PF-J1..PF-J12 and Dove audits `2801–2840`, `3201–3240`, `4601–4640`):**
   - Calibration: **`5101–5110`** (`10` fresh seeds, `N1 + N2` ONLY).
-  - Test: **`5201–5240`** (`40` fresh paired seeds, run ONCE → `2,800` primary rows on `N1–N5`, plus `560` firewalled `E3` diagnostic rows on `N6_colored_diag` saved separately).
+  - Test: **`5201–5240`** (`40` fresh paired seeds, run ONCE → `2,800` primary rows on `N1–N5`, plus `560` firewalled `E3` diagnostic rows on `N6_colored_ar1_diag` saved separately).
   - Stream RNG base: **`710000`**.
 - **Per-class grids (all on `N1 + N2`, all `*_edge` flags logged):**
   - `q in {1e-5, 1e-4, 1e-3, 1e-2}` maximizing `fixed_kalman` mean pooled `R²` on `N1 + N2`.
@@ -192,11 +192,13 @@ d_frac_{t,d} = clip((coh_{t,d} - null_beta) / (1.0 - null_beta), 0.0, 1.0)
   | `decoupled_perch_qr` | `1,076` (`g_{t,d}` det.) | `38,640` (`3× P_d`) | `~40,839` | **`2.88×`** | **`19,686`** |
 
   *(Both total MAC/step and readout-only update+overhead MAC/step reported beside every table.)*
-- **Trajectory traces logged per block (`blk0..blk3`) and per channel (`ch0..ch2`):** `mean_Q_ratio` (`Q_{t,d}/q`), `mean_R` (`R_{t,d}`), `mean_d_frac` (`d_frac_{t,d}`), plus late block-4 (`t >= 3500`) values for bilateral recovery audit (`U8`).
+- **Trajectory traces logged per block (`blk0..blk3`), post-shift `200`-step adaptation windows (`t in [1000, 1200)` and `t in [2000, 2200)`), `50`-step `alpha > beta` transient diagnostic window, and late block-4 recovery (`t >= 3500`):** per-channel `mean_Q_ratio` (`Q_{t,d}/q`), `mean_R` (`R_{t,d}`), and `mean_d_frac` (`d_frac_{t,d}`).
 
 ---
 
 ## 7. ONE Pre-Registered Primary Outcome & Formal Falsifiers (`U1–U8`, Strict Conjunction, Pooled AND Equal-Block + Per-Cell Floors)
+
+**Cell-win definition (explicit across `U3`, `U5`, `U6`):** A cell "win" for Arm A over Arm B means paired `mean_delta = mean(R²_A - R²_B) > 0.0` in that cell (with seed-clustered `n = 40` `t_39` 95% CIs and seed win counts reported alongside, matching PF-J12).
 
 **Primary claim:** `decoupled_perch_qr` (Arm 1) solves simultaneous drift+amplitude collapse (`N3`), orthogonal cross-channel noise+drift (`N4`), and Lorenz drift+heavy-tail noise (`N5`) while earning both `Q_t` decoupling and its `~2.88×` per-channel `P_d` MAC cost **ONLY IF ALL of `U1–U8` pass (zero falsifiers triggered)**:
 
@@ -208,27 +210,27 @@ d_frac_{t,d} = clip((coh_{t,d} - null_beta) / (1.0 - null_beta), 0.0, 1.0)
 - **U6 (HARD falsifier vs `continuous_control` — BOTH pooled AND equal-block + per-cell bars):** `decoupled_perch_qr` wins `< 3/4` `(class × {VAR, Lorenz})` all-bench family cells vs `continuous_control` on pooled OR equal-block R², **OR** wins `< 5/6` `(class × {N3, N4, N5})` (or `< 3/4` on `{N3, N5}`) equal-block stress cells vs `continuous_control`.
 - **U7 (Factorial isolation — must beat BOTH `perch_r_only` AND `shared_qr`):** `decoupled_perch_qr - perch_r_only <= +0.02` on `N3` equal-block (or `<= 0.0` in either class), **OR** `decoupled_perch_qr - shared_qr <= +0.02` on `N4` blk3 clean drifting `ch2` (or `<= 0.0` in either class), **OR** `decoupled_perch_qr - shared_qr <= 0.0` on `N4` equal-block pooled.
 - **U8 (Bilateral mechanistic separation & block-4 recovery — anti-degeneracy check):** in EACH class (`tanh` and `linear_ssm`):
-  1. Drift boost: `mean(Q_{t,2}/q) > 1.5` on `N4` blk3 clean drifting `ch2` AND `mean(Q/q) > 1.5` on `N3` blk2+blk3;
-  2. Noise restraint: `mean(Q_{t,0}/q) < 1.2` AND `mean(R_{t,0}) > 1.5` on `N4` blk3 pure white-noise `ch0`;
-  3. Clean-channel isolation: `mean(R_{t,2}) < 1.2` on `N4` blk3 clean `ch2`;
-  4. Bilateral block-4 recovery (`bil.`): in late block 4 (`t >= 3500`) of `N4` and `N5`, `mean(R_{t,0})` drops `< 0.5 * blk3_mean(R_{t,0})` AND `mean(Q_{t,2}/q) < 1.5`.
+  1. **Drift boost (first `200`-step post-shift adaptation window — avoids 1,000-step dilution of fast adaptation):** `mean(Q_{t,2}/q) > 1.5` over `t in [2000, 2200)` on `N4` blk3 clean drifting `ch2` AND `mean(Q/q) > 1.5` over `t in [1000, 1200) U [2000, 2200)` on `N3` blk2 & blk3;
+  2. **Noise restraint (full blk3 `t in [2000, 3000)`):** `mean(Q_{t,0}/q) < 1.2` AND `mean(R_{t,0}) > 1.5` on `N4` blk3 pure white-noise `ch0`;
+  3. **Clean-channel isolation (full blk3 `t in [2000, 3000)`):** `mean(R_{t,2}) < 1.2` on `N4` blk3 clean `ch2` *(plus `50`-step post-shift `alpha > beta` transient logged in diagnostics)*;
+  4. **Bilateral block-4 recovery (`bil.`, late blk4 `t >= 3500`):** in late block 4 of `N4` and `N5`, `mean(R_{t,0})` drops `< 0.5 * blk3_mean(R_{t,0})` AND `mean(Q_{t,2}/q) < 1.5`.
 
 ---
 
 ## 8. Firewalled Diagnostics Only (`E1–E3` — CANNOT Rescue Failed Primary)
 
-- **E1 (`shared_qr` `1×`-MAC compute-matched audit):** full `U1–U6, U8` rubric + accuracy-vs-MAC frontier vs `decoupled_perch_qr` (`~2.88×` MAC) and `adaptive_floor1` (`1×` MAC).
+- **E1 (`shared_qr` `1×`-MAC compute-matched audit + `alpha > beta` transient trace):** full `U1–U6, U8` rubric + accuracy-vs-MAC frontier vs `decoupled_perch_qr` (`~2.88×` MAC) and `adaptive_floor1` (`1×` MAC), plus first-50-step post-shift `R_{t,2}` transient check when `alpha > beta`.
 - **E2 (`perch_r_only` & `cont_nlms` `O(N)` Pareto audit):** full benchmark/cell breakdown of `perch_r_only` (confirming `Q` fixed collapses on `N3`) and `cont_nlms` (`~1.45k` MAC, `~1/28×` primary MAC) across `N1–N5`.
-- **E3 (Colored AR(1) observation noise adversarial stress — `N6_colored_diag`, `phi = 0.7`):** evaluates all 7 arms on `N6_colored_diag` (`5201–5240`, `560` rows in `results/e3_colored_trials.csv`), reporting `Q_{t,0}/q`, `R_{t,0}`, `d_frac`, and `R²` delta vs `fixed_kalman` and `adaptive_floor1` — explicitly measuring the colored-noise boundary where gradient coherence is expected to degrade.
+- **E3 (Colored AR(1) observation noise adversarial stress — `N6_colored_ar1_diag`, `phi = 0.7`):** evaluates all 7 arms on `N6_colored_ar1_diag` (`5201–5240`, `560` rows in `results/e3_colored_trials.csv`), reporting `Q_{t,0}/q`, `R_{t,0}`, `d_frac`, and `R²` delta vs `fixed_kalman` and `adaptive_floor1` — explicitly measuring the colored-noise boundary where gradient coherence is expected to degrade.
 
 ---
 
 ## 9. Order of Execution
 
-1. Dove pre-code audit fixes & Jessica parameter locks (`beta=0.05, eta_q=10, Q_max=50q`) applied (this file).
-2. **Standalone public protocol-only commit & push to `main`** (`pf-j13-drift-vs-noise/PROTOCOL.md` ONLY — zero code, zero runs). **STOP here.**
-3. **Wait for Dove live GO audit + Jessica explicit yes** before writing any code or running calibration (`5101–5110`) / test (`5201–5240`) seeds.
-4. Implement `src/pf_j13.py` + `src/analyze.py`, verify invariants on dummy cal seed `5101`, run calibration + single test sweep once, report results to Jessica first (no push until her yes).
+1. Dove surgical GO fixes (`d_frac^2` in `Q`, `200`-step `U8` Clause 1 window, unified `N6_colored_ar1_diag`, explicit cell-win rule) applied (this amendment commit).
+2. **Standalone public protocol amendment commit & push to `main`** (`pf-j13-drift-vs-noise/PROTOCOL.md` ONLY — zero code, zero runs). **STOP here.**
+3. **Wait for Jessica's explicit yes** to run PF-J13 (Dove pre-confirmed clean GO once these two fixes are pushed).
+4. Implement `src/pf_j13.py` + `src/analyze.py`, verify invariants on dummy cal seed `5101`, run calibration (`5101–5110`) + single test sweep (`5201–5240`) once, report results to Jessica first (no push until her yes).
 
 ---
 
