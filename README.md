@@ -254,11 +254,44 @@ rather than competitive MIMO accuracy.
 ## Reference architecture draft v6 (2026-12-28)
 
 See [`reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md`](reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md).
-Updated after PF-J12 + Dove audit: continuous Kalman (`adaptive_floor1` /
-`adaptive_kalman`) holds the 3D MIMO all-bench ceiling (~0.833) on pure
-noise/amplitude stress but fails combined drift+noise; `cont_nlms` is
-promoted to mandatory `O(N)` Pareto baseline across both classes in 3D
-MIMO (94.3% R² at 10.2% MAC); trace-cap RLS (`selective_bare` /
-`continuous_control`) is dropped for `W*`-shifting MIMO tasks without
-process-noise injection. Next candidate: drift-vs-noise decoupled Kalman
-(PF-J13). Honest line: serious testable question, never proven.
+Updated after PF-J12 + Dove audit (superseded by v7 after PF-J13).
+
+## PF-J13 drift-vs-noise decoupled Kalman (2026-12-28)
+
+Separate public protocol freeze BEFORE any code or test seeds (`690f62c`,
+amended from `c750657` with Dove's surgical GO fixes); results commit
+`e5e1225` (Dove audit: bit-for-bit exact reproduction) — see
+[`pf-j13-drift-vs-noise/`](pf-j13-drift-vs-noise/README.md).
+**Primary FAILED (`4/8` passed `U2, U4, U6, U7`; `4/8` triggered `U1, U3,
+U5, U8`; firewalled `E1–E3` do not rescue):** on 3D MIMO VAR(2) and
+Lorenz-63 (`N1–N5`, fresh seeds `5201–5240`, `stream_base = 710000`, 100%
+vector error supervision), per-channel `decoupled_perch_qr` (`40,835` MAC,
+`2.88×` `adaptive_floor1`) eliminated anisotropic clean-channel damping
+(`U2` PASS, `N4 ch2 +0.0028` vs `fixed_kalman`), swept `continuous_control`
+(`U6` PASS, `6/6` stress eq), and passed factorial isolation (`U7` PASS) —
+**but** `d_frac^2` under `beta = 0.05` starved drift `Q`-boost (`1.01–1.03`
+vs `> 1.5`, failing `U8`), and slow calibrated `alpha = 0.002` on
+`linear_ssm` caused severe post-shock `R` hysteresis on `N3` block 4
+(`-0.2989` vs `fixed_kalman`, failing `U1, U3, U5`), while colored AR(1)
+noise (`E3`, `phi = 0.7`) degraded it `-0.0358` below `fixed_kalman`.
+Firewalled Pareto highlights: `1×`-MAC `shared_qr` (`15,223` MAC, `1.07×`)
+beat `adaptive_floor1` on `40/40` seeds across every benchmark (`+0.0032`
+all, `+0.0103` `N3_eq`, `+0.0277` post) and won `2/4` family cells (both
+VAR), while `cont_nlms` (`1,443` total / `324` readout MAC) reached `94.1%`
+of primary equal-block R² (`0.7219 / 0.7675`) and beat primary on `N3_eq`
+(`+0.0160`) and `stress_post` (`+0.0429`, `#1` on `N3` blk4) with zero `R`
+hysteresis.
+
+## Reference architecture draft v7 (2026-12-28)
+
+See [`reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md`](reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md).
+Updated after PF-J13 + Dove bit-for-bit audit: **demotes** PF-J13 `3×`
+per-channel `decoupled_perch_qr` (`2.88×` MAC, primary FAILED `4/8`);
+highlights the `1×`/`O(N)` Pareto frontier (**`shared_qr` + `cont_nlms`**)
+alongside continuous Kalman (`fixed_kalman` / `adaptive_floor1`) with
+explicit colored-noise and post-shock hysteresis boundaries. One final
+kill-switched test (**PF-J14**: asymmetric `alpha_down = 0.05`, deadband
+linear `d_frac` `beta = 0.10` `null_hi = 0.15789` `ratio` cap `10`,
+absolute `R < 3` late blk4, compute bar `>= +0.015` `stress_eq` over
+`shared_qr`) decides whether `3×` per-channel `P_d` survives or is
+permanently retired. Honest line: serious testable question, never proven.
