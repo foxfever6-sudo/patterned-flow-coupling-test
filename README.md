@@ -313,12 +313,43 @@ Kalman is permanently retired (no PF-J15 retry).**
 ## Reference architecture draft v8 (2026-12-28)
 
 See [`reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md`](reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md).
-Updated after PF-J14 + Dove bit-for-bit audit: **permanently retires**
-`3×` per-channel `P_d` decoupled Kalman and `25:1` asymmetric EWMA;
-**locks the Tier 1 learning layer** to the `1×`/`O(N)` Pareto frontier:
-`fixed_kalman` (abrupt drift + colored noise), symmetric `adaptive_floor1`
-/ symmetric `shared_qr` (i.i.d. amplitude/noise stress), and `cont_nlms`
-(`O(N)` Pareto anchor, `94%–95%` eq R², zero post-shock `R` hysteresis).
-Next test queued (for fun, with strict falsifiers): **PF-J15** harmonic
-resonance (frequency-specific recurrent gain vs matched broadband).
-Honest line: serious testable question, never proven.
+Updated after PF-J14 + Dove bit-for-bit audit locking the `1×`/`O(N)`
+learning layer (superseded by v9 series closeout after PF-J15).
+
+## PF-J15 harmonic resonance — frequency-specific gain vs broadband (2026-12-28)
+
+Separate public protocol freeze BEFORE any code or test seeds (`458b385`,
+amended from `baadedf` with Dove's 6 surgical GO fixes); results commit
+`d57b99f` (Dove audit: exact bit-for-bit reproduction `max_abs_diff = 0.0`,
+zero post-GO protocol drift, zero `linear_res` clipping violations) — see
+[`pf-j15-harmonic-resonance/`](pf-j15-harmonic-resonance/README.md).
+*(Separate substrate eigen-spectrum study using the locked v8 `1×`
+`fixed_kalman` learning layer — NOT a PF-J14 decoupled-Kalman continuation.)*
+**Pre-registered primary conjunction FALLS on `W6` (`5/6` passed `W1–W5`,
+Holm-Bonferroni `p_adj < 1e-15`); narrowed frequency-matched specialist
+claim stands:** on fresh seeds `7201–7240` (`stream_base = 910000`),
+iso-norm/iso-MAC `harmonic_bank` beat `broadband_ortho` on clean `H1`
+(`+0.0704`, `20.4%` MSE reduction; though trailing `tanh` nonlinear FIR
+`-0.0570`), delivered strong noise rejection on `H3` down to `-6 dB`
+(`+0.3361` vs `broadband_ortho`, `+0.3320` vs class-matched 80-tap FIR,
+`+0.1900` vs golden-ratio `detuned_narrowband`), and showed symmetric
+frequency-shift reversal (`H4` `+0.1470`, recovery `+0.1925`; weak/reversing
+on clean shifted `tanh blk1 -0.0089`) — **at the direct physical cost of
+severe broadband collapse (`H5`: `-0.4205` `tanh`, `-0.7928` `linear_res`
+vs `-0.15` floor, triggering `W6`) and off-band `H2` tax (`-0.1034`),
+without `cont_nlms` readout generality (`F3` loses `H3` to FIR `-0.0729`)**.
+Firewalled `F1` (`harmonic_block_diag`, `40×` fewer reservoir MACs)
+beat dense `harmonic_bank` by `+0.1047` on `tanh H3` (`40/40`; Dove
+matched-`g` cal check ruled out `g` confound), kept strictly exploratory
+and sharing the `H5` collapse.
+
+## Reference architecture draft v9 — Series Closeout (2026-12-28)
+
+See [`reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md`](reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md).
+Final closeout through **PF-J1..PF-J15** (all Dove bit-for-bit verified):
+locks the `1×`/`O(N)` learning layer (`fixed_kalman` / symmetric
+`adaptive_floor1` / symmetric `shared_qr` + `cont_nlms`), permanently
+retires `3×` per-channel decoupled Kalman (PF-J14 kill-switch) and gated
+Kalman (PF-J6, PF-J11), and records harmonic resonance strictly as a
+narrowband specialist with a steep conservation-of-bandwidth broadband tax
+(PF-J15). Honest line: serious testable question, never proven.
