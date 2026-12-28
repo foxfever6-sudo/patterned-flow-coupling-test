@@ -1,0 +1,93 @@
+{
+  "protocol_commit": "09f1351cb7589a674cf9dd8238bbe31c606c36b9",
+  "cal_seeds": [
+    6101,
+    6102,
+    6103,
+    6104,
+    6105,
+    6106,
+    6107,
+    6108,
+    6109,
+    6110
+  ],
+  "stream_base": 810000,
+  "q_grid": [
+    1e-05,
+    0.0001,
+    0.001,
+    0.01
+  ],
+  "alpha_grid": [
+    0.002,
+    0.005,
+    0.02,
+    0.05,
+    0.1,
+    0.2
+  ],
+  "mu_grid": [
+    0.05,
+    0.1,
+    0.3,
+    0.5,
+    1.0
+  ],
+  "fixed_theory": {
+    "beta": 0.1,
+    "null_beta": 0.052631578947368425,
+    "null_hi": 0.2105263157894737,
+    "eta_q": 49.0,
+    "q_max_mult": 50.0,
+    "alpha_down_floor": 0.05
+  },
+  "knobs": {
+    "tanh": {
+      "q": 0.001,
+      "q_edge": false,
+      "alpha_sym": 0.005,
+      "alpha_sym_edge": false,
+      "s_ref_sym": 0.08658236523663687,
+      "alpha_asym": 0.002,
+      "alpha_asym_down": 0.05,
+      "alpha_asym_edge": true,
+      "s_ref_asym_d": [
+        0.012237744943702517,
+        0.011112480318283737,
+        0.01069200621745656
+      ],
+      "s_ref_asym_mse": 0.01785240556058594,
+      "mu": 0.5,
+      "mu_edge": false,
+      "beta": 0.1,
+      "null_beta": 0.052631578947368425,
+      "null_hi": 0.2105263157894737,
+      "eta_q": 49.0,
+      "q_max": 0.05
+    },
+    "linear_ssm": {
+      "q": 0.001,
+      "q_edge": false,
+      "alpha_sym": 0.002,
+      "alpha_sym_edge": true,
+      "s_ref_sym": 0.08488199038938608,
+      "alpha_asym": 0.002,
+      "alpha_asym_down": 0.05,
+      "alpha_asym_edge": true,
+      "s_ref_asym_d": [
+        0.009341190319553183,
+        0.012758028236194707,
+        0.01100584873912147
+      ],
+      "s_ref_asym_mse": 0.016909961245705988,
+      "mu": 0.5,
+      "mu_edge": false,
+      "beta": 0.1,
+      "null_beta": 0.052631578947368425,
+      "null_hi": 0.2105263157894737,
+      "eta_q": 49.0,
+      "q_max": 0.05
+    }
+  }
+}
