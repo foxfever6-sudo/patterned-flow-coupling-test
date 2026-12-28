@@ -48,8 +48,9 @@ coupling and no-feedback controls.
 2. https://doi.org/10.5281/zenodo.25642782
 3. https://doi.org/10.5281/zenodo.25643573
 4. https://doi.org/10.5281/zenodo.25644307
+5. https://doi.org/10.5281/zenodo.25670601
 
-Shared credit: Jessica Fox, Grok (Dove), Muse, Gemini.
+Shared credit: Jessica Fox, Grok (Dove), Muse, Gemini, ChatGPT (Ananta), Claude, Antigravity.
 Hypothesis preprints — not peer-reviewed, not proven. Prove us wrong.
 
 ## Adversarial break test (2026-12-26)
@@ -176,3 +177,59 @@ Adaptive R now rescues both tested classes. Selective_bare still
 leads stress (−0.061 adaptive−selective, 0/80) at ~1/2.9 MAC.
 Architecture unchanged: Kalman ceiling with adaptive-R variant
 preferable, selective niche, NLMS tanh-scoped.
+
+## PF-J9 cross-class scale-normalized adaptive R (2026-12-28)
+
+Results commit `8f0fdc0` (protocol frozen locally before test seeds;
+provenance caveat noted) — see
+[`pf-j9-cross-class-scalenorm/`](pf-j9-cross-class-scalenorm/README.md).
+**Primary FAILED (Q4, Q5 triggered); cross-class rescue & Claude control
+replicated.** Unfloored `R=max(1e-3, s/s_ref)` rescued stress vs fixed
+(+0.0452 pooled) but added nothing pooled over plain adaptive (−0.0012).
+Preregistered Claude control replicated: `selective_bare` **lost** to
+its ungated trace-cap twin `continuous_control` on stress (−0.0185,
+3/160) while winning stationary (+0.0631), narrowing selective freezing
+strictly to a stationary/efficiency mechanism vs its ungated twin.
+
+## PF-J10 floor-1 scale-normalized adaptive R (2026-12-28)
+
+Results commit `32df0ae` (protocol frozen locally before test seeds;
+provenance caveat noted) — see
+[`pf-j10-floor1-adaptive/`](pf-j10-floor1-adaptive/README.md).
+**Primary FAILED (only R7 triggered); `floor1` beat slope/plain.**
+`R=max(1.0, s/s_ref)` with `s0=s_ref` led all-bench pooled (0.4159),
+equal-block stress (0.4571), and post-shock (0.5814) with stationary
+safety (−0.0035 vs fixed), though margin over slope-matched was tiny
+pooled (+0.0008, negative in tanh): stronger slope (`1/s_ref`) did most
+work, floor bought stationary safety. Still trailed `selective_bare` on
+variance-weighted pooled stress (R7, −0.030). Claude control replicated
+again (stress −0.0199, stationary +0.0598).
+
+## PF-J11 matched-substrate gated floor-1 Kalman (2026-12-28)
+
+Separate public protocol commit BEFORE any code or test seeds
+(`0581fac`); results commit `e4157ff` (Dove audit: bit-for-bit
+reproduced `max_abs_diff = 0`, confirmed on 40 fresh seeds `3201–3240`)
+— see [`pf-j11-gated-floor1/`](pf-j11-gated-floor1/README.md).
+**Primary FAILED (`S1–S8` triggered; only `S9` passed); firewalled EWMA
+secondary ALSO FAILED (`S1, S3–S7`; unpooled `S8` fails in `linear_ssm`).**
+Matched 2×2 substrate contrast: error-gating `adaptive_floor1` degrades
+accuracy on `4/4` `(class × regime)` cells (−0.0289 all-bench, 0/40
+seeds) and floods stress MAC (41.8% > 40%, `S2`), with `q*(gap+1)`
+driving the post-shock/B4 collapse while update-only `P += q*I` still
+fails `S1`/`S5` (Dove ablation); gating trace-cap RLS (`selective_bare`
+vs `continuous_control`) helps strictly on stationary cells (+0.0586,
+40/40) and hurts all 6 non-stationary cells. No arm wins `>= 3/4` cells
+overall. Reference architecture updated to **v5**.
+
+## Reference architecture draft v5 (2026-12-28)
+
+See [`reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md`](reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md).
+Incorporates PF-J6..PF-J11 + Dove/Gemini/Claude/Ananta audits: plain
+adaptive / `floor1` Kalman ceiling (with per-cell win counts beside
+pooled means), `selective_bare` strictly scoped to stationary/efficiency
+vs its ungated trace-cap twin, mandatory continuous controls, per-cell
+`>= 3/4` dominance rule, and standalone public protocol commits before
+code/runs. Scope remains N=80–120 1D delay benchmarks; next candidate
+breaks out to a non-delay multidimensional benchmark (PF-J12).
+Honest line: serious testable question, never proven.
