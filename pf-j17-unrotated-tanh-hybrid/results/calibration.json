@@ -1,0 +1,177 @@
+{
+  "protocol_commit": "ca896b7b48b9495d7c2ff675cb25fbe6fe897555",
+  "cal_seeds": [
+    9101,
+    9102,
+    9103,
+    9104,
+    9105,
+    9106,
+    9107,
+    9108,
+    9109,
+    9110
+  ],
+  "stream_base": 1110000,
+  "g_grid": [
+    0.7,
+    0.85,
+    0.92,
+    0.96,
+    0.985,
+    0.995
+  ],
+  "q_grid": [
+    1e-05,
+    0.0001,
+    0.001,
+    0.01
+  ],
+  "mu_grid": [
+    0.05,
+    0.1,
+    0.3,
+    0.5,
+    1.0
+  ],
+  "nlms_eps": 1e-06,
+  "freqs": {
+    "omega_0": 0.3141592653589793,
+    "phi": 1.618033988749895,
+    "h1": [
+      0.3141592653589793,
+      0.6283185307179586,
+      0.9424777960769379
+    ],
+    "h2_gap": [
+      0.7854,
+      1.39,
+      1.78
+    ],
+    "detuned": [
+      0.508320369231526,
+      1.016640738463052,
+      1.524961107694578
+    ]
+  },
+  "b2_invariants": {
+    "excl_hw": 0.08,
+    "comb_hw": 0.03,
+    "surviving_arc_len_harm": 2.501593,
+    "surviving_arc_len_det": 2.501593,
+    "min_edge_gap_unrot_hybrid_50_50": 0.058699,
+    "min_edge_gap_unrot_detuned_hybrid_50_50": 0.059458,
+    "min_edge_gap_unrot_hybrid_30_70": 0.060803,
+    "abs_gap_diff_50_50": 0.000759,
+    "backbone_cross_tone_dists": {
+      "detuned_bb_to_harm_tones": [
+        0.00146,
+        0.03054,
+        0.09454
+      ],
+      "hybrid_bb_to_det_tones": [
+        0.035621,
+        0.026218,
+        0.053136
+      ],
+      "hybrid_bb_to_h2_tones": [
+        0.027621,
+        0.063018,
+        0.048257
+      ],
+      "detuned_bb_to_h2_tones": [
+        0.062538,
+        0.006823,
+        0.013336
+      ]
+    }
+  },
+  "knobs": {
+    "unrot_hybrid_50_50": {
+      "g": 0.92,
+      "g_edge": false,
+      "q": 0.0001,
+      "q_edge": false,
+      "cal_r2": 0.510388,
+      "cal_mean_tanh_slope": 0.77615,
+      "mu": 0.3,
+      "mu_edge": false,
+      "cal_nlms_r2": 0.429459
+    },
+    "unrot_hybrid_30_70": {
+      "g": 0.92,
+      "g_edge": false,
+      "q": 0.0001,
+      "q_edge": false,
+      "cal_r2": 0.505462,
+      "cal_mean_tanh_slope": 0.79367,
+      "mu": 0.3,
+      "mu_edge": false,
+      "cal_nlms_r2": 0.426443
+    },
+    "unrot_detuned_hybrid_50_50": {
+      "g": 0.92,
+      "g_edge": false,
+      "q": 0.0001,
+      "q_edge": false,
+      "cal_r2": 0.498338,
+      "cal_mean_tanh_slope": 0.786159,
+      "mu": 0.3,
+      "mu_edge": false,
+      "cal_nlms_r2": 0.418474
+    },
+    "unrot_harmonic_pure": {
+      "g": 0.96,
+      "g_edge": false,
+      "q": 0.01,
+      "q_edge": true,
+      "cal_r2": 0.495123,
+      "cal_mean_tanh_slope": 0.72076,
+      "mu": 0.3,
+      "mu_edge": false,
+      "cal_nlms_r2": 0.41239
+    },
+    "unrot_broadband_ortho": {
+      "g": 0.92,
+      "g_edge": false,
+      "q": 0.0001,
+      "q_edge": false,
+      "cal_r2": 0.496491,
+      "cal_mean_tanh_slope": 0.801257,
+      "mu": 0.3,
+      "mu_edge": false,
+      "cal_nlms_r2": 0.41198
+    },
+    "tapped_delay_ctrl": {
+      "g": 0.0,
+      "g_edge": false,
+      "q": 0.01,
+      "q_edge": true,
+      "cal_r2": 0.528507,
+      "cal_mean_tanh_slope": 0.617981,
+      "mu": 0.3,
+      "mu_edge": false,
+      "cal_nlms_r2": 0.497147
+    }
+  },
+  "shared_gq": {
+    "arms_averaged": [
+      "unrot_hybrid_50_50",
+      "unrot_detuned_hybrid_50_50",
+      "unrot_harmonic_pure",
+      "unrot_broadband_ortho"
+    ],
+    "g": 0.92,
+    "g_edge": false,
+    "q": 0.0001,
+    "q_edge": false,
+    "cal_mean_r2": 0.498385,
+    "per_arm_cal_r2": {
+      "unrot_hybrid_50_50": 0.510388,
+      "unrot_hybrid_30_70": 0.505462,
+      "unrot_detuned_hybrid_50_50": 0.498338,
+      "unrot_harmonic_pure": 0.488324,
+      "unrot_broadband_ortho": 0.496491
+    }
+  }
+}

@@ -1,0 +1,1223 @@
+{
+  "protocol_commit": "ca896b7b48b9495d7c2ff675cb25fbe6fe897555",
+  "primary_rows": 1200,
+  "j1_rows": 1000,
+  "j2_rows": 600,
+  "j3_rows": 240,
+  "j4_rows": 1200,
+  "passed_all": false,
+  "triggered": [
+    "Y2_H3_noisy_rejection",
+    "Y3_H1H3_specificity",
+    "Y6_above_unrot_50_50_chord",
+    "Y7_H4_symmetry_and_recovery",
+    "HB_holm_bonferroni"
+  ],
+  "falsifiers": {
+    "Y1_H1_clean_harmonic": {
+      "triggered": false,
+      "r2_delta": 0.0276,
+      "t39_ci": [
+        0.0221,
+        0.0331
+      ],
+      "seed_wins": 39,
+      "rel_mse_red": 0.0614,
+      "h1_vs_fir": -0.1218,
+      "h1_vs_fir_ci": [
+        -0.1287,
+        -0.1149
+      ]
+    },
+    "Y2_H3_noisy_rejection": {
+      "triggered": true,
+      "vs_bo": 0.0482,
+      "t39_ci": [
+        0.0396,
+        0.0569
+      ],
+      "seed_wins": 40,
+      "vs_bo_eq": 0.0479,
+      "eq_ci": [
+        0.0394,
+        0.0565
+      ]
+    },
+    "Y3_H1H3_specificity": {
+      "triggered": true,
+      "h1h3_delta": 0.0263,
+      "t39_ci": [
+        0.0174,
+        0.0352
+      ],
+      "seed_wins": 32,
+      "h3_delta": 0.0321,
+      "h3_ci": [
+        0.0212,
+        0.043
+      ]
+    },
+    "Y4_H3_vs_tanh_FIR": {
+      "triggered": false,
+      "h3_delta": 0.1432,
+      "t39_ci": [
+        0.1264,
+        0.1599
+      ],
+      "seed_wins": 40
+    },
+    "Y5_H5_broadband_rescue": {
+      "triggered": false,
+      "vs_bo": 0.0016,
+      "vs_bo_ci": [
+        -0.0015,
+        0.0047
+      ],
+      "vs_hp": 0.4935,
+      "vs_hp_ci": [
+        0.4864,
+        0.5006
+      ],
+      "vs_hp_seed_wins": 40
+    },
+    "Y6_above_unrot_50_50_chord": {
+      "triggered": true,
+      "h3_above_chord": -0.0417,
+      "h3_ci": [
+        -0.049,
+        -0.0344
+      ],
+      "h3_seed_wins": 3,
+      "h5_above_chord": 0.2476,
+      "h5_ci": [
+        0.2434,
+        0.2517
+      ],
+      "h5_seed_wins": 40
+    },
+    "Y7_H4_symmetry_and_recovery": {
+      "triggered": true,
+      "det_minus_hyb_shift": 0.006,
+      "shift_ci": [
+        -0.0011,
+        0.013
+      ],
+      "shift_seed_wins": 27,
+      "recov_blk3": 0.0247,
+      "recov_ci": [
+        0.015,
+        0.0345
+      ],
+      "recov_seed_wins": 31
+    },
+    "HB_holm_bonferroni": {
+      "triggered": true,
+      "raw_p": {
+        "Y1": 1.5200063430143018e-12,
+        "Y2": 7.926992395823618e-14,
+        "Y3": 5.862876290008145e-07,
+        "Y4": 0.0,
+        "Y5": 0.0,
+        "Y6": 1.0,
+        "Y7": 0.09350435565746551
+      },
+      "adj_p": {
+        "Y4": 0.0,
+        "Y5": 0.0,
+        "Y2": 3.963496197911809e-13,
+        "Y1": 6.080025372057207e-12,
+        "Y3": 1.7588628870024436e-06,
+        "Y7": 0.18700871131493102,
+        "Y6": 1.0
+      }
+    }
+  },
+  "means": {
+    "unrot_hybrid_50_50": {
+      "r2": 0.538222639831052,
+      "eq": 0.53432863125,
+      "mac": 13280.0,
+      "mean_tanh_slope": 0.7517729733355937,
+      "H1_harmonic_clean": 0.5841041720910141,
+      "H1_harmonic_clean_eq": 0.5799523687500001,
+      "H1_harmonic_clean_lin": 0.5684763238941999,
+      "H1_harmonic_clean_slope": 0.7805992921771677,
+      "H2_inharmonic_clean": 0.42094493004575606,
+      "H2_inharmonic_clean_eq": 0.41774653125000005,
+      "H2_inharmonic_clean_lin": 0.39683125434009126,
+      "H2_inharmonic_clean_slope": 0.7802403628577098,
+      "H3_harmonic_noisy_stress": 0.3161386309282323,
+      "H3_harmonic_noisy_stress_eq": 0.31198990000000004,
+      "H3_harmonic_noisy_stress_lin": 0.3086263301892648,
+      "H3_harmonic_noisy_stress_slope": 0.7016454024917207,
+      "H4_freq_shift_fragility": 0.42523493776903754,
+      "H4_freq_shift_fragility_eq": 0.41741413125,
+      "H4_freq_shift_fragility_lin": 0.4190048144997582,
+      "H4_freq_shift_fragility_slope": 0.7261666618688578,
+      "H5_broadband_ar_control": 0.9446905283212199,
+      "H5_broadband_ar_control_eq": 0.9445402250000001,
+      "H5_broadband_ar_control_lin": 0.9572676970764267,
+      "H5_broadband_ar_control_slope": 0.7702131472825127,
+      "H4_shift": 0.4415426,
+      "H4_recov": 0.38237722500000004
+    },
+    "unrot_hybrid_30_70": {
+      "r2": 0.5249787423333739,
+      "eq": 0.52079977,
+      "mac": 13280.0,
+      "mean_tanh_slope": 0.7648467290708706,
+      "H1_harmonic_clean": 0.5663305716365231,
+      "H1_harmonic_clean_eq": 0.5622505437499999,
+      "H1_harmonic_clean_lin": 0.5525467940164079,
+      "H1_harmonic_clean_slope": 0.8058105548211284,
+      "H2_inharmonic_clean": 0.42121323538956335,
+      "H2_inharmonic_clean_eq": 0.4179972875,
+      "H2_inharmonic_clean_lin": 0.3976267488705606,
+      "H2_inharmonic_clean_slope": 0.7875946251449931,
+      "H3_harmonic_noisy_stress": 0.2864181017491546,
+      "H3_harmonic_noisy_stress_eq": 0.28248295625000003,
+      "H3_harmonic_noisy_stress_lin": 0.27855613540164076,
+      "H3_harmonic_noisy_stress_slope": 0.7141966774578674,
+      "H4_freq_shift_fragility": 0.4061524425351771,
+      "H4_freq_shift_fragility_eq": 0.396613025,
+      "H4_freq_shift_fragility_lin": 0.3998536185248521,
+      "H4_freq_shift_fragility_slope": 0.7388664724175452,
+      "H5_broadband_ar_control": 0.944779360356452,
+      "H5_broadband_ar_control_eq": 0.9446550374999999,
+      "H5_broadband_ar_control_lin": 0.957619754058257,
+      "H5_broadband_ar_control_slope": 0.7777653155128188,
+      "H4_shift": 0.42834116249999993,
+      "H4_recov": 0.35908130000000005
+    },
+    "unrot_detuned_hybrid_50_50": {
+      "r2": 0.526417695482483,
+      "eq": 0.52183601125,
+      "mac": 13280.0,
+      "mean_tanh_slope": 0.7608777207237338,
+      "H1_harmonic_clean": 0.5635937926939389,
+      "H1_harmonic_clean_eq": 0.5596625125,
+      "H1_harmonic_clean_lin": 0.5478475166845378,
+      "H1_harmonic_clean_slope": 0.805631179155224,
+      "H2_inharmonic_clean": 0.4248985155559078,
+      "H2_inharmonic_clean_eq": 0.42164359375,
+      "H2_inharmonic_clean_lin": 0.4019158474465588,
+      "H2_inharmonic_clean_slope": 0.7753378002465615,
+      "H3_harmonic_noisy_stress": 0.284060100064883,
+      "H3_harmonic_noisy_stress_eq": 0.2801401125,
+      "H3_harmonic_noisy_stress_lin": 0.27629614422819093,
+      "H3_harmonic_noisy_stress_slope": 0.7134300026738091,
+      "H4_freq_shift_fragility": 0.41856375351047215,
+      "H4_freq_shift_fragility_eq": 0.40691170625,
+      "H4_freq_shift_fragility_lin": 0.4123374485192703,
+      "H4_freq_shift_fragility_slope": 0.7358473534143971,
+      "H5_broadband_ar_control": 0.9409723155872131,
+      "H5_broadband_ar_control_eq": 0.94082213125,
+      "H5_broadband_ar_control_lin": 0.954482726118233,
+      "H5_broadband_ar_control_slope": 0.7741422681286767,
+      "H4_shift": 0.44753451250000004,
+      "H4_recov": 0.35763465
+    },
+    "unrot_harmonic_pure": {
+      "r2": 0.474198853432277,
+      "eq": 0.4746105325,
+      "mac": 13280.0,
+      "mean_tanh_slope": 0.7052678680676019,
+      "H1_harmonic_clean": 0.6936384302384779,
+      "H1_harmonic_clean_eq": 0.69024455625,
+      "H1_harmonic_clean_lin": 0.6760731808582011,
+      "H1_harmonic_clean_slope": 0.7026126036429938,
+      "H2_inharmonic_clean": 0.2989261781049276,
+      "H2_inharmonic_clean_eq": 0.295422525,
+      "H2_inharmonic_clean_lin": 0.27569304459262683,
+      "H2_inharmonic_clean_slope": 0.7492637992219271,
+      "H3_harmonic_noisy_stress": 0.4477642422486161,
+      "H3_harmonic_noisy_stress_eq": 0.4434588875,
+      "H3_harmonic_noisy_stress_lin": 0.4410487895681495,
+      "H3_harmonic_noisy_stress_slope": 0.6565137518317637,
+      "H4_freq_shift_fragility": 0.4794761642137084,
+      "H4_freq_shift_fragility_eq": 0.4946962375,
+      "H4_freq_shift_fragility_lin": 0.47273097016110965,
+      "H4_freq_shift_fragility_slope": 0.6808440156454971,
+      "H5_broadband_ar_control": 0.45118925235565543,
+      "H5_broadband_ar_control_eq": 0.4492304562499999,
+      "H5_broadband_ar_control_lin": 0.4476210444502765,
+      "H5_broadband_ar_control_slope": 0.7371051699958278,
+      "H4_shift": 0.42253135,
+      "H4_recov": 0.55148195
+    },
+    "unrot_broadband_ortho": {
+      "r2": 0.5180647338073999,
+      "eq": 0.5136494899999999,
+      "mac": 13280.0,
+      "mean_tanh_slope": 0.7716359667643118,
+      "H1_harmonic_clean": 0.5564737496702372,
+      "H1_harmonic_clean_eq": 0.5524836375,
+      "H1_harmonic_clean_lin": 0.5426139081011325,
+      "H1_harmonic_clean_slope": 0.818502756235149,
+      "H2_inharmonic_clean": 0.42062157768406633,
+      "H2_inharmonic_clean_eq": 0.41747664375000004,
+      "H2_inharmonic_clean_lin": 0.39740547282621125,
+      "H2_inharmonic_clean_slope": 0.7918475262485185,
+      "H3_harmonic_noisy_stress": 0.26790464595565283,
+      "H3_harmonic_noisy_stress_eq": 0.26404011875,
+      "H3_harmonic_noisy_stress_lin": 0.26003889986163825,
+      "H3_harmonic_noisy_stress_slope": 0.7207755735272252,
+      "H4_freq_shift_fragility": 0.40223219115366343,
+      "H4_freq_shift_fragility_eq": 0.39127285,
+      "H4_freq_shift_fragility_lin": 0.39607495459021286,
+      "H4_freq_shift_fragility_slope": 0.7453292216586789,
+      "H5_broadband_ar_control": 0.9430915045733798,
+      "H5_broadband_ar_control_eq": 0.9429742000000001,
+      "H5_broadband_ar_control_lin": 0.9564388161946369,
+      "H5_broadband_ar_control_slope": 0.7817247561519872,
+      "H4_shift": 0.42808677500000003,
+      "H4_recov": 0.35115255
+    },
+    "tapped_delay_ctrl": {
+      "r2": 0.3936485135400766,
+      "eq": 0.393616405,
+      "mac": 19440.0,
+      "mean_tanh_slope": 0.5734742862827162,
+      "H1_harmonic_clean": 0.7059169850075457,
+      "H1_harmonic_clean_eq": 0.7024059625000001,
+      "H1_harmonic_clean_lin": 0.7083864829981501,
+      "H1_harmonic_clean_slope": 0.6191462822342194,
+      "H2_inharmonic_clean": 0.34550716907042983,
+      "H2_inharmonic_clean_eq": 0.34180323125,
+      "H2_inharmonic_clean_lin": 0.3440966614676304,
+      "H2_inharmonic_clean_slope": 0.615837970347739,
+      "H3_harmonic_noisy_stress": 0.17295988701156717,
+      "H3_harmonic_noisy_stress_eq": 0.16371505625,
+      "H3_harmonic_noisy_stress_lin": 0.1650572504691492,
+      "H3_harmonic_noisy_stress_slope": 0.49250800857321514,
+      "H4_freq_shift_fragility": 0.3192496552514982,
+      "H4_freq_shift_fragility_eq": 0.33650634375,
+      "H4_freq_shift_fragility_lin": 0.3095785028529826,
+      "H4_freq_shift_fragility_slope": 0.5313556011978299,
+      "H5_broadband_ar_control": 0.42460887135934167,
+      "H5_broadband_ar_control_eq": 0.42365143125,
+      "H5_broadband_ar_control_lin": 0.4292636770604865,
+      "H5_broadband_ar_control_slope": 0.6085235690605779,
+      "H4_shift": 0.245296675,
+      "H4_recov": 0.379486175
+    }
+  },
+  "j1_shared_gq_means": {
+    "unrot_hybrid_50_50": {
+      "r2": 0.538222639831052,
+      "eq": 0.53432863125,
+      "mac": 13280.0,
+      "mean_tanh_slope": 0.7517729733355937,
+      "H1_harmonic_clean": 0.5841041720910141,
+      "H1_harmonic_clean_eq": 0.5799523687500001,
+      "H1_harmonic_clean_lin": 0.5684763238941999,
+      "H1_harmonic_clean_slope": 0.7805992921771677,
+      "H2_inharmonic_clean": 0.42094493004575606,
+      "H2_inharmonic_clean_eq": 0.41774653125000005,
+      "H2_inharmonic_clean_lin": 0.39683125434009126,
+      "H2_inharmonic_clean_slope": 0.7802403628577098,
+      "H3_harmonic_noisy_stress": 0.3161386309282323,
+      "H3_harmonic_noisy_stress_eq": 0.31198990000000004,
+      "H3_harmonic_noisy_stress_lin": 0.3086263301892648,
+      "H3_harmonic_noisy_stress_slope": 0.7016454024917207,
+      "H4_freq_shift_fragility": 0.42523493776903754,
+      "H4_freq_shift_fragility_eq": 0.41741413125,
+      "H4_freq_shift_fragility_lin": 0.4190048144997582,
+      "H4_freq_shift_fragility_slope": 0.7261666618688578,
+      "H5_broadband_ar_control": 0.9446905283212199,
+      "H5_broadband_ar_control_eq": 0.9445402250000001,
+      "H5_broadband_ar_control_lin": 0.9572676970764267,
+      "H5_broadband_ar_control_slope": 0.7702131472825127,
+      "H4_shift": 0.4415426,
+      "H4_recov": 0.38237722500000004
+    },
+    "unrot_hybrid_30_70": {
+      "r2": 0.5249787423333739,
+      "eq": 0.52079977,
+      "mac": 13280.0,
+      "mean_tanh_slope": 0.7648467290708706,
+      "H1_harmonic_clean": 0.5663305716365231,
+      "H1_harmonic_clean_eq": 0.5622505437499999,
+      "H1_harmonic_clean_lin": 0.5525467940164079,
+      "H1_harmonic_clean_slope": 0.8058105548211284,
+      "H2_inharmonic_clean": 0.42121323538956335,
+      "H2_inharmonic_clean_eq": 0.4179972875,
+      "H2_inharmonic_clean_lin": 0.3976267488705606,
+      "H2_inharmonic_clean_slope": 0.7875946251449931,
+      "H3_harmonic_noisy_stress": 0.2864181017491546,
+      "H3_harmonic_noisy_stress_eq": 0.28248295625000003,
+      "H3_harmonic_noisy_stress_lin": 0.27855613540164076,
+      "H3_harmonic_noisy_stress_slope": 0.7141966774578674,
+      "H4_freq_shift_fragility": 0.4061524425351771,
+      "H4_freq_shift_fragility_eq": 0.396613025,
+      "H4_freq_shift_fragility_lin": 0.3998536185248521,
+      "H4_freq_shift_fragility_slope": 0.7388664724175452,
+      "H5_broadband_ar_control": 0.944779360356452,
+      "H5_broadband_ar_control_eq": 0.9446550374999999,
+      "H5_broadband_ar_control_lin": 0.957619754058257,
+      "H5_broadband_ar_control_slope": 0.7777653155128188,
+      "H4_shift": 0.42834116249999993,
+      "H4_recov": 0.35908130000000005
+    },
+    "unrot_detuned_hybrid_50_50": {
+      "r2": 0.526417695482483,
+      "eq": 0.52183601125,
+      "mac": 13280.0,
+      "mean_tanh_slope": 0.7608777207237338,
+      "H1_harmonic_clean": 0.5635937926939389,
+      "H1_harmonic_clean_eq": 0.5596625125,
+      "H1_harmonic_clean_lin": 0.5478475166845378,
+      "H1_harmonic_clean_slope": 0.805631179155224,
+      "H2_inharmonic_clean": 0.4248985155559078,
+      "H2_inharmonic_clean_eq": 0.42164359375,
+      "H2_inharmonic_clean_lin": 0.4019158474465588,
+      "H2_inharmonic_clean_slope": 0.7753378002465615,
+      "H3_harmonic_noisy_stress": 0.284060100064883,
+      "H3_harmonic_noisy_stress_eq": 0.2801401125,
+      "H3_harmonic_noisy_stress_lin": 0.27629614422819093,
+      "H3_harmonic_noisy_stress_slope": 0.7134300026738091,
+      "H4_freq_shift_fragility": 0.41856375351047215,
+      "H4_freq_shift_fragility_eq": 0.40691170625,
+      "H4_freq_shift_fragility_lin": 0.4123374485192703,
+      "H4_freq_shift_fragility_slope": 0.7358473534143971,
+      "H5_broadband_ar_control": 0.9409723155872131,
+      "H5_broadband_ar_control_eq": 0.94082213125,
+      "H5_broadband_ar_control_lin": 0.954482726118233,
+      "H5_broadband_ar_control_slope": 0.7741422681286767,
+      "H4_shift": 0.44753451250000004,
+      "H4_recov": 0.35763465
+    },
+    "unrot_harmonic_pure": {
+      "r2": 0.4990292843040974,
+      "eq": 0.49625906125,
+      "mac": 13280.0,
+      "mean_tanh_slope": 0.7177254446795922,
+      "H1_harmonic_clean": 0.6039331557457394,
+      "H1_harmonic_clean_eq": 0.599709425,
+      "H1_harmonic_clean_lin": 0.5868009455930808,
+      "H1_harmonic_clean_slope": 0.7162950553479316,
+      "H2_inharmonic_clean": 0.36946352905487334,
+      "H2_inharmonic_clean_eq": 0.3667593625,
+      "H2_inharmonic_clean_lin": 0.3419385087539325,
+      "H2_inharmonic_clean_slope": 0.7603276778849068,
+      "H3_harmonic_noisy_stress": 0.3742872495535735,
+      "H3_harmonic_noisy_stress_eq": 0.37020047500000003,
+      "H3_harmonic_noisy_stress_lin": 0.3670822746192365,
+      "H3_harmonic_noisy_stress_slope": 0.668524990337003,
+      "H4_freq_shift_fragility": 0.44048565675070384,
+      "H4_freq_shift_fragility_eq": 0.43871774375,
+      "H4_freq_shift_fragility_lin": 0.4345177609438709,
+      "H4_freq_shift_fragility_slope": 0.693158443507056,
+      "H5_broadband_ar_control": 0.7069768304155966,
+      "H5_broadband_ar_control_eq": 0.7059083,
+      "H5_broadband_ar_control_lin": 0.7142504115713758,
+      "H5_broadband_ar_control_slope": 0.7503210563210644,
+      "H4_shift": 0.4370749,
+      "H4_recov": 0.418692325
+    },
+    "unrot_broadband_ortho": {
+      "r2": 0.5180647338073999,
+      "eq": 0.5136494899999999,
+      "mac": 13280.0,
+      "mean_tanh_slope": 0.7716359667643118,
+      "H1_harmonic_clean": 0.5564737496702372,
+      "H1_harmonic_clean_eq": 0.5524836375,
+      "H1_harmonic_clean_lin": 0.5426139081011325,
+      "H1_harmonic_clean_slope": 0.818502756235149,
+      "H2_inharmonic_clean": 0.42062157768406633,
+      "H2_inharmonic_clean_eq": 0.41747664375000004,
+      "H2_inharmonic_clean_lin": 0.39740547282621125,
+      "H2_inharmonic_clean_slope": 0.7918475262485185,
+      "H3_harmonic_noisy_stress": 0.26790464595565283,
+      "H3_harmonic_noisy_stress_eq": 0.26404011875,
+      "H3_harmonic_noisy_stress_lin": 0.26003889986163825,
+      "H3_harmonic_noisy_stress_slope": 0.7207755735272252,
+      "H4_freq_shift_fragility": 0.40223219115366343,
+      "H4_freq_shift_fragility_eq": 0.39127285,
+      "H4_freq_shift_fragility_lin": 0.39607495459021286,
+      "H4_freq_shift_fragility_slope": 0.7453292216586789,
+      "H5_broadband_ar_control": 0.9430915045733798,
+      "H5_broadband_ar_control_eq": 0.9429742000000001,
+      "H5_broadband_ar_control_lin": 0.9564388161946369,
+      "H5_broadband_ar_control_slope": 0.7817247561519872,
+      "H4_shift": 0.42808677500000003,
+      "H4_recov": 0.35115255
+    }
+  },
+  "j3_switch_means": {
+    "unrot_hybrid_50_50": {
+      "r2": 0.45131025770954736,
+      "eq": 0.44563267500000003,
+      "mac": 13280.0,
+      "mean_tanh_slope": 0.7098348226441372,
+      "H6_switch_harm_broad": 0.45131025770954736,
+      "H6_switch_harm_broad_eq": 0.44563267500000003,
+      "H6_switch_harm_broad_lin": 0.4545893183213723,
+      "H6_switch_harm_broad_slope": 0.7098348226441372
+    },
+    "unrot_hybrid_30_70": {
+      "r2": 0.43400799102518917,
+      "eq": 0.42819523749999994,
+      "mac": 13280.0,
+      "mean_tanh_slope": 0.7167003891641961,
+      "H6_switch_harm_broad": 0.43400799102518917,
+      "H6_switch_harm_broad_eq": 0.42819523749999994,
+      "H6_switch_harm_broad_lin": 0.4368826855704423,
+      "H6_switch_harm_broad_slope": 0.7167003891641961
+    },
+    "unrot_detuned_hybrid_50_50": {
+      "r2": 0.4296024282772309,
+      "eq": 0.4237702124999999,
+      "mac": 13280.0,
+      "mean_tanh_slope": 0.7142595366283729,
+      "H6_switch_harm_broad": 0.4296024282772309,
+      "H6_switch_harm_broad_eq": 0.4237702124999999,
+      "H6_switch_harm_broad_lin": 0.4326097044435026,
+      "H6_switch_harm_broad_slope": 0.7142595366283729
+    },
+    "unrot_harmonic_pure": {
+      "r2": 0.3401336610819602,
+      "eq": 0.33648683125,
+      "mac": 13280.0,
+      "mean_tanh_slope": 0.679329042115417,
+      "H6_switch_harm_broad": 0.3401336610819602,
+      "H6_switch_harm_broad_eq": 0.33648683125,
+      "H6_switch_harm_broad_lin": 0.3372897842518213,
+      "H6_switch_harm_broad_slope": 0.679329042115417
+    },
+    "unrot_broadband_ortho": {
+      "r2": 0.4233663517055829,
+      "eq": 0.41746599374999993,
+      "mac": 13280.0,
+      "mean_tanh_slope": 0.7203916112079003,
+      "H6_switch_harm_broad": 0.4233663517055829,
+      "H6_switch_harm_broad_eq": 0.41746599374999993,
+      "H6_switch_harm_broad_lin": 0.4264820807370685,
+      "H6_switch_harm_broad_slope": 0.7203916112079003
+    },
+    "tapped_delay_ctrl": {
+      "r2": 0.06458199004015305,
+      "eq": 0.05589550000000001,
+      "mac": 19440.0,
+      "mean_tanh_slope": 0.5009276709265627,
+      "H6_switch_harm_broad": 0.06458199004015305,
+      "H6_switch_harm_broad_eq": 0.05589550000000001,
+      "H6_switch_harm_broad_lin": 0.06173169168906691,
+      "H6_switch_harm_broad_slope": 0.5009276709265627
+    }
+  },
+  "j4_nlms_means": {
+    "unrot_hybrid_50_50": {
+      "r2": 0.4553237451012447,
+      "eq": 0.45235923375,
+      "mac": 480.0,
+      "mean_tanh_slope": 0.7517729733355937,
+      "H1_harmonic_clean": 0.4902218302787789,
+      "H1_harmonic_clean_eq": 0.4872730625,
+      "H1_harmonic_clean_lin": 0.4780762832410213,
+      "H1_harmonic_clean_slope": 0.7805992921771677,
+      "H2_inharmonic_clean": 0.35953378307674716,
+      "H2_inharmonic_clean_eq": 0.35660038125,
+      "H2_inharmonic_clean_lin": 0.35807680055384267,
+      "H2_inharmonic_clean_slope": 0.7802403628577098,
+      "H3_harmonic_noisy_stress": 0.21730804472793128,
+      "H3_harmonic_noisy_stress_eq": 0.21465390624999997,
+      "H3_harmonic_noisy_stress_lin": 0.20957473921151135,
+      "H3_harmonic_noisy_stress_slope": 0.7016454024917207,
+      "H4_freq_shift_fragility": 0.33575237176035955,
+      "H4_freq_shift_fragility_eq": 0.32984008125,
+      "H4_freq_shift_fragility_lin": 0.3322450932264593,
+      "H4_freq_shift_fragility_slope": 0.7261666618688578,
+      "H5_broadband_ar_control": 0.8738026956624063,
+      "H5_broadband_ar_control_eq": 0.8734287375,
+      "H5_broadband_ar_control_lin": 0.8881484196006199,
+      "H5_broadband_ar_control_slope": 0.7702131472825127,
+      "H4_shift": 0.3511641875,
+      "H4_recov": 0.33052892500000003
+    },
+    "unrot_hybrid_30_70": {
+      "r2": 0.43954535035481274,
+      "eq": 0.43627536499999997,
+      "mac": 480.0,
+      "mean_tanh_slope": 0.7648467290708706,
+      "H1_harmonic_clean": 0.4705943190547597,
+      "H1_harmonic_clean_eq": 0.46770131875,
+      "H1_harmonic_clean_lin": 0.4574154020217523,
+      "H1_harmonic_clean_slope": 0.8058105548211284,
+      "H2_inharmonic_clean": 0.3599836173492458,
+      "H2_inharmonic_clean_eq": 0.3570364625,
+      "H2_inharmonic_clean_lin": 0.35899426937342704,
+      "H2_inharmonic_clean_slope": 0.7875946251449931,
+      "H3_harmonic_noisy_stress": 0.18109182430800982,
+      "H3_harmonic_noisy_stress_eq": 0.17851558125,
+      "H3_harmonic_noisy_stress_lin": 0.17230486030808795,
+      "H3_harmonic_noisy_stress_slope": 0.7141966774578674,
+      "H4_freq_shift_fragility": 0.3099833833222837,
+      "H4_freq_shift_fragility_eq": 0.30239953125,
+      "H4_freq_shift_fragility_lin": 0.3054647620821416,
+      "H4_freq_shift_fragility_slope": 0.7388664724175452,
+      "H5_broadband_ar_control": 0.8760736077397644,
+      "H5_broadband_ar_control_eq": 0.8757239312500001,
+      "H5_broadband_ar_control_lin": 0.8901485604904229,
+      "H5_broadband_ar_control_slope": 0.7777653155128188,
+      "H4_shift": 0.3305517625,
+      "H4_recov": 0.294066225
+    },
+    "unrot_detuned_hybrid_50_50": {
+      "r2": 0.44244004920338914,
+      "eq": 0.43855506375,
+      "mac": 480.0,
+      "mean_tanh_slope": 0.7608777207237338,
+      "H1_harmonic_clean": 0.4702351938333454,
+      "H1_harmonic_clean_eq": 0.46736936249999994,
+      "H1_harmonic_clean_lin": 0.4565139102498401,
+      "H1_harmonic_clean_slope": 0.805631179155224,
+      "H2_inharmonic_clean": 0.35973351968452905,
+      "H2_inharmonic_clean_eq": 0.35684526875,
+      "H2_inharmonic_clean_lin": 0.3603525715339583,
+      "H2_inharmonic_clean_slope": 0.7753378002465615,
+      "H3_harmonic_noisy_stress": 0.1848471723921181,
+      "H3_harmonic_noisy_stress_eq": 0.1821542125,
+      "H3_harmonic_noisy_stress_lin": 0.1764635094473232,
+      "H3_harmonic_noisy_stress_slope": 0.7134300026738091,
+      "H4_freq_shift_fragility": 0.3267557023877376,
+      "H4_freq_shift_fragility_eq": 0.3161430125,
+      "H4_freq_shift_fragility_lin": 0.3222277761307886,
+      "H4_freq_shift_fragility_slope": 0.7358473534143971,
+      "H5_broadband_ar_control": 0.8706286577192159,
+      "H5_broadband_ar_control_eq": 0.8702634625,
+      "H5_broadband_ar_control_lin": 0.8855401914254099,
+      "H5_broadband_ar_control_slope": 0.7741422681286767,
+      "H4_shift": 0.356647375,
+      "H4_recov": 0.29373740000000004
+    },
+    "unrot_harmonic_pure": {
+      "r2": 0.4192022520855524,
+      "eq": 0.4174966425,
+      "mac": 480.0,
+      "mean_tanh_slope": 0.7052678680676019,
+      "H1_harmonic_clean": 0.5232783282501468,
+      "H1_harmonic_clean_eq": 0.520309675,
+      "H1_harmonic_clean_lin": 0.5127459350124697,
+      "H1_harmonic_clean_slope": 0.7026126036429938,
+      "H2_inharmonic_clean": 0.3027402281514099,
+      "H2_inharmonic_clean_eq": 0.3002137375,
+      "H2_inharmonic_clean_lin": 0.29718760691143964,
+      "H2_inharmonic_clean_slope": 0.7492637992219271,
+      "H3_harmonic_noisy_stress": 0.2991802707199815,
+      "H3_harmonic_noisy_stress_eq": 0.29619871249999996,
+      "H3_harmonic_noisy_stress_lin": 0.29330689773456725,
+      "H3_harmonic_noisy_stress_slope": 0.6565137518317637,
+      "H4_freq_shift_fragility": 0.3648260723157971,
+      "H4_freq_shift_fragility_eq": 0.36613736874999997,
+      "H4_freq_shift_fragility_lin": 0.3612904097530905,
+      "H4_freq_shift_fragility_slope": 0.6808440156454971,
+      "H5_broadband_ar_control": 0.6059863609904266,
+      "H5_broadband_ar_control_eq": 0.60462371875,
+      "H5_broadband_ar_control_lin": 0.6118159027312187,
+      "H5_broadband_ar_control_slope": 0.7371051699958278,
+      "H4_shift": 0.3555666875,
+      "H4_recov": 0.392095075
+    },
+    "unrot_broadband_ortho": {
+      "r2": 0.432685764476606,
+      "eq": 0.42915188375,
+      "mac": 480.0,
+      "mean_tanh_slope": 0.7716359667643118,
+      "H1_harmonic_clean": 0.4625543090112715,
+      "H1_harmonic_clean_eq": 0.45955771875,
+      "H1_harmonic_clean_lin": 0.44869270670152994,
+      "H1_harmonic_clean_slope": 0.818502756235149,
+      "H2_inharmonic_clean": 0.3585848821011672,
+      "H2_inharmonic_clean_eq": 0.3556883625,
+      "H2_inharmonic_clean_lin": 0.357258625422527,
+      "H2_inharmonic_clean_slope": 0.7918475262485185,
+      "H3_harmonic_noisy_stress": 0.16521675850063458,
+      "H3_harmonic_noisy_stress_eq": 0.1626526375,
+      "H3_harmonic_noisy_stress_lin": 0.15576286021163757,
+      "H3_harmonic_noisy_stress_slope": 0.7207755735272252,
+      "H4_freq_shift_fragility": 0.30301925998794416,
+      "H4_freq_shift_fragility_eq": 0.2941316,
+      "H4_freq_shift_fragility_lin": 0.29843151505468146,
+      "H4_freq_shift_fragility_slope": 0.7453292216586789,
+      "H5_broadband_ar_control": 0.8740536127820124,
+      "H5_broadband_ar_control_eq": 0.8737290999999999,
+      "H5_broadband_ar_control_lin": 0.8883501182517758,
+      "H5_broadband_ar_control_slope": 0.7817247561519872,
+      "H4_shift": 0.32710100000000003,
+      "H4_recov": 0.28080954999999996
+    },
+    "tapped_delay_ctrl": {
+      "r2": 0.5094157276735237,
+      "eq": 0.50545068875,
+      "mac": 6640.0,
+      "mean_tanh_slope": 0.5734742862827162,
+      "H1_harmonic_clean": 0.5933492351360874,
+      "H1_harmonic_clean_eq": 0.5884451625,
+      "H1_harmonic_clean_lin": 0.5956091054102719,
+      "H1_harmonic_clean_slope": 0.6191462822342194,
+      "H2_inharmonic_clean": 0.39349351095625096,
+      "H2_inharmonic_clean_eq": 0.3902732875,
+      "H2_inharmonic_clean_lin": 0.3930884308719499,
+      "H2_inharmonic_clean_slope": 0.615837970347739,
+      "H3_harmonic_noisy_stress": 0.3956615845093593,
+      "H3_harmonic_noisy_stress_eq": 0.39027843125,
+      "H3_harmonic_noisy_stress_lin": 0.3948887372828024,
+      "H3_harmonic_noisy_stress_slope": 0.49250800857321514,
+      "H4_freq_shift_fragility": 0.4811377710575009,
+      "H4_freq_shift_fragility_eq": 0.47591395,
+      "H4_freq_shift_fragility_lin": 0.47940066451809094,
+      "H4_freq_shift_fragility_slope": 0.5313556011978299,
+      "H5_broadband_ar_control": 0.6834365367084201,
+      "H5_broadband_ar_control_eq": 0.6823426125000001,
+      "H5_broadband_ar_control_lin": 0.6941342701900792,
+      "H5_broadband_ar_control_slope": 0.6085235690605779,
+      "H4_shift": 0.48577525,
+      "H4_recov": 0.43894917499999997
+    }
+  },
+  "diagnostics_firewalled": {
+    "J1_shared_gq_passed_all": false,
+    "J1_shared_gq_triggered": [
+      "Y2_H3_noisy_rejection",
+      "Y3_H1H3_specificity",
+      "Y5_H5_broadband_rescue",
+      "Y6_above_unrot_50_50_chord",
+      "Y7_H4_symmetry_and_recovery",
+      "HB_holm_bonferroni"
+    ],
+    "J1_shared_gq_falsifiers": {
+      "Y1_H1_clean_harmonic": {
+        "triggered": false,
+        "r2_delta": 0.0276,
+        "t39_ci": [
+          0.0221,
+          0.0331
+        ],
+        "seed_wins": 39,
+        "rel_mse_red": 0.0614,
+        "h1_vs_fir": -0.1218,
+        "h1_vs_fir_ci": [
+          -0.1287,
+          -0.1149
+        ]
+      },
+      "Y2_H3_noisy_rejection": {
+        "triggered": true,
+        "vs_bo": 0.0482,
+        "t39_ci": [
+          0.0396,
+          0.0569
+        ],
+        "seed_wins": 40,
+        "vs_bo_eq": 0.0479,
+        "eq_ci": [
+          0.0394,
+          0.0565
+        ]
+      },
+      "Y3_H1H3_specificity": {
+        "triggered": true,
+        "h1h3_delta": 0.0263,
+        "t39_ci": [
+          0.0174,
+          0.0352
+        ],
+        "seed_wins": 32,
+        "h3_delta": 0.0321,
+        "h3_ci": [
+          0.0212,
+          0.043
+        ]
+      },
+      "Y4_H3_vs_tanh_FIR": {
+        "triggered": false,
+        "h3_delta": 0.1432,
+        "t39_ci": [
+          0.1264,
+          0.1599
+        ],
+        "seed_wins": 40
+      },
+      "Y5_H5_broadband_rescue": {
+        "triggered": true,
+        "vs_bo": 0.0016,
+        "vs_bo_ci": [
+          -0.0015,
+          0.0047
+        ],
+        "vs_hp": 0.2377,
+        "vs_hp_ci": [
+          0.2337,
+          0.2418
+        ],
+        "vs_hp_seed_wins": 40
+      },
+      "Y6_above_unrot_50_50_chord": {
+        "triggered": true,
+        "h3_above_chord": -0.005,
+        "h3_ci": [
+          -0.0123,
+          0.0024
+        ],
+        "h3_seed_wins": 15,
+        "h5_above_chord": 0.1197,
+        "h5_ci": [
+          0.1168,
+          0.1225
+        ],
+        "h5_seed_wins": 40
+      },
+      "Y7_H4_symmetry_and_recovery": {
+        "triggered": true,
+        "det_minus_hyb_shift": 0.006,
+        "shift_ci": [
+          -0.0011,
+          0.013
+        ],
+        "shift_seed_wins": 27,
+        "recov_blk3": 0.0247,
+        "recov_ci": [
+          0.015,
+          0.0345
+        ],
+        "recov_seed_wins": 31
+      },
+      "HB_holm_bonferroni": {
+        "triggered": true,
+        "raw_p": {
+          "Y1": 1.5200063430143018e-12,
+          "Y2": 7.926992395823618e-14,
+          "Y3": 5.862876290008145e-07,
+          "Y4": 0.0,
+          "Y5": 0.0,
+          "Y6": 1.0,
+          "Y7": 0.09350435565746551
+        },
+        "adj_p": {
+          "Y4": 0.0,
+          "Y5": 0.0,
+          "Y2": 3.963496197911809e-13,
+          "Y1": 6.080025372057207e-12,
+          "Y3": 1.7588628870024436e-06,
+          "Y7": 0.18700871131493102,
+          "Y6": 1.0
+        }
+      }
+    },
+    "J2_basis_unrot_minus_rot": {
+      "hybrid_50_50": {
+        "H1_harmonic_clean": {
+          "mean": 0.03046095807900895,
+          "se_seed": 0.003676515713954336,
+          "t_stat": 8.285278902356756,
+          "p_two_sided": 3.956364125201617e-10,
+          "seed_ci_t39": [
+            0.023024503127021045,
+            0.03789741303099685
+          ],
+          "wins": 37,
+          "n": 40,
+          "seed_wins": 37,
+          "n_seeds": 40
+        },
+        "H2_inharmonic_clean": {
+          "mean": 0.01786593451764327,
+          "se_seed": 0.0014973723306699958,
+          "t_stat": 11.93152441226772,
+          "p_two_sided": 1.3655743202889425e-14,
+          "seed_ci_t39": [
+            0.014837213100482787,
+            0.02089465593480375
+          ],
+          "wins": 39,
+          "n": 40,
+          "seed_wins": 39,
+          "n_seeds": 40
+        },
+        "H3_harmonic_noisy_stress": {
+          "mean": 0.07537360471275252,
+          "se_seed": 0.005841240603427841,
+          "t_stat": 12.903698003557789,
+          "p_two_sided": 1.1102230246251565e-15,
+          "seed_ci_t39": [
+            0.06355858038244898,
+            0.08718862904305606
+          ],
+          "wins": 40,
+          "n": 40,
+          "seed_wins": 40,
+          "n_seeds": 40
+        },
+        "H4_freq_shift_fragility": {
+          "mean": 0.05833430308967598,
+          "se_seed": 0.003616020148253921,
+          "t_stat": 16.132184196441507,
+          "p_two_sided": 0.0,
+          "seed_ci_t39": [
+            0.05102021196913279,
+            0.06564839421021916
+          ],
+          "wins": 40,
+          "n": 40,
+          "seed_wins": 40,
+          "n_seeds": 40
+        },
+        "H5_broadband_ar_control": {
+          "mean": 0.04536580017984815,
+          "se_seed": 0.002277002213996937,
+          "t_stat": 19.923476534621045,
+          "p_two_sided": 0.0,
+          "seed_ci_t39": [
+            0.04076012847669294,
+            0.049971471883003354
+          ],
+          "wins": 40,
+          "n": 40,
+          "seed_wins": 40,
+          "n_seeds": 40
+        }
+      },
+      "harmonic_pure": {
+        "H1_harmonic_clean": {
+          "mean": 0.03883515943393128,
+          "se_seed": 0.0021988864465663826,
+          "t_stat": 17.661284644586072,
+          "p_two_sided": 0.0,
+          "seed_ci_t39": [
+            0.03438749178426956,
+            0.043282827083593
+          ],
+          "wins": 40,
+          "n": 40,
+          "seed_wins": 40,
+          "n_seeds": 40
+        },
+        "H2_inharmonic_clean": {
+          "mean": 0.006789278134386606,
+          "se_seed": 0.0023963608397239394,
+          "t_stat": 2.833161860201626,
+          "p_two_sided": 0.00725964405862678,
+          "seed_ci_t39": [
+            0.0019421808227453275,
+            0.011636375446027886
+          ],
+          "wins": 24,
+          "n": 40,
+          "seed_wins": 24,
+          "n_seeds": 40
+        },
+        "H3_harmonic_noisy_stress": {
+          "mean": 0.08883662001246413,
+          "se_seed": 0.005005428006974178,
+          "t_stat": 17.748056687397366,
+          "p_two_sided": 0.0,
+          "seed_ci_t39": [
+            0.07871218623185977,
+            0.09896105379306849
+          ],
+          "wins": 40,
+          "n": 40,
+          "seed_wins": 40,
+          "n_seeds": 40
+        },
+        "H4_freq_shift_fragility": {
+          "mean": 0.05684017098857806,
+          "se_seed": 0.0028463779881266918,
+          "t_stat": 19.969298254019563,
+          "p_two_sided": 0.0,
+          "seed_ci_t39": [
+            0.0510828280770017,
+            0.06259751390015442
+          ],
+          "wins": 40,
+          "n": 40,
+          "seed_wins": 40,
+          "n_seeds": 40
+        },
+        "H5_broadband_ar_control": {
+          "mean": 0.0032071493806618057,
+          "se_seed": 0.0016206958454315433,
+          "t_stat": 1.9788718467454558,
+          "p_two_sided": 0.0549227209944223,
+          "seed_ci_t39": [
+            -7.101739003387763e-05,
+            0.006485316151357489
+          ],
+          "wins": 23,
+          "n": 40,
+          "seed_wins": 23,
+          "n_seeds": 40
+        }
+      },
+      "broadband_ortho": {
+        "H1_harmonic_clean": {
+          "mean": 0.017270175635606663,
+          "se_seed": 0.004159571308175471,
+          "t_stat": 4.1519123861785525,
+          "p_two_sided": 0.00017341637809786814,
+          "seed_ci_t39": [
+            0.008856648519314708,
+            0.02568370275189862
+          ],
+          "wins": 29,
+          "n": 40,
+          "seed_wins": 29,
+          "n_seeds": 40
+        },
+        "H2_inharmonic_clean": {
+          "mean": 0.01567225779766862,
+          "se_seed": 0.0016505871097613754,
+          "t_stat": 9.494959523786873,
+          "p_two_sided": 1.0873191236271396e-11,
+          "seed_ci_t39": [
+            0.012333630238024567,
+            0.019010885357312674
+          ],
+          "wins": 36,
+          "n": 40,
+          "seed_wins": 36,
+          "n_seeds": 40
+        },
+        "H3_harmonic_noisy_stress": {
+          "mean": 0.05919973137785205,
+          "se_seed": 0.005633422888675768,
+          "t_stat": 10.508660994873038,
+          "p_two_sided": 6.161737786669619e-13,
+          "seed_ci_t39": [
+            0.04780505805220031,
+            0.07059440470350378
+          ],
+          "wins": 37,
+          "n": 40,
+          "seed_wins": 37,
+          "n_seeds": 40
+        },
+        "H4_freq_shift_fragility": {
+          "mean": 0.06219406145890629,
+          "se_seed": 0.004741812380238517,
+          "t_stat": 13.116094959408303,
+          "p_two_sided": 6.661338147750939e-16,
+          "seed_ci_t39": [
+            0.052602840612879946,
+            0.07178528230493264
+          ],
+          "wins": 40,
+          "n": 40,
+          "seed_wins": 40,
+          "n_seeds": 40
+        },
+        "H5_broadband_ar_control": {
+          "mean": 0.039458589019804514,
+          "se_seed": 0.0016714320256161538,
+          "t_stat": 23.60765404459602,
+          "p_two_sided": 0.0,
+          "seed_ci_t39": [
+            0.03607779863813207,
+            0.04283937940147696
+          ],
+          "wins": 40,
+          "n": 40,
+          "seed_wins": 40,
+          "n_seeds": 40
+        }
+      }
+    },
+    "J3_switch_deltas": {
+      "hyb50_vs_harm_eq": {
+        "mean": 0.10914584375,
+        "se_seed": 0.004576272901942353,
+        "t_stat": 23.850379137938678,
+        "p_two_sided": 0.0,
+        "seed_ci_t39": [
+          0.09988945810363092,
+          0.11840222939636907
+        ],
+        "wins": 40,
+        "n": 40,
+        "seed_wins": 40,
+        "n_seeds": 40
+      },
+      "hyb50_vs_broad_eq": {
+        "mean": 0.028166681250000002,
+        "se_seed": 0.002199357616186419,
+        "t_stat": 12.806776416306358,
+        "p_two_sided": 1.4432899320127035e-15,
+        "seed_ci_t39": [
+          0.02371806056982604,
+          0.032615301930173965
+        ],
+        "wins": 40,
+        "n": 40,
+        "seed_wins": 40,
+        "n_seeds": 40
+      },
+      "hyb50_vs_det_eq": {
+        "mean": 0.021862462500000013,
+        "se_seed": 0.0027919558249100574,
+        "t_stat": 7.830518772876469,
+        "p_two_sided": 1.5957656307463708e-09,
+        "seed_ci_t39": [
+          0.016215198803810695,
+          0.02750972619618933
+        ],
+        "wins": 35,
+        "n": 40,
+        "seed_wins": 35,
+        "n_seeds": 40
+      },
+      "hyb50_vs_fir_eq": {
+        "mean": 0.389737175,
+        "se_seed": 0.01378233880175677,
+        "t_stat": 28.27801439261688,
+        "p_two_sided": 0.0,
+        "seed_ci_t39": [
+          0.36185976344881626,
+          0.4176145865511837
+        ],
+        "wins": 40,
+        "n": 40,
+        "seed_wins": 40,
+        "n_seeds": 40
+      }
+    },
+    "J4_nlms_deltas": {
+      "H1_hyb_vs_bo": {
+        "mean": 0.027667521267507433,
+        "se_seed": 0.0025171939842950114,
+        "t_stat": 10.991414026939308,
+        "p_two_sided": 1.645350522494482e-13,
+        "seed_ci_t39": [
+          0.02257601585150276,
+          0.03275902668351211
+        ],
+        "wins": 40,
+        "n": 40,
+        "seed_wins": 40,
+        "n_seeds": 40
+      },
+      "H1_hyb_vs_fir": {
+        "mean": -0.10312740485730845,
+        "se_seed": 0.004476174316082328,
+        "t_stat": -23.039184262057162,
+        "p_two_sided": 0.0,
+        "seed_ci_t39": [
+          -0.11218132200294993,
+          -0.09407348771166697
+        ],
+        "wins": 0,
+        "n": 40,
+        "seed_wins": 0,
+        "n_seeds": 40
+      },
+      "H3_hyb_vs_bo": {
+        "mean": 0.052091286227296675,
+        "se_seed": 0.0030318847341140325,
+        "t_stat": 17.181156539751708,
+        "p_two_sided": 0.0,
+        "seed_ci_t39": [
+          0.045958720505006156,
+          0.058223851949587194
+        ],
+        "wins": 40,
+        "n": 40,
+        "seed_wins": 40,
+        "n_seeds": 40
+      },
+      "H3_hyb_vs_det": {
+        "mean": 0.03246087233581315,
+        "se_seed": 0.003310231031513713,
+        "t_stat": 9.806225615910966,
+        "p_two_sided": 4.440559031593239e-12,
+        "seed_ci_t39": [
+          0.025765298085146444,
+          0.039156446586479855
+        ],
+        "wins": 38,
+        "n": 40,
+        "seed_wins": 38,
+        "n_seeds": 40
+      },
+      "H3_hyb_vs_fir": {
+        "mean": -0.178353539781428,
+        "se_seed": 0.0051503344162029015,
+        "t_stat": -34.62950662394456,
+        "p_two_sided": 0.0,
+        "seed_ci_t39": [
+          -0.18877107444023444,
+          -0.16793600512262158
+        ],
+        "wins": 0,
+        "n": 40,
+        "seed_wins": 0,
+        "n_seeds": 40
+      },
+      "H5_hyb_vs_bo": {
+        "mean": -0.0002509171196061616,
+        "se_seed": 0.002194197576740668,
+        "t_stat": -0.11435484309434066,
+        "p_two_sided": 0.9095432172427301,
+        "seed_ci_t39": [
+          -0.004689100634846174,
+          0.004187266395633851
+        ],
+        "wins": 21,
+        "n": 40,
+        "seed_wins": 21,
+        "n_seeds": 40
+      },
+      "H5_hyb_vs_hp": {
+        "mean": 0.26781633467197985,
+        "se_seed": 0.003297947030661733,
+        "t_stat": 81.2069848854554,
+        "p_two_sided": 0.0,
+        "seed_ci_t39": [
+          0.26114560715829815,
+          0.27448706218566155
+        ],
+        "wins": 40,
+        "n": 40,
+        "seed_wins": 40,
+        "n_seeds": 40
+      }
+    }
+  },
+  "h3_blks": {
+    "unrot_hybrid_50_50": [
+      0.40347035,
+      0.303312975,
+      0.0806685,
+      0.46050777499999995
+    ],
+    "unrot_hybrid_30_70": [
+      0.37136445,
+      0.27150622500000005,
+      0.05567365,
+      0.43138750000000003
+    ],
+    "unrot_detuned_hybrid_50_50": [
+      0.37367565,
+      0.269784975,
+      0.045414750000000004,
+      0.431685075
+    ],
+    "unrot_harmonic_pure": [
+      0.58151385,
+      0.45604449999999996,
+      0.13277445000000002,
+      0.60350275
+    ],
+    "unrot_broadband_ortho": [
+      0.357236175,
+      0.24938690000000002,
+      0.031533500000000006,
+      0.4180039000000001
+    ],
+    "tapped_delay_ctrl": [
+      0.48229914999999995,
+      0.155159725,
+      -0.4329853,
+      0.45038665
+    ]
+  }
+}
