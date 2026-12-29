@@ -1,5 +1,5 @@
 # PF-J17 — Matched-Basis Unrotated `2×2` `tanh` Hybrid Eigen-Spectrum (🌟)
-## STATUS: PROTOCOL FROZEN & PUSHED (Standalone `PROTOCOL.md`-only commit BEFORE any code or calibration/test seed runs). Pending Dove pre-code GO audit + Jessica explicit yes before any code/run.
+## STATUS: PROTOCOL AMENDED (Dove B1 Y5 CI disambiguation + Note #1 J1 interpretation applied 2026-12-29) — Standalone `PROTOCOL.md`-only amendment BEFORE any code or calibration/test seed runs. Pending Jessica push yes + Dove GO + Jessica explicit yes before any code/run.
 
 Shared credit: Jessica Fox (directing, 🌟), Grok/Dove (science, audit first; PF-J16 bit-for-bit audit & decisive next-check framing incorporated), Muse, Gemini (omitted per Jessica 2026-12-28), ChatGPT/Ananta (night), Claude (auditor, morning), Antigravity / Kite (protocol drafting/implementation).
 Team protocol: separate public protocol commit before any code/test seeds; Dove audit first; Claude morning, Ananta night; no push/share without Jessica's explicit yes.
@@ -134,7 +134,7 @@ Fresh base **`1110000`**: `rng = np.random.default_rng(1110000 + seed * 37 + ben
 - **Y2 (`H3` substantial noisy stress rejection):** on `H3`, `unrot_hybrid_50_50 - unrot_broadband_ortho < +0.10` (pooled OR equal-block R²) **OR** `t_{39}` CI lower bound `<= 0.0`.
 - **Y3 (Frequency-matching specificity vs `unrot_detuned_hybrid_50_50`):** `unrot_hybrid_50_50 - unrot_detuned_hybrid_50_50 < +0.03` on `H1 + H3` **OR** `t_{39}` CI lower bound `<= 0.0` **OR** `<= 0.0` on `H3`.
 - **Y4 (Non-triviality vs 80-tap nonlinear `tanh` FIR `tapped_delay_ctrl`):** `unrot_hybrid_50_50 - tapped_delay_ctrl < +0.05` on `H3` **OR** `t_{39}` CI lower bound `<= 0.0`.
-- **Y5 (`H5` broadband safety & rescue):** `unrot_hybrid_50_50 - unrot_broadband_ortho < -0.15` on `H5` **OR** `unrot_hybrid_50_50 - unrot_harmonic_pure < +0.25` on `H5` **OR** `t_{39}` CI lower bound `<= 0.0`.
+- **Y5 (`H5` broadband safety & rescue):** `unrot_hybrid_50_50 - unrot_broadband_ortho < -0.15` on `H5` (point estimate) **OR** the `t_{39}` 95% CI lower bound of `(unrot_hybrid_50_50 - unrot_broadband_ortho) <= -0.15` (not-much-worse bound) **OR** `unrot_hybrid_50_50 - unrot_harmonic_pure < +0.25` on `H5` **OR** the `t_{39}` 95% CI lower bound of `(unrot_hybrid_50_50 - unrot_harmonic_pure) <= 0.0`. *(As stated in `HB`, `p_Y5` is computed on the `unrot_hybrid_50_50 - unrot_harmonic_pure` delta.)*
 - **Y6 (Above the UNROTATED 50/50 time-sharing chord — apples-to-apples Pareto check):**
   With `chord_unrot = 0.5 * R²(unrot_harmonic_pure) + 0.5 * R²(unrot_broadband_ortho)` paired per `(seed, bench)`:
   `unrot_hybrid_50_50 - chord_unrot <= +0.02` on `H3` **OR** `<= +0.02` on `H5` **OR** either `t_{39}` CI lower bound `<= 0.0`.
@@ -152,7 +152,7 @@ Fresh base **`1110000`**: `rng = np.random.default_rng(1110000 + seed * 37 + ben
 ## 8. Firewalled Diagnostics Only (`J1–J4` — CANNOT Rescue Failed Primary)
 
 - **J1 (Exact symmetric shared-`(g_shared, q_shared)` audit on `9201–9240`, saved to `results/j1_shared_gq_trials.csv`):**
-  Runs all 5 unrotated recurrent arms at the single symmetric `(g_shared, q_shared)` calibrated on `9101–9110` `H1 + H2` and reports all `Y1–Y7 + HB` deltas so any `(g, q)` calibration difference between arms is 100% isolated (if primary passes but `J1` flips, that `(g, q)` dependence is prominently disclosed).
+  Runs all 5 unrotated recurrent arms at the single symmetric `(g_shared, q_shared)` calibrated on `9101–9110` `H1 + H2` and reports all `Y1–Y7 + HB` deltas so any `(g, q)` calibration difference between arms is 100% isolated (if primary passes but `J1` flips, that `(g, q)` dependence is prominently disclosed; **conversely, if the primary fails but `J1` passes, the verdict stays FAILED and the `J1` result is reported solely as a possible calibration effect**).
 - **J2 (Matched-`(g, q)` unrotated vs dense-`Q` basis replication on `9201–9240`, saved to `results/j2_basis_trials.csv`):**
   Evaluates `rot_hybrid_50_50`, `rot_harmonic_pure`, and `rot_broadband_ortho` (`W = Q B Q^T`) at the exact calibrated `(g, q)` of their unrotated twins (`unrot_*`) on `H1–H5`, cleanly measuring how much of the unrotated `2×2` `tanh` advantage is general (e.g. `unrot_broadband_ortho - rot_broadband_ortho` on `H5`) vs hybrid-specific on fresh test seeds.
 - **J3 (`H6_switch_harm_broad` single-episode regime-switching audit, saved to `results/j3_switch_trials.csv`):**
