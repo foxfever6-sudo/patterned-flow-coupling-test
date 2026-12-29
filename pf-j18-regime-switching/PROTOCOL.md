@@ -1,5 +1,5 @@
 # PF-J18 — Single-Episode Regime Switching (`H6` Primary): Unrotated `2×2` `tanh` Hybrid vs Explicit Switching-Aware Baselines (🌟)
-## STATUS: PROTOCOL FROZEN & PUSHED (Standalone `PROTOCOL.md`-only commit BEFORE any code or calibration/test seed runs). Pending Dove pre-code GO audit + Jessica explicit yes before any code/run.
+## STATUS: PROTOCOL AMENDED (Dove Blocker 1: exact 1/3 equal-benchmark per-seed aggregation for S1+S2+S3, r2_broad_blks/r2_harm_blks, and HB; Blocker 2: Z1–Z3 per-benchmark clauses explicitly specify n=40 mean point estimates — applied 2026-12-29) — Standalone `PROTOCOL.md`-only amendment BEFORE any code or calibration/test seed runs. Pending Dove fast GO + Jessica explicit yes before any code/run.
 
 Shared credit: Jessica Fox (directing, 🌟), Grok/Dove (science, audit first; Paper 7 Section 9 switching-baseline design incorporated), Muse, Gemini (omitted per Jessica 2026-12-28), ChatGPT/Ananta (night), Claude (auditor, morning; Paper 7 v3 review incorporated), Antigravity / Kite (protocol drafting/implementation).
 Team protocol: separate public protocol commit before any code/test seeds; Dove audit first; Claude morning, Ananta night; no push/share without Jessica's explicit yes.
@@ -129,46 +129,53 @@ Fresh base **`1210000`**: `rng = np.random.default_rng(1210000 + seed * 37 + ben
 
 ---
 
-## 6. Metrics & Statistical Inference
+## 6. Metrics, Exact `"S1 + S2 + S3"` Per-Seed Aggregation & Statistical Inference
 
-- **Primary metric:** Equal-block `R²` (`eq`: unweighted mean of per-block scalar `R²` over the `K_b` blocks of each benchmark: `4` on `S1`, `8` on `S2`, `5` on `S3`).
-- **Secondary logged metrics per row:** Pooled `R²`, `mse`, `r2_harm_blks` (mean over harmonic blocks), `r2_broad_blks` (mean over broadband blocks), `r2_trans100` (mean over first `100` steps of every post-switch block `b >= 1`), `r2_steady` (mean over steps `100..L_block` of every post-switch block `b >= 1`), `mean_tanh_slope`, `block_r2`, and for Hedge arms `mean_switch_latency` (mean steps after each switch `b >= 1` until `p_active > 0.8`, capped at block length).
-- **Inference:** Seed-clustered `n = 40` Student `t_{39, 0.975} = 2.0227 * SE_seed` 95% CIs, exact closed-form `df = 39` two-sided `p`-values, and top-level **Holm-Bonferroni step-down gate (`HB`, `alpha = 0.05`)** across the 5 directional superiority primary gates (`Z1, Z2, Z3, Z5, Z6_harm`).
+- **Per-benchmark metrics (for each seed `s in {10201..10240}`, benchmark `b in {S1, S2, S3}`, arm `a`):**
+  - `eq(s, b, a)`: unweighted mean of per-block scalar `R²` across the `K_b` blocks of benchmark `b` (`K_b = 4` on `S1`, `8` on `S2`, `5` on `S3`).
+  - `r2_harm_blks(s, b, a)`: unweighted mean of per-block scalar `R²` across the harmonic blocks of benchmark `b` (`2` blocks on `S1`, `4` on `S2`, `3` on `S3`).
+  - `r2_broad_blks(s, b, a)`: unweighted mean of per-block scalar `R²` across the broadband blocks of benchmark `b` (`2` blocks on `S1`, `4` on `S2`, `2` on `S3`).
+- **Exact `"S1 + S2 + S3"` equal-benchmark (`1/3` each) per-seed aggregation (Blocker 1 — used identically by `Z1–Z4`, `Z6`, and `HB`):**
+  For any metric `M in {eq, r2_harm_blks, r2_broad_blks}` and arm pair `(a_1, a_2)`, each test seed `s in {10201..10240}` receives ONE equal-benchmark paired delta weighting `S1`, `S2`, and `S3` equally at `1/3` each (NOT 17-block pooling):
+  $$\Delta_{\text{all}}^{(M)}(s) = \frac{1}{3} \sum_{b \in \{S1, S2, S3\}} \Bigl(M(s, b, a_1) - M(s, b, a_2)\Bigr)$$
+  Every `"S1 + S2 + S3"` point estimate (`mean`), standard error (`SE_seed = sd_s / sqrt(40)` with `ddof = 1`), Student `t_{39, 0.975} = 2.0227 * SE_seed` 95% CI, and exact closed-form `df = 39` two-sided `p`-value (in `Z1–Z4`, `Z6`, and `HB`) is computed on that exact length-40 per-seed vector `[\Delta_{\text{all}}^{(M)}(10201), ..., \Delta_{\text{all}}^{(M)}(10240)]`. For any single-benchmark test on `b in {S1, S2, S3}` (e.g., `Z5` and per-benchmark checks in `Z1–Z3`), the length-40 per-seed vector is `\Delta_b^{(M)}(s) = M(s, b, a_1) - M(s, b, a_2)`.
+- **Secondary logged metrics per row:** Pooled `R²`, `mse`, `r2_trans100` (mean over first `100` steps of every post-switch block `b >= 1`), `r2_steady` (mean over steps `100..L_block` of every post-switch block `b >= 1`), `mean_tanh_slope`, `block_r2`, and for Hedge arms `mean_switch_latency` (mean steps after each switch `b >= 1` until `p_active > 0.8`, capped at block length).
+- **Multiple-testing control:** Top-level **Holm-Bonferroni step-down gate (`HB`, `alpha = 0.05`)** across the 5 directional superiority primary p-values (`Z1, Z2, Z3, Z5, Z6_harm`), computed from the exact per-seed aggregates defined above.
 
 ---
 
 ## 7. ONE Pre-Registered Primary Outcome, Margins & Permanent Kill-Switch (`Z1–Z6` + `HB`, Strict Conjunction)
 
-**Primary claim:** On single-episode alternating harmonic/broadband regime switching (`S1–S3`), a single `N = 80` unrotated `2×2` `tanh` hybrid (`unrot_hybrid_50_50`, `13,280` MAC `1.00×`, exact matched `(g_shared, q_shared)`) outperforms both pure `N = 80` specialists AND both Fixed-Share Hedge switching baselines (iso-dimension and exact iso-MAC), matches an unconstrained extended-`q` concatenated `N = 80` readout, and generalizes out-of-schedule **ONLY IF ALL 6 gates `Z1–Z6` AND top-level Holm-Bonferroni gate `HB` PASS (zero falsifiers triggered)**:
+**Primary claim:** On single-episode alternating harmonic/broadband regime switching (`S1–S3`, equal-benchmark `1/3` per-seed aggregate defined in Section 6), a single `N = 80` unrotated `2×2` `tanh` hybrid (`unrot_hybrid_50_50`, `13,280` MAC `1.00×`, exact matched `(g_shared, q_shared)`) outperforms both pure `N = 80` specialists AND both Fixed-Share Hedge switching baselines (iso-dimension and exact iso-MAC), matches an unconstrained extended-`q` concatenated `N = 80` readout, and generalizes out-of-schedule **ONLY IF ALL 6 gates `Z1–Z6` AND top-level Holm-Bonferroni gate `HB` PASS (zero falsifiers triggered)**:
 
 - **Z1 (Beats BOTH pure `N = 80` specialists at exact matched `(g_shared, q_shared)` & `1.00×` MAC):**
-  On `S1 + S2 + S3` equal-block `R²`:
-  (`unrot_hybrid_50_50 - unrot_harmonic_pure < +0.05` **OR** its `t_{39}` CI lower bound `<= 0.0` **OR** `<= 0.0` on any of `{S1, S2, S3}`)
+  On the equal-benchmark (`1/3` each) `S1 + S2 + S3` per-seed `eq` aggregate:
+  (`mean(Delta_all(hyb - hp)) < +0.05` **OR** its `t_{39}` 95% CI lower bound `<= 0.0` **OR** the per-benchmark `n = 40` mean point estimate `mean_s[eq(s, b, hyb) - eq(s, b, hp)] <= 0.0` for any `b in {S1, S2, S3}`)
   **OR**
-  (`unrot_hybrid_50_50 - unrot_broadband_ortho < +0.02` **OR** its `t_{39}` CI lower bound `<= 0.0` **OR** `<= 0.0` on any of `{S1, S2, S3}`).
+  (`mean(Delta_all(hyb - bo)) < +0.02` **OR** its `t_{39}` 95% CI lower bound `<= 0.0` **OR** the per-benchmark `n = 40` mean point estimate `mean_s[eq(s, b, hyb) - eq(s, b, bo)] <= 0.0` for any `b in {S1, S2, S3}`).
 - **Z2 (Beats iso-dimension Fixed-Share Hedge `hedge_two_n40` [`0.52×` MAC]):**
-  On `S1 + S2 + S3` equal-block `R²`:
-  `unrot_hybrid_50_50 - hedge_two_n40 < +0.02` **OR** its `t_{39}` CI lower bound `<= 0.0` **OR** `<= 0.0` on any of `{S1, S2, S3}`.
+  On the equal-benchmark (`1/3` each) `S1 + S2 + S3` per-seed `eq` aggregate:
+  `mean(Delta_all(hyb - hedge_two_n40)) < +0.02` **OR** its `t_{39}` 95% CI lower bound `<= 0.0` **OR** the per-benchmark `n = 40` mean point estimate `mean_s[eq(s, b, hyb) - eq(s, b, hedge_two_n40)] <= 0.0` for any `b in {S1, S2, S3}`.
 - **Z3 (Beats exact iso-MAC Fixed-Share Hedge `hedge_two_n56_isomac` [`0.996×` MAC, `6,722` floats]):**
-  On `S1 + S2 + S3` equal-block `R²`:
-  `unrot_hybrid_50_50 - hedge_two_n56_isomac < +0.02` **OR** its `t_{39}` CI lower bound `<= 0.0` **OR** `<= 0.0` on any of `{S1, S2, S3}`.
-  *(Logical-dependence transparency: if `hedge_two_n56_isomac` outperforms `hedge_two_n40`, `Z3` is strictly harder than `Z2`; both are reported explicitly without double-counting.)*
+  On the equal-benchmark (`1/3` each) `S1 + S2 + S3` per-seed `eq` aggregate:
+  `mean(Delta_all(hyb - hedge_two_n56_isomac)) < +0.02` **OR** its `t_{39}` 95% CI lower bound `<= 0.0` **OR** the per-benchmark `n = 40` mean point estimate `mean_s[eq(s, b, hyb) - eq(s, b, hedge_two_n56_isomac)] <= 0.0` for any `b in {S1, S2, S3}`.
+  *(Logical-dependence transparency: if `hedge_two_n56_isomac` outperforms `hedge_two_n40`, `Z3` is strictly harder than `Z2`; both are reported explicitly without double-counting. Per-benchmark clauses in `Z1–Z3` test the per-benchmark `n = 40` mean point estimate; `Z5` enforces the stricter per-benchmark `t_{39}` CI lower bound `> 0.0` on untuned `S2` and `S3`.)*
 - **Z4 (Non-inferiority vs unconstrained switching-calibrated `concat_n80_adapt_q` [`1.00×` MAC]):**
-  On `S1 + S2 + S3` equal-block `R²`:
-  `unrot_hybrid_50_50 - concat_n80_adapt_q < -0.01` (point estimate) **OR** the `t_{39}` 95% CI lower bound of `(unrot_hybrid_50_50 - concat_n80_adapt_q) <= -0.01`. *(Proper non-inferiority gate; not entered as a directional `> 0` p-value in `HB`.)*
+  On the equal-benchmark (`1/3` each) `S1 + S2 + S3` per-seed `eq` aggregate:
+  `mean(Delta_all(hyb - concat_n80_adapt_q)) < -0.01` (point estimate) **OR** the `t_{39}` 95% CI lower bound of `Delta_all(hyb - concat_n80_adapt_q) <= -0.01`. *(Proper non-inferiority gate; not entered as a directional `> 0` p-value in `HB`.)*
 - **Z5 (Out-of-schedule switching generalization — untuned `S2_switch_fast_inv` & `S3_switch_asym_dwell`):**
-  On **BOTH** `S2` and `S3` equal-block `R²`, for **EVERY** comparator `b in {unrot_harmonic_pure, unrot_broadband_ortho, hedge_two_n40, hedge_two_n56_isomac}`:
-  `unrot_hybrid_50_50 - b < +0.01` **OR** its `t_{39}` CI lower bound `<= 0.0`. *(Zero post-hoc argmax selection bias.)*
-- **Z6 (No single-regime collapse — balanced harmonic gain & broadband safety across `S1 + S2 + S3`):**
-  - Broadband blocks (`r2_broad_blks`): `unrot_hybrid_50_50 - unrot_broadband_ortho < -0.10` **OR** its `t_{39}` CI lower bound `<= -0.10` (non-inferiority floor), **OR**
-  - Harmonic blocks (`r2_harm_blks`): `unrot_hybrid_50_50 - unrot_broadband_ortho < +0.03` **OR** its `t_{39}` CI lower bound `<= 0.0`.
-- **HB (Separate top-level Holm-Bonferroni gate, `alpha = 0.05`):**
-  Holm-Bonferroni step-down across the 5 directional superiority p-values:
-  - `p_Z1 = max(p(hyb - hp on S1..S3), p(hyb - bo on S1..S3))`
-  - `p_Z2 = p(hyb - hedge_two_n40 on S1..S3)`
-  - `p_Z3 = p(hyb - hedge_two_n56_isomac on S1..S3)`
-  - `p_Z5 = max_{b in {hp, bo, h40, h56}, s in {S2, S3}} p(hyb - b on s)`
-  - `p_Z6_harm = p(hyb - bo on r2_harm_blks across S1..S3)`
+  On **BOTH** `S2` and `S3` equal-block `R²` (`eq`), for **EVERY** comparator `b_arm in {unrot_harmonic_pure, unrot_broadband_ortho, hedge_two_n40, hedge_two_n56_isomac}`:
+  `mean_s[eq(s, bench, hyb) - eq(s, bench, b_arm)] < +0.01` **OR** its `t_{39}` 95% CI lower bound `<= 0.0`. *(Zero post-hoc argmax selection bias.)*
+- **Z6 (No single-regime collapse — balanced harmonic gain & broadband safety across equal-benchmark `1/3` `S1 + S2 + S3`):**
+  - Broadband blocks (equal-benchmark `1/3` per-seed aggregate of `r2_broad_blks`): `mean(Delta_all^{(r2_broad_blks)}(hyb - bo)) < -0.10` **OR** its `t_{39}` 95% CI lower bound `<= -0.10` (non-inferiority floor), **OR**
+  - Harmonic blocks (equal-benchmark `1/3` per-seed aggregate of `r2_harm_blks`): `mean(Delta_all^{(r2_harm_blks)}(hyb - bo)) < +0.03` **OR** its `t_{39}` 95% CI lower bound `<= 0.0`.
+- **HB (Separate top-level Holm-Bonferroni gate, `alpha = 0.05` — using the exact Section 6 equal-benchmark `1/3` per-seed aggregates):**
+  Holm-Bonferroni step-down across the 5 directional superiority p-values (each set to `1.0` if its point estimate `<= 0.0`):
+  - `p_Z1 = max(p(Delta_all^{(eq)}(hyb - hp)), p(Delta_all^{(eq)}(hyb - bo)))`
+  - `p_Z2 = p(Delta_all^{(eq)}(hyb - hedge_two_n40))`
+  - `p_Z3 = p(Delta_all^{(eq)}(hyb - hedge_two_n56_isomac))`
+  - `p_Z5 = max_{b_arm in {hp, bo, h40, h56}, bench in {S2, S3}} p(Delta_{bench}^{(eq)}(hyb - b_arm))`
+  - `p_Z6_harm = p(Delta_all^{(r2_harm_blks)}(hyb - bo))`
   MUST satisfy `p_adj < 0.05` for all 5.
 
 ### Permanent Kill-Switch / No-Retune Closeout Rule
