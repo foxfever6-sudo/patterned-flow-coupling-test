@@ -1,5 +1,5 @@
 # PF-J19 — Retention-by-Freezing Mechanism Ablation: Fixed-Share Hedge `R + P` Responsibility Scaling vs No-Freeze (`R_k = 1.0, P_k[diag] += q_h`) on Fresh Switching Schedules (🌟)
-## STATUS: PROTOCOL FROZEN (Standalone `PROTOCOL.md`-only pre-code freeze pushed to `main` BEFORE any code or calibration/test seed runs — Pending Dove pre-code audit GO + Jessica explicit yes before any code/run)
+## STATUS: PROTOCOL AMENDED (Dove Blocker resolved via Jessica's Reading B — explicit Paper 8 §5.3 P-scaling reconciliation; R1 Arm 7 vs Hedge calibration-budget asymmetry disclosure; R2 Section 9 deviation rule — applied 2026-12-29) — Standalone `PROTOCOL.md`-only amendment BEFORE any code or calibration/test seed runs. Pending Dove fast 3-point GO + Jessica explicit yes before any code/run.
 
 Shared credit: Jessica Fox (directing, 🌟), Grok/Dove (science, audit first; Paper 8 Section 5.3 ablation design incorporated), Muse, Gemini (omitted per Jessica 2026-12-28), ChatGPT/Ananta (night), Claude (auditor, morning), Antigravity / Kite (protocol drafting/implementation).
 Team protocol: separate public protocol commit before any code/test seeds; Dove audit first; Claude morning, Ananta night; no push/share without Jessica's explicit yes.
@@ -15,6 +15,11 @@ Honest line: Patterned Flow is a serious, testable question with stated falsifie
 ## 1. Why — Testing the Retention-by-Freezing Conjecture (Paper 8 §5.3)
 
 In PF-J18 (`d781fe5`, Paper 8 DOI `10.5281/zenodo.25768479`), two independent unrotated `2×2` `tanh` specialists combined by Fixed-Share Hedge (`hedge_two_n40` at `0.52×` MAC and `hedge_two_n56_isomac` at `0.996×` MAC) beat the monolithic `N = 80` hybrid by `+0.0832` (`40/40` seeds) and `+0.0896` (`39/40` seeds) across `S1–S3`. Paper 8 Section 5.3 explicitly flagged that the proposed causal explanation — **"retention-by-freezing"** (that soft responsibility-weighted `R_k = 1 / max(p[k], 1e-3)` and `P_k[diag] += q_h * p[k]` scaling freeze the inactive specialist's readout weights and covariance across intervening off-regime blocks, avoiding cross-regime weight overwriting) — was **strictly an untested conjecture**, and that PF-J18 also carried a calibration-budget asymmetry between Hedge (`73` evals) and the shared-calibrated hybrid (`48` evals).
+
+**Explicit Reconciliation with Paper 8 §5.3 (`P`-Scaling Governance — Reading B, Approved by Jessica Fox 2026-12-29):** Paper 8 Section 5.3 noted tersely that *"In the proposed ablation, Kalman covariance (`P`) scaling remains disabled."* To eliminate any ambiguity between disabling `P` scaling globally versus disabling `P` scaling in the no-freeze ablation arm, **Reading B governs PF-J19**:
+- The **`freeze` primary arms** (`hedge_spec_n48_freeze`, `hedge_hyb_n48_freeze`, and firewalled `L3` `hedge_spec_n40_freeze`) retain **PF-J18's exact frozen responsibility-weighted Kalman equation** from `9e07158` (lines 64–66): **BOTH** `R_k = 1.0 / max(p[k], 1e-3)` AND diagonal process-noise scaling `P_k[DIAG] += q_h * p[k]` are **ON**.
+- The **`nofreeze` ablation arms** (`hedge_spec_n48_nofreeze`, `hedge_hyb_n48_nofreeze`, and firewalled `L3` `hedge_spec_n40_nofreeze`) disable **BOTH** `R` scaling AND `P` process-noise scaling (`R_k = 1.0` and `P_k[DIAG] += q_h` regardless of `p[k]`).
+- To additionally isolate each scaling factor individually (and explicitly check what happens when `P` scaling is disabled while `R` scaling stays active), **`hedge_spec_n48_r_only`** (`R_k = 1.0 / max(p[k], 1e-3)`, `P_k[DIAG] += q_h` — `P` scaling OFF) and **`hedge_spec_n48_p_only`** (`R_k = 1.0`, `P_k[DIAG] += q_h * p[k]` — `R` scaling OFF) are included as primary Arms 3 & 4 (checked in `M6` non-inferiority and decomposed in `L2`/`L4`).
 
 **Exact testable question of PF-J19 (strictly simulated toy unrotated `2×2` `tanh` reservoirs, `100%` online scalar error supervision, MAC proxy — NOT joules, hardware, or biology):**
 On **three brand-new single-episode switching schedules (`R1–R3`)** and **fresh disjoint seeds (`11101–11110` cal / `11201–11240` test)**, with **exact `1.000×` matched MAC/step (`9,808`), exact `1.000×` matched memory (`4,994` floats), and exact `1.000×` matched calibration budget (`73` evals / `72` unique tuples on `R1`)** across all six Hedge arms:
@@ -80,7 +85,7 @@ All 6 Hedge arms (`Arms 1–6`) initialize `p = [0.5, 0.5]`, `w_k = 0 in R^{48}`
    - `v_k = exp(u_k - m) / (exp(u_0 - m) + exp(u_1 - m))`
    - `p_next[k] = (1.0 - alpha_share) * v_k + 0.5 * alpha_share`
 4. **Arm 7 (`two_n48_shared_kalman` — iso-state single-readout control; Paper 8 §5.3(b)):**
-   Concatenates the exact `[x_0; x_1] in R^{96}` states of the two `N = 48` specialists into ONE standard `1×` `fixed_kalman` readout (`w = 0 in R^{96}`, `P = I_{96}`, `R = 1.0`, `P[DIAG] += q`). Because it uses `1.94×` MORE MAC (`19,008` vs `9,808`) and `1.92×` MORE memory (`9,600` vs `4,994`), beating it with `hedge_spec_n48_freeze` is strictly conservative.
+   Concatenates the exact `[x_0; x_1] in R^{96}` states of the two `N = 48` specialists into ONE standard `1×` `fixed_kalman` readout (`w = 0 in R^{96}`, `P = I_{96}`, `R = 1.0`, `P[DIAG] += q`). While it uses `1.938×` more MAC/step (`19,008` vs `9,808`) and `1.922×` more memory (`9,600` vs `4,994`), it receives a smaller calibration budget (`48` two-knob `(g, q)` evaluations vs `73` evaluations / `72` distinct four-knob configurations for each Hedge arm — see Section 5 asymmetry disclosure); therefore, the Arm 7 comparison in `M6` is **not** strictly conservative across all axes and is explicitly limited by this tuning-budget difference.
 
 ### 7 Primary Arms & Exact MAC / Memory Accounting (`100%` online scalar error supervision; MAC proxy, NOT joules)
 
@@ -134,6 +139,7 @@ Fresh base **`1310000`**: `rng = np.random.default_rng(1310000 + seed * 37 + ben
      - Stage 1 (`48` points): maximize `R1` equal-block `R²` over `G_GRID × Q_GRID` at default `(eta = 1.0, alpha_share = 0.01)`.
      - Stage 2 (`25` points, overlapping the Stage 1 default once → `72` unique tuples total): at frozen `(g*, q*)`, maximize `R1` equal-block `R²` over `ETA_GRID × ALPHA_GRID`.
   2. **Arm 7 (`two_n48_shared_kalman` — `48` points):** independently maximize `R1` equal-block `R²` over `G_GRID × Q_GRID`.
+     - **Explicit calibration-budget asymmetry disclosure (R1):** Arm 7 (`two_n48_shared_kalman`) receives `48` evaluations over two hyperparameters `(g, q)`, whereas each Fixed-Share Hedge arm (`Arms 1–6`) receives `73` evaluations (`72` distinct configurations) over four hyperparameters `(g, q, eta, alpha_share)`. That smaller tuning budget can weaken Arm 7 and thereby favour `hedge_spec_n48_freeze` in `M6`'s shared-control clause (`spec_freeze - two_n48_shared_kalman`), even though Arm 7 uses `1.938×` more MAC/step and `1.922×` more memory. This tuning-budget asymmetry is explicitly disclosed as an interpretive limit on `M6`'s shared-control sub-clause; by contrast, all six Hedge arms (`M1–M5` and `M6`'s `r_only`/`p_only` non-inferiority clauses) are strictly matched at `73` evaluations (`72` distinct configurations).
   3. **Firewalled `L3` (`hedge_spec_n40_freeze` and `hedge_spec_n40_nofreeze`):** exact same 2-stage `73`-eval (`72`-unique) rule on `R1` (`11101–11110`).
 - Every frozen knob, edge flag (`g_edge`, `q_edge`, `eta_edge`, `alpha_edge`), and B2 gap invariant (`min_edge_gap = 0.071313 rad`) is logged in `results/calibration.json`.
 
@@ -216,10 +222,11 @@ Fresh base **`1310000`**: `rng = np.random.default_rng(1310000 + seed * 37 + ben
 
 ---
 
-## 9. Order of Execution
+## 9. Order of Execution & Protocol Deviation Rule
 
-1. Wait for Jessica's explicit **yes** to commit and push **standalone `pf-j19-retention-ablation/PROTOCOL.md` only** to `main` (zero code, zero calibration/test seed runs). **STOP** for Dove's pre-code audit.
+1. Commit and push **standalone `pf-j19-retention-ablation/PROTOCOL.md` only** to `main` (this amended commit; zero code, zero calibration/test seed runs). **STOP** for Dove's fast 3-point pre-code audit.
 2. Wait for Dove GO + Jessica's explicit **yes**, then implement `src/pf_j19.py` + `src/analyze.py`, verify B2 gap invariants (`min_edge_gap = 0.071313 rad`) and seed-`11101` invariants, run calibration (`11101–11110`) + single confirmatory test sweep (`11201–11240`) once, and report results to Jessica first (no push until her explicit yes).
+3. **Protocol deviation rule (R2):** Any deviation from this frozen `PROTOCOL.md` during implementation, calibration, execution, or analysis MUST be logged explicitly (in `results/run_info.json` and `README.md`) with its exact scope and reason, reported prominently alongside the results, and **can NEVER turn a failed primary into a pass**. If a blocking bug requires changing any frozen equation, arm, schedule, seed, or gate, execution MUST halt for a standalone pre-run protocol amendment and Dove re-audit.
 
 ---
 
