@@ -382,13 +382,53 @@ all 5 benchmarks in `tanh` at matched `(g, q)` (`H3 +0.0768`, `H5 +0.0449`,
 isolation, and cannot be compared apples-to-oranges against a rotated
 specialist chord.
 
-## Reference architecture draft v10 — Closeout through PF-J16 (2026-12-29)
+## Reference architecture draft v10 (2026-12-29)
 
 See [`reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md`](reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md).
-Updated through **PF-J1..PF-J16** (all Dove bit-for-bit verified): keeps
-the `1×`/`O(N)` learning layer locked from v8, records `hybrid_50_50` as
-solving PF-J15's broadband `H5` collapse and passing all `X1–X7` gates in
-`linear_res` (direct-sum feature union + saturation, not synergy) while
-documenting dense-`Q` `tanh` failure on `X6/X7` and the general unrotated
-`2×2` `tanh` basis effect (Tier 2 candidate for PF-J17). Honest line:
+Updated after PF-J16 + Dove bit-for-bit audit (superseded by v11 series
+closeout after PF-J17).
+
+## PF-J17 matched-basis unrotated `2×2` `tanh` hybrid (2026-12-29)
+
+Separate public protocol freeze BEFORE any code or test seeds (`ca896b7`,
+amended from `bd6d64b` with Dove's B1 `Y5` CI disambiguation + Note #1);
+results commit `4c843ae` (Dove audit: exact byte-identical reproduction
+`max_abs_diff = 0.0`, zero protocol drift, zero README overstatements,
+leave-one-seed-out stable) — see
+[`pf-j17-unrotated-tanh-hybrid/`](pf-j17-unrotated-tanh-hybrid/README.md).
+*(Substrate eigen-spectrum / basis study in `tanh` only on the locked v8
+`1×` `fixed_kalman` readout — NOT a PF-J14 decoupled-Kalman continuation.)*
+**Primary FAILED (`3/8` passed `Y1, Y4, Y5`; `5/8` triggered `Y2, Y3,
+Y6, Y7, HB`) → clean no-retune closeout executed:** on fresh seeds
+`9201–9240` (`stream_base = 1110000`), putting every recurrent arm in
+`tanh` on unrotated `2×2` block-diagonal `W = B(theta)` (`13,280` MAC,
+`1/40` reservoir MAC) kept broadband `H5` intact (`+0.0016` vs
+`unrot_broadband_ortho`, `+0.4935` vs `unrot_harmonic_pure`), modestly
+beat `unrot_broadband_ortho` on `H1` (`+0.0276`) and `H3` (`+0.0482`,
+below the `+0.10` `Y2` floor), and beat the 80-tap `tanh` FIR on `H3`
+(`+0.1432`), **but still failed to beat the unrotated 50/50 specialist
+chord on `H3` (`-0.0417`, `3/40`; and still `-0.0050` `[-0.0123, +0.0024]`
+at exact shared `(g, q)` in firewalled `J1`, failing `6/8`), failed `Y3`
+specificity (`+0.0263 < +0.03`), failed `Y7` `H4` symmetry (`+0.0060`,
+CI straddling 0), failed `HB` (`Y7 p_adj = 0.187`, `Y6 = 1.0`), and still
+lost to `tanh` FIR on clean `H1` (`-0.1218`) and `J4 cont_nlms H3`
+(`-0.1784`).** Firewalled `J2` confirmed on fresh test seeds that
+unrotated `2×2` `tanh` lifts all three topologies together on `H3`
+(`+0.0592` to `+0.0888`) and broadband `H5` (`+0.0395` to `+0.0454`);
+firewalled `J3` (`H6` alternating switch) beat both pure arms and the
+chord (`+0.0687`, `40/40`, exploratory hint only). Under the no-retune
+rule, the `H1–H5` `tanh` hybrid above-chord question is cleanly closed.
+
+## Reference architecture draft v11 — Series Closeout (2026-12-29)
+
+See [`reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md`](reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md).
+Final closeout through **PF-J1..PF-J17** (all Dove bit-for-bit verified):
+keeps the `1×`/`O(N)` learning layer locked from v8 (`fixed_kalman` /
+symmetric `adaptive_floor1` / symmetric `shared_qr` + `cont_nlms`),
+permanently retires `3×` per-channel decoupled Kalman (PF-J14 kill-switch)
+and gated Kalman (PF-J6, PF-J11), and cleanly closes the `H1–H5`
+eigen-spectrum series (`linear_res` 50/50 hybrid beats the specialist
+chord via direct-sum feature union + diminishing returns, not synergy;
+`tanh` hybrid preserves broadband `H5` but does not beat the specialist
+chord on `H3` even in the matched unrotated `2×2` basis). Honest line:
 serious testable question, never proven.
