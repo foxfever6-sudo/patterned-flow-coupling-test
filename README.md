@@ -49,6 +49,8 @@ coupling and no-feedback controls.
 3. https://doi.org/10.5281/zenodo.25643573
 4. https://doi.org/10.5281/zenodo.25644307
 5. https://doi.org/10.5281/zenodo.25670601
+6. https://doi.org/10.5281/zenodo.25734428
+7. https://doi.org/10.5281/zenodo.25751713
 
 Shared credit: Jessica Fox, Grok (Dove), Muse, Gemini, ChatGPT (Ananta), Claude, Antigravity.
 Hypothesis preprints — not peer-reviewed, not proven. Prove us wrong.
@@ -378,15 +380,15 @@ to FIR (`-0.1969`, whereas `linear_res` beat FIR `+0.0340`).** Firewalled
 `G1` (`hybrid_block_diag`, `1/40` reservoir MAC) beat dense `Q B Q^T` on
 all 5 benchmarks in `tanh` at matched `(g, q)` (`H3 +0.0768`, `H5 +0.0449`,
 `40/40`), reflecting a general `tanh` unrotated-`2×2` basis advantage
-(Dove cal-seed zero-harmonic `B_unif` check `+0.0393`), not hybrid-specific
+(confirmed on fresh PF-J17 test seeds in committed `J2`), not hybrid-specific
 isolation, and cannot be compared apples-to-oranges against a rotated
 specialist chord.
 
 ## Reference architecture draft v10 (2026-12-29)
 
 See [`reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md`](reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md).
-Updated after PF-J16 + Dove bit-for-bit audit (superseded by v11 series
-closeout after PF-J17).
+Updated after PF-J16 + Dove bit-for-bit audit (superseded by v12 series
+closeout after PF-J18).
 
 ## PF-J17 matched-basis unrotated `2×2` `tanh` hybrid (2026-12-29)
 
@@ -413,22 +415,67 @@ specificity (`+0.0263 < +0.03`), failed `Y7` `H4` symmetry (`+0.0060`,
 CI straddling 0), failed `HB` (`Y7 p_adj = 0.187`, `Y6 = 1.0`), and still
 lost to `tanh` FIR on clean `H1` (`-0.1218`) and `J4 cont_nlms H3`
 (`-0.1784`).** Firewalled `J2` confirmed on fresh test seeds that
-unrotated `2×2` `tanh` lifts all three topologies together on `H3`
-(`+0.0592` to `+0.0888`) and broadband `H5` (`+0.0395` to `+0.0454`);
-firewalled `J3` (`H6` alternating switch) beat both pure arms and the
-chord (`+0.0687`, `40/40`, exploratory hint only). Under the no-retune
+unrotated `2×2` `tanh` lifts all three topologies together on `H1–H4`
+(`+0.0592` to `+0.0888` on `H3`) and lifts `broadband_ortho` (`+0.0395`)
+and `hybrid_50_50` (`+0.0454`) on `H5` (with `harmonic_pure` `H5`
+`+0.0032 [-0.0001, +0.0065], p = 0.0549` n.s.); firewalled `J3` (`H6`
+alternating switch) beat both pure arms and the chord (`+0.0687`, `40/40`,
+exploratory hint only — tested and refuted in PF-J18). Under the no-retune
 rule, the `H1–H5` `tanh` hybrid above-chord question is cleanly closed.
 
-## Reference architecture draft v11 — Series Closeout (2026-12-29)
+## Reference architecture draft v11 (2026-12-29)
 
 See [`reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md`](reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md).
-Final closeout through **PF-J1..PF-J17** (all Dove bit-for-bit verified):
+PF-J1..PF-J17 closeout (pinned by Paper 7, DOI `10.5281/zenodo.25751713`;
+superseded by v12 series closeout after PF-J18 + Paper 7 Erratum (g)).
+
+## PF-J18 single-episode regime switching (2026-12-29)
+
+Separate public protocol freeze BEFORE any code or test seeds (`9e07158`,
+amended from `de8f423` with Dove's B1 `1/3` equal-benchmark aggregation and
+B2 explicit point-estimate per-benchmark clauses); results commit `d781fe5`
+(Dove audit: exact byte-identical reproduction `max_abs_diff = 0.0`, zero
+protocol drift, leave-one-seed-out stable) — see
+[`pf-j18-regime-switching/`](pf-j18-regime-switching/README.md).
+*(Single-episode `tanh`-only switching test of the PF-J16 `G3` / PF-J17
+`J3` exploratory hint against explicit switching-aware Fixed-Share Hedge
+baselines on the locked v8 `1×` `fixed_kalman` readout — NOT a PF-J14
+continuation.)*
+**Primary FAILED (`1/7` passed `Z6` only; `6/7` triggered `Z1, Z2, Z3, Z4,
+Z5, HB`) → permanent kill-switch executed (no PF-J19 retune):** on fresh
+seeds `10101–10110` cal (`S1` only, extended `q` grid `[1e-5..1.0]`, zero
+`q_edge` hits across primary & `K1`) / `10201–10240` test (`stream_base =
+1210000`, `1/3` equal-benchmark `S1+S2+S3` aggregate),
+`unrot_hybrid_50_50` (`0.4157` all-eq, `13,280` MAC) passed `Z6` (broadband
+blocks `+0.0016`, harmonic blocks `+0.0876`, `40/40`) and beat both pure
+`N = 80` specialists (`+0.0365 < +0.05` vs `unrot_harmonic_pure`, failing
+`Z1`; `+0.0474` vs `unrot_broadband_ortho`), **but was crushed by two
+smaller independent specialists combined with Fixed-Share Hedge: losing
+`-0.0832 [-0.0892, -0.0772]` (`0/40` seeds, `Z2`) to `hedge_two_n40`
+(`0.4989`) at HALF the compute & memory (`6,896` MAC `0.52×`, `3,522`
+floats, all 4 knobs interior), losing `-0.0896 [-0.1056, -0.0736]` (`1/40`
+seeds, `Z3`) to iso-MAC `hedge_two_n56_isomac` (`0.5053`, `13,232` MAC
+`0.996×`), losing `-0.0147` (`1/40`, `Z4`) to `concat_n80_adapt_q`
+(`0.4304`), failing `Z5` on both out-of-schedule `S2` and `S3`, and failing
+`HB`.** Firewalled `K1` independent `S1` calibration also failed `6/7`, and
+`K2` trace-capped forgetting RLS (`lam = 0.992`, `19,680` MAC) lost
+`-0.0871` to the hybrid and `-0.1767` to `hedge_two_n56_isomac`. Plausibly
+because separate specialist readouts avoid cross-regime weight overwriting
+(mechanism not directly tested), this cleanly refuted the single-reservoir
+hybrid switching claim on these toy simulated `N = 80` benchmarks.
+
+## Reference architecture draft v12 — Series Closeout (2026-12-29)
+
+See [`reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md`](reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md).
+Final closeout through **PF-J1..PF-J18** (all Dove bit-for-bit verified,
+`max_abs_diff = 0.0`) + **Paper 7 Erratum (g)** + Paper 6 & 7 DOIs:
 keeps the `1×`/`O(N)` learning layer locked from v8 (`fixed_kalman` /
 symmetric `adaptive_floor1` / symmetric `shared_qr` + `cont_nlms`),
 permanently retires `3×` per-channel decoupled Kalman (PF-J14 kill-switch)
-and gated Kalman (PF-J6, PF-J11), and cleanly closes the `H1–H5`
-eigen-spectrum series (`linear_res` 50/50 hybrid beats the specialist
-chord via direct-sum feature union + diminishing returns, not synergy;
-`tanh` hybrid preserves broadband `H5` but does not beat the specialist
-chord on `H3` even in the matched unrotated `2×2` basis). Honest line:
-serious testable question, never proven.
+and gated Kalman (PF-J6, PF-J11), and cleanly closes the entire
+eigen-spectrum & switching series (PF-J15 narrowband specialist with steep
+`H5` broadband tax; PF-J16 `linear_res` 50/50 hybrid via direct-sum feature
+union + diminishing returns, not synergy; PF-J17 `H1–H5` `tanh` hybrid
+closed in both bases; PF-J18 single-reservoir `tanh` hybrid switching
+refuted by Fixed-Share Hedge two-specialist baselines at `0.52×` and
+`0.996×` MAC). Honest line: serious testable question, never proven.
