@@ -51,6 +51,7 @@ coupling and no-feedback controls.
 5. https://doi.org/10.5281/zenodo.25670601
 6. https://doi.org/10.5281/zenodo.25734428
 7. https://doi.org/10.5281/zenodo.25751713
+8. https://doi.org/10.5281/zenodo.25768479
 
 Shared credit: Jessica Fox, Grok (Dove), Muse, Gemini, ChatGPT (Ananta), Claude, Antigravity.
 Hypothesis preprints — not peer-reviewed, not proven. Prove us wrong.
@@ -464,18 +465,59 @@ because separate specialist readouts avoid cross-regime weight overwriting
 (mechanism not directly tested), this cleanly refuted the single-reservoir
 hybrid switching claim on these toy simulated `N = 80` benchmarks.
 
-## Reference architecture draft v12 — Series Closeout (2026-12-29)
+## Reference architecture draft v12 (2026-12-29)
 
 See [`reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md`](reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md).
-Final closeout through **PF-J1..PF-J18** (all Dove bit-for-bit verified,
-`max_abs_diff = 0.0`) + **Paper 7 Erratum (g)** + Paper 6 & 7 DOIs:
-keeps the `1×`/`O(N)` learning layer locked from v8 (`fixed_kalman` /
-symmetric `adaptive_floor1` / symmetric `shared_qr` + `cont_nlms`),
-permanently retires `3×` per-channel decoupled Kalman (PF-J14 kill-switch)
-and gated Kalman (PF-J6, PF-J11), and cleanly closes the entire
-eigen-spectrum & switching series (PF-J15 narrowband specialist with steep
-`H5` broadband tax; PF-J16 `linear_res` 50/50 hybrid via direct-sum feature
-union + diminishing returns, not synergy; PF-J17 `H1–H5` `tanh` hybrid
-closed in both bases; PF-J18 single-reservoir `tanh` hybrid switching
-refuted by Fixed-Share Hedge two-specialist baselines at `0.52×` and
-`0.996×` MAC). Honest line: serious testable question, never proven.
+PF-J1..PF-J18 closeout + Paper 7 Erratum (g) (pinned by Paper 8, DOI
+`10.5281/zenodo.25768479`, commit `d73294d`; superseded by v13 after PF-J19).
+
+## PF-J19 retention-by-freezing mechanism ablation (2026-12-29)
+
+Separate public protocol freeze BEFORE any code or test seeds (`cce7a5b`,
+amended from `671d3d5` with Reading B `P`-scaling reconciliation, R1 Arm 7
+budget disclosure, and R2 deviation rule); results commit `3bad682` (Dove
+audit: all 3 amendment points verified, exact byte-for-bit reproduction
+`max_abs_diff = 0.0`, zero protocol drift, zero leave-one-seed-out flips;
+`deviations: []`) — see
+[`pf-j19-retention-ablation/`](pf-j19-retention-ablation/README.md).
+*(Mechanism ablation of Paper 8 §5.3's retention-by-freezing conjecture on
+3 brand-new switching schedules `R1–R3` and fresh seeds `11101–11110` cal /
+`11201–11240` test, `stream_base = 1310000` — does NOT reopen PF-J18
+`Z1–Z6`, PF-J17 `H1–H5`, or PF-J14 `3×` decoupled Kalman.)*
+**Primary FAILED (`2/7` passed `M5, M6` only; `5/7` triggered `M1, M2, M3,
+M4, HB`) → permanent kill-switch executed (no retuning):** across all 6
+primary Hedge arms (`N_s = 48`, exact `9,808` MAC `1.000×`, `4,994` floats,
+`73`-eval / `72`-unique cal budget), disabling BOTH `R` and `P` scaling on
+specialist pairs (`hedge_spec_n48_nofreeze`: `R_k = 1.0`, `P_k[diag] += q_h`)
+cost only **`+0.0046 [+0.0013, +0.0078]`** (`29/40`, `< +0.02` `M1` bar;
+`0.5111` vs `0.5065`), reversed on untuned `R2` (`-0.0071 [-0.0111, -0.0031]`,
+`14/40`, failing `M2`), reversed on return-transient `r2_return100`
+(`-0.0071`, `11/40`, failing `M3`), and cut off-regime weight drift by only
+`+0.1777` (`1.2421` vs `1.4199`, ratio `0.8748 ≥ 0.50`, failing `M4`).
+Unfrozen specialist Hedge (`0.5065`) retained `~91.5%` of Hedge's `+0.0536`
+margin over `two_n48_shared_kalman` (`0.4574`, `19,008` MAC, `48` cal evals —
+R1 budget asymmetry disclosed), `r_only` (`0.5128`) slightly edged `freeze`
+(`-0.0017`), and `p_only` (`0.5009`) trailed `nofreeze` (`-0.0055`). On twin
+50/50 hybrids (`M5` PASS), calibrated `R + P` freezing was associated with
+`+0.0213 [+0.0168, +0.0257]` (`36/40`, `p_adj = 3.30e-11`) and lower-`q`
+weight preservation (`drift 0.3081` vs `1.1768`; separately calibrated knobs,
+no twin-hybrid locked-knob `L1` check was run), yet frozen twin hybrids
+(`0.4878`) still lagged unfrozen specialists (`0.5065`). Firewalled `L1`
+showed `~87%` of the locked-high-`q` gap (`+0.0354`) disappears once
+`nofreeze` calibrates its own `q = 0.01`; `L3` (`N_s = 40`) confirmed a
+modest `+0.0120` (`40/40`) specialist freeze gain.
+
+## Reference architecture draft v13 — Series Closeout (2026-12-29)
+
+See [`reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md`](reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md).
+Final closeout through **PF-J1..PF-J19** (all Dove bit-for-bit verified,
+`max_abs_diff = 0.0`) + Paper 8 DOI (`10.5281/zenodo.25768479`): keeps the
+`1×`/`O(N)` learning layer locked from v8 (`fixed_kalman` / symmetric
+`adaptive_floor1` / symmetric `shared_qr` + `cont_nlms`), permanently retires
+`3×` per-channel decoupled Kalman (PF-J14) and gated Kalman (PF-J6, PF-J11),
+and cleanly closes the entire eigen-spectrum, switching, and retention-ablation
+series (PF-J15 narrowband specialist with steep `H5` tax; PF-J16 `linear_res`
+direct-sum hybrid; PF-J17 `H1–H5` `tanh` hybrid closed; PF-J18 single-reservoir
+`tanh` hybrid switching refuted by Fixed-Share Hedge at `0.52×`/`0.996×` MAC;
+PF-J19 retention-by-freezing conjecture falsified on specialist pairs and
+closed with no retuning). Honest line: serious testable question, never proven.

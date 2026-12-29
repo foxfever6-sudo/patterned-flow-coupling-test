@@ -1,10 +1,53 @@
-# Patterned Flow Reference Architecture — Draft v12 (PF-J1..PF-J18 Series Closeout)
+# Patterned Flow Reference Architecture — Draft v13 (PF-J1..PF-J19 Series Closeout)
 
-**Status:** Draft v12 (Series Closeout + Paper 7 Erratum (g)), 2026-12-29.
-Updated after Dove's bit-for-bit verification of PF-J18 (`d781fe5`,
-`max_abs_diff = 0.0`, zero protocol drift, leave-one-seed-out stable); not
+**Status:** Draft v13 (Series Closeout + Paper 8 DOI `10.5281/zenodo.25768479`),
+2026-12-29. Updated after Dove's bit-for-bit verification of PF-J19 (`3bad682`,
+`max_abs_diff = 0.0`, zero protocol drift, zero leave-one-seed-out flips); not
 published as a paper. Nothing pushes or publishes without Jessica Fox's
 explicit yes.
+
+**Changelog v13 (PF-J19 Retention-by-Freezing Ablation + Dove bit-for-bit closeout + Paper 8 DOI, 2026-12-29):**
+- **Paper 8 published:** *PF-J18 (`H6` Primary): Single-Episode Regime Switching
+  on Toy Simulated `N = 80` Reservoirs* — Zenodo DOI `10.5281/zenodo.25768479`
+  (pinned to Docs v12 `d73294d`).
+- **PF-J19 (`cce7a5b` amended protocol → `3bad682` results; Dove exact
+  byte-identical reproduction `max_abs_diff = 0.0`, zero protocol drift,
+  zero leave-one-seed-out flips; does NOT reopen PF-J18 `Z1–Z6`):** Tested Paper 8
+  §5.3's retention-by-freezing conjecture (`R_k = 1/max(p_k, 1e-3)` and
+  `P_k[diag] += q_h * p_k` ON vs BOTH disabled `R_k = 1.0, P_k[diag] += q_h`)
+  on 3 brand-new schedules (`R1–R3`, `1/3` equal-benchmark aggregate) and fresh
+  seeds `11101–11110` cal / `11201–11240` test (`stream_base = 1310000`), with
+  exact matched `9,808` MAC (`1.000×`), `4,994` floats (`1.000×`), and
+  `73`-eval (`72`-unique) calibration budget across all 6 Hedge arms (`N_s = 48`),
+  plus `two_n48_shared_kalman` (`N = 96`, `19,008` MAC `1.94×`, `48` cal evals —
+  R1 budget asymmetry disclosed).
+- **Pre-registered primary FAILED (`2/7` passed `M5, M6` only; `5/7` triggered
+  `M1, M2, M3, M4, HB`) → permanent kill-switch executed (no retuning):**
+  - **Specialist pair (`M1–M4` ALL FAILED):** Disabling both `R` and `P` scaling
+    cost only `+0.0046 [+0.0013, +0.0078]` (`29/40`, `< +0.02` `M1` bar; `0.5111`
+    vs `0.5065`), reversed on untuned `R2` (`-0.0071 [-0.0111, -0.0031]`, `14/40`,
+    `M2` fail), reversed on return-transient `r2_return100` (`-0.0071`, `11/40`,
+    `M3` fail), and cut off-regime weight drift by only `+0.1777` (`1.2421` vs
+    `1.4199`, ratio `0.8748 ≥ 0.50`, `M4` fail). Unfrozen specialist Hedge
+    (`0.5065`) retained `~91.5%` of Hedge's `+0.0536` margin over
+    `two_n48_shared_kalman` (`0.4574`, subject to R1 budget disclosure). `r_only`
+    (`0.5128`) slightly edged `freeze` (`-0.0017`), while `p_only` (`0.5009`)
+    trailed `nofreeze` (`-0.0055`).
+  - **Narrow post-failure observation on twin hybrids (`M5` PASS — cannot rescue
+    failed primary):** Calibrated `R + P` freezing on twin 50/50 hybrids was
+    associated with `+0.0213 [+0.0168, +0.0257]` (`36/40`, `p_adj = 3.30e-11`)
+    and lower-`q` (`q = 1e-4` vs `1e-3`) weight preservation (`off_drift_norm =
+    0.3081` vs `1.1768`, `r2_return100 = +0.3576` vs `+0.1106`; separately
+    calibrated knobs, no twin-hybrid locked-knob `L1` check was run), yet frozen
+    twin hybrids (`0.4878`) still lagged unfrozen specialists (`0.5065`).
+  - **Firewalled `L1–L4`:** `L1` showed forcing `nofreeze` onto `freeze`'s high
+    `q = 0.2` creates a `+0.0354` (`40/40`) artifact, `~87%` of which disappears
+    once `nofreeze` calibrates its own `q = 0.01` (`+0.0046` primary; `+0.0067`
+    at `nofreeze` knobs); `L3` (`N_s = 40`, `6,896` MAC) confirmed modest
+    specialist freeze gain (`+0.0120`, `40/40`, still `< +0.02`).
+  - **Clean closeout:** Retention-by-freezing conjecture is closed for this
+    family with no retuning; PF-J18 (`Z1–Z6`) remains permanently closed;
+    learning layer remains LOCKED from v8.
 
 **Changelog v12 (PF-J18 Single-Episode Regime Switching + Dove bit-for-bit closeout + Paper 7 Erratum (g), 2026-12-29):**
 - **PF-J18 (`9e07158` amended protocol → `d781fe5` results; Dove exact
@@ -160,11 +203,11 @@ evidence about large-scale AI systems.
 
 ---
 
-## 1. Epistemic tiers — Final Series Ledger (PF-J1..PF-J18)
+## 1. Epistemic tiers — Final Series Ledger (PF-J1..PF-J19)
 
-| Tier | Meaning | Members in v12 (Series Closeout) |
+| Tier | Meaning | Members in v13 (Series Closeout) |
 |---|---|---|
-| **1. Tested (LOCKED)** | Survived pre-registered or adversarial tests in our repo, within stated scope | **Substrates:** below-edge / edge-of-stability broadband recurrent reservoirs (`tanh` + `linear_ssm`, 1D & 3D MIMO; recurrence necessary, specific wiring not); **harmonic narrowband specialist** (`fixed_kalman`, PF-J15: `+0.336` `H3` vs broadband, collapses `-0.42 / -0.79` on `H5`); **50/50 hybrid eigen-spectrum (`linear_res`, PF-J16)** eliminates PF-J15's `H5` collapse in both classes and clears all `X1–X7` + Holm (`max p_adj = 1.96e-6`) in `linear_res` via exact direct-sum feature union + diminishing returns (NOT synergy; also beats FIR `+0.034` under `G4 cont_nlms`), whereas **`tanh` 50/50 hybrid FAILS above-chord (`H3`) and `H4` symmetry even in the matched unrotated `2×2` basis (PF-J16 + PF-J17 no-retune closeout)** (keeps broadband `H5`, beats `tanh` FIR on noisy `H3`, loses clean `H1` and `cont_nlms H3` to `tanh` FIR); **single-episode switching (PF-J18):** two smaller independent unrotated `tanh` specialists combined by **Fixed-Share Hedge** (`hedge_two_n40` at `0.52×` MAC / `0.52×` memory and `hedge_two_n56_isomac` at `0.996×` MAC / `1.00×` memory) beat the monolithic `N = 80` `unrot_hybrid_50_50` by `+0.0832` (`40/40`) and `+0.0896` (`39/40`) across `S1–S3` on these toy simulated `N = 80` benchmarks (plausibly by avoiding cross-regime weight overwriting; mechanism not directly tested). **LOCKED `1×`/`O(N)` learning layer:** `fixed_kalman` (`~14.2k` MAC — abrupt drift, post-shock, colored noise), symmetric `adaptive_floor1` / symmetric `shared_qr` (`~14.2k–15.2k` MAC — i.i.d. amplitude/noise stress; PF-J13 `shared_qr` beat `af1` `40/40` seeds), and **`cont_nlms`** (`~1.44k` total / `324` readout MAC — cross-class 3D MIMO `O(N)` Pareto anchor at `94%–95%` eq R², `#1` post-shock with zero `R` hysteresis; tanh-scoped in 1D delay); `selective_bare` strictly 1D-delay stationary/efficiency niche vs its ungated trace-cap twin. **PERMANENTLY RETIRED / CLOSED / EXCLUDED:** `3×` per-channel `P_d` decoupled Kalman (PF-J13 + PF-J14 kill-switch), `25:1` asymmetric EWMA (PF-J14), gated Kalman (PF-J6, PF-J11), `H1–H5` `tanh` hybrid above-chord / symmetry hypothesis (PF-J16 + PF-J17 no-retune closeout), single-reservoir `tanh` hybrid switching claim on toy `N = 80` benchmarks (PF-J18 kill-switch), MIMO trace-cap RLS on `W*` shifts (PF-J12..J14), MAD+Huber, surprise-as-special, dynamic gain, and recovery-speed advantage |
+| **1. Tested (LOCKED)** | Survived pre-registered or adversarial tests in our repo, within stated scope | **Substrates:** below-edge / edge-of-stability broadband recurrent reservoirs (`tanh` + `linear_ssm`, 1D & 3D MIMO; recurrence necessary, specific wiring not); **harmonic narrowband specialist** (`fixed_kalman`, PF-J15: `+0.336` `H3` vs broadband, collapses `-0.42 / -0.79` on `H5`); **50/50 hybrid eigen-spectrum (`linear_res`, PF-J16)** eliminates PF-J15's `H5` collapse in both classes and clears all `X1–X7` + Holm (`max p_adj = 1.96e-6`) in `linear_res` via exact direct-sum feature union + diminishing returns (NOT synergy; also beats FIR `+0.034` under `G4 cont_nlms`), whereas **`tanh` 50/50 hybrid FAILS above-chord (`H3`) and `H4` symmetry even in the matched unrotated `2×2` basis (PF-J16 + PF-J17 no-retune closeout)** (keeps broadband `H5`, beats `tanh` FIR on noisy `H3`, loses clean `H1` and `cont_nlms H3` to `tanh` FIR); **single-episode switching & retention ablation (PF-J18 + PF-J19):** two smaller independent unrotated `tanh` specialists combined by **Fixed-Share Hedge** beat the monolithic `N = 80` `unrot_hybrid_50_50` (`+0.0832` at `0.52×` MAC, `+0.0896` at `0.996×` MAC across `S1–S3`, PF-J18), AND PF-J19 (`R1–R3`, `N_s = 48`, matched `9,808` MAC & `73`/`72` cal budget) showed that **specialist `R + P` freezing is NOT the main driver** (`+0.0046`, failing `M1–M4` & `HB`; unfrozen specialist Hedge `0.5065` keeps `~91.5%` of the margin over `two_n48_shared_kalman` `0.4574`, subject to R1 budget disclosure). **LOCKED `1×`/`O(N)` learning layer:** `fixed_kalman` (`~14.2k` MAC — abrupt drift, post-shock, colored noise), symmetric `adaptive_floor1` / symmetric `shared_qr` (`~14.2k–15.2k` MAC — i.i.d. amplitude/noise stress; PF-J13 `shared_qr` beat `af1` `40/40` seeds), and **`cont_nlms`** (`~1.44k` total / `324` readout MAC — cross-class 3D MIMO `O(N)` Pareto anchor at `94%–95%` eq R², `#1` post-shock with zero `R` hysteresis; tanh-scoped in 1D delay); `selective_bare` strictly 1D-delay stationary/efficiency niche vs its ungated trace-cap twin. **PERMANENTLY RETIRED / CLOSED / EXCLUDED:** `3×` per-channel `P_d` decoupled Kalman (PF-J13 + PF-J14 kill-switch), `25:1` asymmetric EWMA (PF-J14), gated Kalman (PF-J6, PF-J11), `H1–H5` `tanh` hybrid above-chord / symmetry hypothesis (PF-J16 + PF-J17 no-retune closeout), single-reservoir `tanh` hybrid switching claim on toy `N = 80` benchmarks (PF-J18 kill-switch), specialist retention-by-freezing conjecture for Fixed-Share Hedge (PF-J19 kill-switch), MIMO trace-cap RLS on `W*` shifts (PF-J12..J14), MAD+Huber, surprise-as-special, dynamic gain, and recovery-speed advantage |
 | **2. Candidate** | Exploratory findings or untested next-step mechanisms requiring fresh pre-registration | General unrotated `2×2` `tanh` efficiency (`1/40` res. MAC, `J2` diagnostic); structured/low-rank `P` low-compute Kalman; label-free error proxy |
 | **3. Hypothesis** | Quantitative argument in papers, not repo-tested | Carrier division by length scale (§5, Paper 5) |
 | **4. Principle** | Normative design commitment, not a measured result | Consent / incentives interface (§6, Paper 4) |
@@ -172,14 +215,15 @@ evidence about large-scale AI systems.
 No sentence in this document may borrow Tier 1 authority for a Tier 2–4
 claim. Where a claim is conditional, the condition sits beside the claim.
 
-**Scope of all Tier 1 evidence:** `N = 60–120` (PF-J6..J18: `N = 80`, plus
-PF-J18 `2×40` and `2×56` Hedge specialist pairs) recurrent `tanh`,
-`linear_ssm`, and unleaked `linear_res` substrates on (a) 1D scalar
-delay-memory (`B1–B5`), (b) 3D MIMO coupled VAR(2) + Lorenz-63 (`M1–M5`,
-`N1–N6`), (c) 1D modulated multi-tone / AR(2) streams (`H1–H6`), and (d) 1D
-single-episode alternating harmonic/broadband switching streams (`S1–S3`),
-100% supervised error evaluation, MAC proxy (not joules). Large-scale
-networks, real hardware/joules, and unsupervised gating remain untested.
+**Scope of all Tier 1 evidence:** `N = 60–120` (PF-J6..J19: `N = 80`, plus
+PF-J18 `2×40` / `2×56` and PF-J19 `2×48` / `N = 96` / `2×40` Hedge & shared
+pairs) recurrent `tanh`, `linear_ssm`, and unleaked `linear_res` substrates on
+(a) 1D scalar delay-memory (`B1–B5`), (b) 3D MIMO coupled VAR(2) + Lorenz-63
+(`M1–M5`, `N1–N6`), (c) 1D modulated multi-tone / AR(2) streams (`H1–H6`), and
+(d) 1D single-episode alternating harmonic/broadband switching streams
+(`S1–S3`, `R1–R3`), 100% supervised error evaluation, MAC proxy (not joules).
+Large-scale networks, real hardware/joules, and unsupervised gating remain
+untested.
 
 ```
         ┌─────────────────────────────────────────────────────┐
@@ -201,16 +245,17 @@ networks, real hardware/joules, and unsupervised gating remain untested.
         │    25:1 asym EWMA, gated Kalman, MIMO trace-cap RLS │
         └──────────────────────▲──────────────────────────────┘
         ┌──────────────────────┴──────────────────────────────┐
-        │  TIER 1 TESTED — substrate & switching (PF-J1..J18) │
+        │  TIER 1 TESTED — substrate & switching (PF-J1..J19) │
         │  • Broadband generalist (tanh & linear_ssm)         │
         │  • Pure harmonic specialist (PF-J15: +0.336 H3,     │
         │    -0.61 H5 collapse under fixed_kalman)            │
         │  • 50/50 hybrid (PF-J16–J17): fixes H5 in BOTH;     │
         │    linear_res clears X1–X7 (direct-sum union);      │
         │    tanh FAILS chord/H4 even unrotated (CLOSED)      │
-        │  • Switching (PF-J18): 2-specialist Fixed-Share     │
-        │    Hedge beats single hybrid (+0.083 at 0.52× MAC,  │
-        │    +0.090 at 0.996× MAC); single-res hybrid CLOSED  │
+        │  • Switching & ablation (PF-J18–J19): 2-specialist  │
+        │    Hedge beats single hybrid (PF-J18 CLOSED); R+P   │
+        │    freezing NOT the main driver on specialists      │
+        │    (PF-J19 FAILED 2/7, kill-switch executed)        │
         └─────────────────────────────────────────────────────┘
 ```
 
@@ -254,21 +299,29 @@ networks, real hardware/joules, and unsupervised gating remain untested.
     Unrotated `2×2` `tanh` lifts all three topologies broadly on `H1–H4` and
     broadband/hybrid on `H5` (`J2`), so it does not rescue the hybrid-vs-chord
     gap. Question cleanly closed under PF-J17's no-retune rule.
-- **Single-episode regime switching (PF-J18 — monolithic hybrid CLOSED):**
-  - On `S1–S3` (`tanh`, seeds `10201–10240`, extended `q` grid `[1e-5..1.0]`,
-    zero `q_edge` hits across primary & `K1`), `unrot_hybrid_50_50` (`0.4157`)
-    passed `Z6` and beat both pure `N = 80` specialists (`+0.0365` vs
-    `unrot_harmonic_pure`, `< +0.05` `Z1` fail; `+0.0474` vs
-    `unrot_broadband_ortho`), **but lost decisively to two smaller independent
-    specialists combined by Fixed-Share Hedge: `-0.0832` (`0/40`, `Z2`) vs
-    half-compute `hedge_two_n40` (`0.4989`, `6,896` MAC `0.52×`, `3,522`
-    floats) and `-0.0896` (`1/40`, `Z3`) vs iso-MAC `hedge_two_n56_isomac`
-    (`0.5053`, `13,232` MAC `0.996×`), lost `-0.0147` (`1/40`, `Z4`) to
-    `concat_n80_adapt_q` (`0.4304`), and failed `Z5` and `HB`.** Modular
-    specialist routing beats monolithic readout integration on these toy
-    simulated `N = 80` switching benchmarks (plausibly by avoiding
-    cross-regime weight overwriting; mechanism not directly tested).
-    Permanently closed under PF-J18's kill-switch.
+- **Single-episode regime switching (PF-J18 — monolithic hybrid CLOSED) & retention-by-freezing ablation (PF-J19 — conjecture CLOSED):**
+  - **PF-J18 (`S1–S3`, `tanh`, seeds `10201–10240`, Paper 8 DOI `10.5281/zenodo.25768479`):**
+    `unrot_hybrid_50_50` (`0.4157`) passed `Z6` only (`1/7`), losing decisively
+    to two smaller independent specialists combined by Fixed-Share Hedge:
+    `-0.0832` (`0/40`, `Z2`) vs `hedge_two_n40` (`0.4989`, `6,896` MAC `0.52×`)
+    and `-0.0896` (`1/40`, `Z3`) vs `hedge_two_n56_isomac` (`0.5053`, `13,232`
+    MAC `0.996×`), and `-0.0147` (`1/40`, `Z4`) vs `concat_n80_adapt_q`
+    (`0.4304`). Permanently closed under PF-J18's kill-switch.
+  - **PF-J19 (`R1–R3`, `tanh`, seeds `11201–11240`, does NOT reopen `Z1–Z6`):**
+    Directly tested Paper 8 §5.3's retention-by-freezing conjecture at exact
+    `9,808` MAC (`1.000×`) and matched `73`-eval (`72`-unique) calibration
+    budget (`N_s = 48`). **Primary FAILED (`2/7` passed `M5, M6`; `M1–M4, HB`
+    failed) → permanent kill-switch executed:** on specialist pairs, disabling
+    both `R` and `P` scaling cost only `+0.0046` (`M1` fail), reversed on
+    untuned `R2` (`-0.0071`, `M2` fail) and `r2_return100` (`-0.0071`, `M3`
+    fail), and cut off-regime weight drift by only `+0.1777` (ratio `0.875`,
+    `M4` fail). Unfrozen specialist Hedge (`0.5065`) retained `~91.5%` of the
+    `+0.0536` margin over `two_n48_shared_kalman` (`0.4574`, subject to R1
+    budget disclosure). On twin 50/50 hybrids (`M5` PASS), calibrated `R + P`
+    freezing was associated with `+0.0213` (`36/40`) and lower-`q` weight
+    preservation (`drift 0.3081` vs `1.1768`; separately calibrated knobs, no
+    twin-hybrid `L1` locked-knob check was run), yet frozen twin hybrids
+    (`0.4878`) still lagged unfrozen specialists (`0.5065`).
 
 ---
 
@@ -322,7 +375,7 @@ disclosed conflicts, and inspectable audit trail.
 
 ---
 
-## 7. Complete Exclusion / Retirement / Narrowing Ledger (PF-J1..PF-J18)
+## 7. Complete Exclusion / Retirement / Narrowing Ledger (PF-J1..PF-J19)
 
 | Mechanism | Verdict | Evidence |
 |---|---|---|
@@ -338,6 +391,7 @@ disclosed conflicts, and inspectable audit trail.
 | Broadband-safe pure harmonic resonance | **Primary conjunction FALLS (PF-J15 `W6`)** | Collapses `-0.4205` `tanh` / `-0.7928` `linear_res` on `H5` AR(2); loses `H1` to `tanh` FIR `-0.0570`; loses `H3` to FIR under `cont_nlms` `-0.0729` (narrowband `fixed_kalman` specialist only) |
 | `tanh` 50/50 hybrid above specialist chord (`H1–H5`, dense & unrotated `2×2`) | **CLOSED — Primary FAILED (PF-J16 `X6, X7, HB`; PF-J17 `Y2, Y3, Y6, Y7, HB`, no-retune closeout)** | Preserves `H5`, beats `tanh` FIR on `H3` (`+0.1432`), but fails to beat the specialist chord on `H3` in BOTH bases (dense `-0.0413`; unrotated `-0.0417` per-arm, `-0.0050` shared `(g, q)` in `J1`), fails `Y2/Y3/Y7/HB`, and loses clean `H1` (`-0.1218`) & `J4 cont_nlms H3` (`-0.1784`) to `tanh` FIR |
 | Single-reservoir `tanh` hybrid switching (`S1–S3`, toy `N = 80`) | **PERMANENTLY CLOSED — Primary FAILED (`1/7`, PF-J18 kill-switch)** | Passes `Z6` only; fails `Z1–Z5` & `HB`: loses **`-0.0832` (`0/40`)** to half-compute Fixed-Share Hedge (`hedge_two_n40`, `0.52×` MAC/memory), **`-0.0896` (`1/40`)** to iso-MAC `hedge_two_n56_isomac` (`0.996×` MAC), and `-0.0147` (`1/40`) to `concat_n80_adapt_q`; `K1` fails `6/7`; `K2` forgetting RLS scores `0.3286` (`-0.0871` vs hybrid) |
+| Specialist retention-by-freezing (`R + P` scaling) as main Fixed-Share Hedge driver (`R1–R3`, toy `N_s = 48 / 40`) | **PERMANENTLY CLOSED — Primary FAILED (`2/7`, PF-J19 kill-switch)** | Passes `M5, M6` only; fails `M1–M4` & `HB`: disabling both `R` and `P` scaling costs only `+0.0046` (`29/40`, `< +0.02`), reverses on `R2` (`-0.0071`) and `r2_return100` (`-0.0071`), and cuts drift only `12.5%` (ratio `0.875`); unfrozen specialist Hedge (`0.5065`) keeps `~91.5%` of the margin over `two_n48_shared_kalman` (`0.4574`, R1 budget note); `r_only` (`0.5128`) slightly edges `freeze` (`-0.0017`) |
 | Cross-mode synergy in linear or unrotated `tanh` hybrid | **Not identifiable / Not claimed (PF-J16, PF-J17)** | Both `linear_res` and unrotated `2×2` `tanh` are exact direct sums; `linear_res` passes `X1–X7` (`H3 +0.0374` above chord) strictly via feature union + diminishing returns, not interaction |
 | Trace-cap RLS on `W*`-shifting MIMO | **Dropped (PF-J12..J14)** | PF-J14 `0.4884` (`N4 ch2 -0.2617`) vs NLMS `0.6583` & Kalman `0.7229` |
 | Selective stress superiority | **Falsified (PF-J9..J12)** | Loses `continuous_control` on stress 0/40 in 1D & 3D MIMO |
@@ -349,16 +403,17 @@ disclosed conflicts, and inspectable audit trail.
 
 ---
 
-## 8. Optional Future Open Questions (Only If Continuing Beyond PF-J18)
+## 8. Optional Future Open Questions (Only If Continuing Beyond PF-J19)
 
-None is needed to close the PF-J1..PF-J18 small-model series. Any future
+None is needed to close the PF-J1..PF-J19 small-model series. Any future
 work requires a fresh standalone `PROTOCOL.md` commit and fresh disjoint
-seeds (`>= 11101`, never re-scoring `10201–10240`):
+seeds (`>= 12101`, never re-scoring `11201–11240`):
 1. **Low-compute structured Kalman:** Diagonal-plus-low-rank `P` at `<= 40%`
    MAC/step.
-2. **Modular specialist routing beyond toy `N = 80`:** Testing whether the
-   PF-J18 Fixed-Share Hedge modular advantage extends to larger scales,
-   continuous regime mixtures, or non-stationary multi-channel streams.
+2. **Modular specialist routing beyond toy `N = 80 / 96`:** Testing whether
+   modular Fixed-Share Hedge routing (with or without `R`-only scaling)
+   extends to larger scales, continuous spectral drift, or unknown out-of-library
+   regimes.
 3. **Label-free proxy / hardware joules / Paper 5 carrier division (`F1/F2`).**
 
 ---
@@ -375,35 +430,37 @@ seeds (`>= 11101`, never re-scoring `10201–10240`):
 | Harmonic resonance = narrowband specialist (broadband tax) | PF-J15 + Dove | `fixed_kalman`: `H3 +0.3361` vs `bo`, `+0.3320` vs FIR (`p_holm < 1e-15`), `H1 +0.0704` vs `bo` (`-0.0570` vs `tanh` FIR), `H5 -0.4205 / -0.7928` collapse (`W6` fail); `F3` `cont_nlms` loses `H3` to FIR `-0.0729` |
 | 50/50 hybrid fixes `H5`; clears `linear_res` only, fails `tanh` in both bases | PF-J16, PF-J17 + Dove | `linear_res` clears `X1–X7` + Holm (`H3 +0.0374` above chord via direct-sum union, `G4 +0.0340` vs FIR); `tanh` preserves `H5` (`+0.0016` unrot vs `bo`) & beats FIR on `H3` (`+0.1432`), but FAILS `H3` chord (`-0.0413` dense; `-0.0417` unrot, `-0.0050` shared `J1`), `Y2/Y3/Y7/HB`, `H1` FIR (`-0.1218`), `J4` FIR (`-0.1784`) |
 | Two-specialist Fixed-Share Hedge beats monolithic `tanh` hybrid on `S1–S3` switching | PF-J18 + Dove | `hedge_two_n40` (`0.4989`, `0.52×` MAC) beats `unrot_hybrid_50_50` (`0.4157`) by `+0.0832` (`40/40`); `hedge_two_n56_isomac` (`0.5053`, `0.996×` MAC) by `+0.0896` (`39/40`); `concat_n80_adapt_q` (`0.4304`) by `+0.0147` (`39/40`); single-res hybrid fails `1/7` (`Z6` only) → kill-switch executed |
+| Specialist `R + P` freezing is NOT the main driver of Fixed-Share Hedge's switching advantage | PF-J19 + Dove | `spec_freeze` (`0.5111`) vs `spec_nofreeze` (`0.5065`): `+0.0046` (`29/40`, `M1` fail), `R2 -0.0071` (`M2` fail), `r2_return100 -0.0071` (`M3` fail), drift ratio `0.875` (`M4` fail); `spec_nofreeze` keeps `~91.5%` of the `+0.0536` margin over `two_n48_shared_kalman` (`0.4574`, R1 budget note); twin-hybrid `M5 +0.0213` (`36/40`, separately calibrated knobs) still lags unfrozen specialists → primary FAILED `2/7`, kill-switch executed |
 | `3×` per-channel decoupled Kalman permanently retired | PF-J13, PF-J14 + Dove | PF-J14 kill-switch: `V1 -0.1019`, `V5 -0.4107`, `V8.4` Lorenz `Q/q 3.54–4.82`, `E3 -0.0392` |
 | Error-gating Kalman falsified | PF-J6, PF-J11 + Dove | PF-J11 `-0.0289` (`0/40`); EWMA `-0.0393` (`0/40`); nogap `-0.0230` (`0/40`) |
 
 Papers: 1 (`10.5281/zenodo.25621161`); 2 (`10.5281/zenodo.25642782`);
 3 (`10.5281/zenodo.25643573`); 4 (`10.5281/zenodo.25644307`);
 5 (`10.5281/zenodo.25670601`); 6 (`10.5281/zenodo.25734428`);
-7 (`10.5281/zenodo.25751713`).
+7 (`10.5281/zenodo.25751713`); 8 (`10.5281/zenodo.25768479`).
 Repo: https://github.com/foxfever6-sudo/patterned-flow-coupling-test
 
 ---
 
 ## 10. Closing
 
-Across **PF-J1 through PF-J18** — every recent study pre-registered in a
+Across **PF-J1 through PF-J19** — every recent study pre-registered in a
 standalone public `PROTOCOL.md` commit and verified byte-for-byte by Dove
 (`max_abs_diff = 0.0`) — the small-model empirical ledger is clean, honest,
 and closed:
-- **Substrates & switching:** broadband below-edge / edge-of-stability
-  recurrent reservoirs (`tanh` + `linear_ssm`), pure harmonic resonance
-  strictly as a narrowband `fixed_kalman` specialist with a steep broadband
-  tax (PF-J15), 50/50 hybrid eigen-spectra eliminating the broadband `H5`
-  collapse in both classes and clearing all `X1–X7` gates in `linear_res`
+- **Substrates, switching & mechanism ablation:** broadband below-edge /
+  edge-of-stability recurrent reservoirs (`tanh` + `linear_ssm`), pure harmonic
+  resonance strictly as a narrowband `fixed_kalman` specialist with a steep
+  broadband tax (PF-J15), 50/50 hybrid eigen-spectra eliminating the broadband
+  `H5` collapse in both classes and clearing all `X1–X7` gates in `linear_res`
   (direct-sum feature union + diminishing returns, not synergy) while cleanly
   closing the `H1–H5` `tanh` hybrid above-chord / symmetry hypothesis in both
-  dense and matched unrotated `2×2` bases (PF-J16, PF-J17), and PF-J18
-  cleanly closing the single-reservoir `tanh` hybrid switching claim on toy
-  simulated `N = 80` benchmarks after two smaller independent specialists
-  combined by Fixed-Share Hedge beat it by `+0.083 to +0.090` even at half
-  the compute and memory.
+  dense and matched unrotated `2×2` bases (PF-J16, PF-J17), PF-J18 cleanly
+  closing the single-reservoir `tanh` hybrid switching claim on toy simulated
+  `N = 80` benchmarks against Fixed-Share Hedge two-specialist baselines
+  (Paper 8 DOI `10.5281/zenodo.25768479`), and PF-J19 cleanly falsifying the
+  retention-by-freezing conjecture as the main driver on specialist pairs
+  (`2/7` pass, kill-switch executed).
 - **Locked learning layer:** `1×` `fixed_kalman` (abrupt drift, post-shock,
   colored noise, resonant filtering), symmetric `adaptive_floor1` /
   symmetric `shared_qr` (i.i.d. amplitude/noise stress), and `cont_nlms`
