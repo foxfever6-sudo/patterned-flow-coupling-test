@@ -343,13 +343,52 @@ beat dense `harmonic_bank` by `+0.1047` on `tanh H3` (`40/40`; Dove
 matched-`g` cal check ruled out `g` confound), kept strictly exploratory
 and sharing the `H5` collapse.
 
-## Reference architecture draft v9 — Series Closeout (2026-12-28)
+## Reference architecture draft v9 (2026-12-28)
 
 See [`reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md`](reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md).
-Final closeout through **PF-J1..PF-J15** (all Dove bit-for-bit verified):
-locks the `1×`/`O(N)` learning layer (`fixed_kalman` / symmetric
-`adaptive_floor1` / symmetric `shared_qr` + `cont_nlms`), permanently
-retires `3×` per-channel decoupled Kalman (PF-J14 kill-switch) and gated
-Kalman (PF-J6, PF-J11), and records harmonic resonance strictly as a
-narrowband specialist with a steep conservation-of-bandwidth broadband tax
-(PF-J15). Honest line: serious testable question, never proven.
+Updated after PF-J15 + Dove bit-for-bit audit (superseded by v10 after
+PF-J16).
+
+## PF-J16 hybrid narrowband + broadband eigen-spectrum (2026-12-29)
+
+Separate public protocol freeze BEFORE any code or test seeds (`d7efe2e`,
+amended from `8f785c8` with Dove's B1/B2 + 6 hygiene fixes); results
+commit `b877684` (Dove audit: exact byte-identical reproduction
+`max_abs_diff = 0.0`, 0 mismatches, 0 lines protocol drift, zero
+`linear_res` clipping violations) — see
+[`pf-j16-hybrid-spectrum/`](pf-j16-hybrid-spectrum/README.md).
+*(Substrate eigen-spectrum study using the locked v8 `1×` `fixed_kalman`
+readout — NOT a PF-J14 decoupled-Kalman continuation.)*
+**Primary FAILED (`5/8` passed `X1–X5`; `3/8` triggered `X6, X7, HB`) —
+sharp `linear_res` vs `tanh` basis split:** on fresh seeds `8201–8240`
+(`stream_base = 1010000`), iso-MAC `hybrid_50_50` (`Q B_hyb50 Q^T`,
+`19,520` MAC) **completely solved PF-J15's broadband `H5` collapse in
+both classes** (`-0.0029` `tanh`, `-0.0266` `linear_res` vs
+`broadband_ortho`; `+0.8981` rescue over `harmonic_pure`), kept strong
+pooled `H3` noise rejection (`+0.1763` vs `broadband_ortho`, `+0.1817`
+vs class-matched FIR), beat both pure specialists `40/40` on alternating
+`H6` (`G3`), and **cleared every gate `X1–X7` and per-class Holm
+(`max p_adj = 1.96e-6`) inside `linear_res`** (via direct-sum feature
+union + diminishing-returns saturation, not cross-mode synergy).
+**However, dense `tanh` failed `X6` (`-0.0413`, `0/40`), failed `X7`
+(`-0.0118`, `12/40`), tripped pooled `HB` (`X6 p = 1.0`), sat below the
+pooled floors on `X2` (`+0.0318 < +0.10`) and `X3` (`+0.0141 < +0.03`)
+alone, lost `H1` to `tanh` FIR (`-0.1541`), and lost `G4 cont_nlms H3`
+to FIR (`-0.1969`, whereas `linear_res` beat FIR `+0.0340`).** Firewalled
+`G1` (`hybrid_block_diag`, `1/40` reservoir MAC) beat dense `Q B Q^T` on
+all 5 benchmarks in `tanh` at matched `(g, q)` (`H3 +0.0768`, `H5 +0.0449`,
+`40/40`), reflecting a general `tanh` unrotated-`2×2` basis advantage
+(Dove cal-seed zero-harmonic `B_unif` check `+0.0393`), not hybrid-specific
+isolation, and cannot be compared apples-to-oranges against a rotated
+specialist chord.
+
+## Reference architecture draft v10 — Closeout through PF-J16 (2026-12-29)
+
+See [`reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md`](reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md).
+Updated through **PF-J1..PF-J16** (all Dove bit-for-bit verified): keeps
+the `1×`/`O(N)` learning layer locked from v8, records `hybrid_50_50` as
+solving PF-J15's broadband `H5` collapse and passing all `X1–X7` gates in
+`linear_res` (direct-sum feature union + saturation, not synergy) while
+documenting dense-`Q` `tanh` failure on `X6/X7` and the general unrotated
+`2×2` `tanh` basis effect (Tier 2 candidate for PF-J17). Honest line:
+serious testable question, never proven.
