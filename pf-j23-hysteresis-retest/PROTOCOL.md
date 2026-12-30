@@ -1,6 +1,6 @@
 # PF-J23 Protocol: Coupling-Transition Hysteresis Retest (Dense Non-Aliased Grid, Low-Drive Positive Control & `O(1)` Same-Basin Chaotic Null on Toy Simulated `N = 80` Reservoirs)
 
-**Status:** PRE-CODE PROTOCOL ONLY (v1) — **Pending Jessica explicit push yes → Dove read-only pre-code audit GO → Jessica explicit implement/run yes.** Zero code written, zero invariant/test seeds touched (`15101` / `15201–15240`).
+**Status:** PRE-CODE PROTOCOL AMENDMENT (v2 — resolving Dove `b2a3c3d` NO-GO blocker `B1` + non-blocking items `R1`, `R3`) — **Pending Jessica explicit amendment push yes → Dove read-only pre-code re-audit GO → Jessica explicit implement/run yes.** Zero code written, zero invariant/test seeds touched (`15101` / `15201–15240`).
 
 **Motivation, Relation to PF-J22 & Scope Boundary:**
 - In PF-J22 (`9bac259` → `5f302b7`, Dove audit **CONFIRMED**), the coupling-transition hysteresis assay returned **`ASSAY INVALID (HY0 FAILED)`** (`kill_switch_executed: false`; neither hysteresis nor reversibility claimed; nothing concluded on `tanh_asym`). Per `pf-j22-hysteresis/PROTOCOL.md:217`, no retuning was performed on PF-J22 seeds (`14201–14240`).
@@ -14,6 +14,7 @@
      - keeps both `STATIC_A` and `STATIC_B` strictly inside the low basin of `sigmoid_pos_sym` under weak drive `win_scale = 0.05`, and
      - matches `STATIC` washout length identically to `UP` and `DOWN` at all three `L_dwell in {50, 200, 1000}` (resolving Dove's `9bac259` non-blocking washout-length note).
   3. **Record-hygiene fixes from Dove's `5f302b7` audit:** `D_null_init` is recorded strictly **pre-evaluation** (immediately after the last step of `u_dwell[k]`, before step `t_local = 0` of `u_eval[k]`), and `summary.json` MUST emit `gates_passed: null` whenever `HY0` fails.
+- **Explicit data-informed design disclosure (`B1`):** The choice of `win_scale = 0.05` (applied uniformly across all four arms, including primary `tanh_asym`) was explicitly informed by PF-J22's firewalled sensitivity diagnostic `D2` (`5f302b7:pf-j22-hysteresis/results/d2_sensitivity_trials.csv`, evaluated on PF-J22's separate seeds `14201–14240`, `H_lin`, `L_dwell = 1000`), where `sigmoid_pos_sym` scored `E_norm = +0.12030` (`93.5%` persistence vs `L = 50`) and `tanh_asym` scored `E_norm = +0.00259` (`S_norm = +0.00061`). PF-J23 tests this design prospectively on strictly fresh disjoint seeds (`15101` / `15201–15240`, `STREAM_BASE = 1710000`) without pooling with, reinterpreting, or rescuing PF-J22, and **all PF-J23 conclusions are strictly scoped to this `win_scale = 0.05` low-drive operating point** (with firewalled `D2` probing sensitivity at `win_scale in {0.10, 0.20}`).
 - **Strictly does NOT reopen closed studies:** PF-J14 (`3×` decoupled Kalman & `25:1` asymmetric EWMA), PF-J17, PF-J18, PF-J19, PF-J20, and PF-J21 remain permanently closed; PF-J22 (`5f302b7`) remains untouched and closed as `ASSAY INVALID / INCONCLUSIVE`.
 - **Honest map/territory limit:** Tests synthetic scalar-driven `N = 80` discrete-time recurrent maps under MAC/step accounting — **NOT** physical phase-change materials, biological tissue, thermodynamic entropy production, measured joules, or consciousness. Patterned Flow remains a testable, unproven hypothesis.
 
@@ -213,8 +214,8 @@ Before any primary verdict (pass OR reversibility closeout) is interpreted, the 
   - `p_HY5 = p_dir(S_norm_agg(L=1000))`
   ALL `5` adjusted p-values MUST satisfy `p_adj < 0.05`.
 
-### Permanent Kill-Switch / Interpretation Rule
-- **If `HY0` PASSES and ANY of `HY1–HY5` or `HB` FAILS:** Persistent coupling-transition hysteresis in canonical `tanh_asym` is **FALSIFIED and permanently closed for this tested `N = 80` grid with NO retuning** of `G_GRID`, `L_dwell`, `a`, `win_scale`, `lam`, or targets (`kill_switch_executed: true`). The coupling transition in `tanh_asym` is recorded as **reversible / non-hysteretic** within this tested `N = 80` grid (with any short-dwell `L = 50` lag that decays by `L = 1000` reported explicitly as transient critical slowing down, never as a primary pass). Firewalled `D1–D4` CANNOT rescue a failed primary.
+### Permanent Kill-Switch / Interpretation Rule (`R1`)
+- **If `HY0` PASSES and ANY of `HY1–HY5` or `HB` FAILS:** Persistent coupling-transition hysteresis in canonical `tanh_asym` is **FALSIFIED and permanently closed for this tested `N = 80`, `win_scale = 0.05` grid with NO retuning** of `G_GRID`, `L_dwell`, `a`, `win_scale`, `lam`, or targets (`kill_switch_executed: true`). The outcome is recorded strictly as **no persistent coupling-transition hysteresis detected in `tanh_asym` within this tested `N = 80`, `win_scale = 0.05` grid** (not proving strict mathematical reversibility outside this grid or below these effect bars; any short-dwell `L = 50` lag that decays by `L = 1000` is reported explicitly as transient lag, never as a primary pass). Firewalled `D1–D4` CANNOT rescue a failed primary.
 - **If `HY0` FAILS:** Recorded as **`ASSAY INVALID (HY0 FAILED)`** (`gates_passed: null`, `kill_switch_executed: false`); no claim on `tanh_asym`; no retuning without a fresh standalone protocol and fresh disjoint seeds (`>= 16101`).
 
 ---
@@ -227,17 +228,17 @@ Before any primary verdict (pass OR reversibility closeout) is interpreted, the 
   Runs the `L_dwell in {50, 1000}` matched-dwell sweep on `H_lin` across all 4 arms at `(a = 1.0, win_scale = 0.05)`, `(a = 0.50, win_scale = 0.10)`, and `(a = 0.50, win_scale = 0.20)` (using `lam = 0.05` throughout for comparability).
 - **`D3` (Band-Resolved Critical Slowing Down Decay Ratios in `summary.json`):**
   For each arm and band (`sub_critical: k=0..2 [0.20..0.75]`, `edge: k=3..6 [0.90..1.05]`, `super_critical: k=7..18 [1.15..3.00]`), first compute the `40`-seed mean of the band-averaged metric `mu_band(L) = mean_{s in 15201..15240}[ 0.5 * mean_{k in band} X(s, H_lin, k, L) + 0.5 * mean_{k in band} X(s, H_nl, k, L) ]` for `X in {|Delta_norm|, |Delta_norm| - N_norm, D_traj - D_null}` at `L in {50, 200, 1000}`, and report ratios of means `mu_band(200) / max(abs(mu_band(50)), 1e-12)` and `mu_band(1000) / max(abs(mu_band(50)), 1e-12)`.
-- **`D4` (Online Readout-Coupled Loop Separation on `H_lin`, saved to `results/d4_online_readout_trials.csv`):**
+- **`D4` (Online Readout-Coupled Loop Separation on `H_lin`, saved to `results/d4_online_readout_trials.csv`, `R3` note):**
   Runs locked `1×` `fixed_kalman` (`q = 1e-3`, initialized once with `w = np.zeros(80)`, `P = np.eye(80)`, `m = np.zeros(80)` at the very start of `u_wash_init` before `UP` `k = 0` on the `L_dwell = 200` `H_lin` loop):
   - Causal EWMA centering `m[t] = 0.99 * m[t-1] + 0.01 * h[t]`, `x[t] = h[t] - m[t]` updates continuously at **every step** (`u_wash_init`, every `u_dwell[k][800:1000]`, and every `u_eval[k][0..619]`) with zero reset across the entire `UP → DOWN` loop.
   - Predict-before-update Kalman (`yhat = x @ w; e = y - yhat; P[diag] += q; Px = P @ x; gain = Px / (1.0 + x @ Px); w += gain * e; P -= outer(gain, Px)`) executes strictly on the `600` scored steps `t_local = 20..619` of each plateau (`k = 0..18` `UP`, then `k = 18..0` `DOWN`), carrying `(w, P)` unbroken across plateaus.
-  - Logs `r2_kal_600` (`t_local = 20..619`), `r2_kal_250` (final `250` scored steps `350..599`), and `r2_ridge` (`lam = 0.05`) for `UP` and `DOWN` across all `4` arms × `19` plateaus.
+  - Logs `r2_kal_600` (`t_local = 20..619`), `r2_kal_250` (final `250` scored steps `350..599`), and `r2_ridge` (`lam = 0.05`) for `UP` and `DOWN` across all `4` arms × `19` plateaus. *(Scale note `R3`: whereas offline ridge regularization is scaled to `lam = 0.05` for `win_scale = 0.05`, online `fixed_kalman` retains `q = 1e-3` unscaled relative to PF-J22's `win_scale = 0.20`; read `D4` `fixed_kalman`-vs-ridge levels with that scale difference noted.)*
 
 ---
 
 ## 8. Order of Execution & Protocol Deviation Rule (R2)
 
-1. Wait for Jessica's explicit **yes** to commit and push **standalone `pf-j23-hysteresis-retest/PROTOCOL.md` only** to `main` (separate commit after Docs v16 closeout; zero code, zero seed runs). **STOP** for Dove's read-only pre-code audit.
+1. Wait for Jessica's explicit **yes** to commit and push **standalone amended `pf-j23-hysteresis-retest/PROTOCOL.md` only** to `main` (zero code, zero seed runs). **STOP** for Dove's read-only pre-code re-audit.
 2. **Hard governance gate:** Do **NOT** write code or touch any seed (`15101` / `15201–15240`) until **BOTH** (a) Dove's formal pre-code **GO** has been received AND (b) Jessica gives her explicit **yes** after Dove's GO.
 3. Implement `src/pf_j23.py` + `src/analyze.py`, verify seed-`15101` structural invariants (`nnz(W) == 640`, `diag(W) == 0`, `rho(W) == 1.0`, exact `W_sym == W_sym^T`, `W_pos_sym >= 0`, `lambda_max(W_pos_sym) == 1.0`, exact `H_nl` odd parity, zero NaN/Inf), run the single confirmatory sweep (`15201–15240`) once, and report results to Jessica first (no push until her explicit yes).
 4. **Protocol deviation rule (R2):** Any deviation from this frozen `PROTOCOL.md` during governance, implementation, execution, or analysis MUST be logged explicitly in `results/run_info.json` (`"deviations"`) and `README.md` with its exact scope and reason, reported prominently alongside the results, and **can NEVER turn a failed primary or failed `HY0` validity gate into a pass**. If a blocking bug requires changing any frozen equation, arm, grid, seed, or gate, execution MUST halt for a standalone pre-run protocol amendment and Dove re-audit.
