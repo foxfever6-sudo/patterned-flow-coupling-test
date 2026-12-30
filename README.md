@@ -557,15 +557,55 @@ online grid edges `q* = 1e-5`, `mu* = 0.05`), and `lif_wide_tuned` lost
 and on LIF `cont_nlms` (`0.0863`) beat `fixed_kalman` (`0.0040`, `40/40`,
 algorithmic event-op proxy `606.77` sub ops/step, not measured joules).
 
-## Reference architecture draft v14 — Series Closeout (2026-12-29)
+## Reference architecture draft v14 (2026-12-29)
 
 See [`reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md`](reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md).
-Updated through **PF-J1..PF-J20** + Paper 8 (`10.5281/zenodo.25768479`) &
+PF-J1..PF-J20 closeout + Paper 8 (`10.5281/zenodo.25768479`) & Paper 10
+(`10.5281/zenodo.25775544`) DOIs (commit `739f525`; superseded by v15 after
+PF-J21).
+
+## PF-J21 carrier division by length scale (2026-12-29)
+
+Separate public protocol freeze BEFORE any code or test seeds (`f22a5ed`,
+amended from `ba6b490` to resolve Dove `B1–B8` + non-blocking notes; Dove
+pre-code GO + Jessica explicit yes); results commit `b274d0a` (`0` protocol
+drift, `deviations: []`, Dove `N1/N2/N3` record notes logged in
+[`pf-j21-carrier-length-scale/README.md`](pf-j21-carrier-length-scale/README.md))
+— see [`pf-j21-carrier-length-scale/`](pf-j21-carrier-length-scale/README.md).
+*(First repo test of Paper 5's abstract discrete hop/timescale carrier-role
+assignment on a toy `N = 80`, `4`-module spatial ring on fresh seeds
+`13101–13110` cal / `13201–13240` test, `stream_base = 1510000`, at exact
+`1.000×` matched clocked MAC `1,120` substrate / `14,160` `fixed_kalman` /
+`1,440` `cont_nlms`, `nnz(W) = 640`, `82` cal evals/arm, and strict spatial
+input locality — no scalar physical length-scale fitted; does NOT reopen
+PF-J14, PF-J17, PF-J18, PF-J19, or PF-J20.)*
+**Primary FAILED (`0/7` passed: `CS1–CS6` and `HB` ALL triggered) → permanent
+kill-switch executed (no retuning):** firewalled `G1` (`2,520` rows) exposed
+an exact **odd/even parity-symmetry collapse** — with zero bias (`b_0 = 0`)
+and odd activations (`tanh` / symmetric `clip(-10, 10)`), negating `u → −u`
+strictly negates every state `h → −h`, whereas both nonlinear targets
+`y_loc = tanh(2 u_m u_m')` (`d = 0`) and `y_dist = tanh(2 u_0 u_2)` (`d = 2`)
+are strictly even. Consequently, every arm scored `R² ≤ −0.0069` on both
+nonlinear components, leaving only the linear slow archive (`1/3` variance;
+`R² = 0.71–0.82`) solvable. `carrier_hierarchy` reached `0.2424 [0.2326,
+0.2523]` on `C1 + C2` (`< 0.35` `CS1` bar; `cl = 0.0`), lost to
+`single_slow_archive` (`0.2508`) by `−0.0084` (`12/40`, `CS2` fail) and on
+untuned `C3` by `−0.0282` (`5/40`, `CS5` fail), showed no significant gain
+over identical-graph nonlinearity swap `carrier_inverted` (`+0.0012`,
+`p = 0.1265`, `CS3` fail) or `unseparated_mixed` (`+0.0016`, `p = 0.1926`,
+`CS4` fail), and collapsed online under `fixed_kalman` (`0.1750`, `0/40` vs
+all 4 single-carrier baselines, `−0.0803` to `−0.0995`, `CS6` fail; `G3`
+`cont_nlms = 0.0265` vs `single_slow_archive 0.2632`). `G2` confirmed
+`λ = 1.0` was optimal for every arm.
+
+## Reference architecture draft v15 — Series Closeout (2026-12-29)
+
+See [`reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md`](reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md).
+Updated through **PF-J1..PF-J21** + Paper 8 (`10.5281/zenodo.25768479`) &
 Paper 10 (`10.5281/zenodo.25775544`) DOIs: keeps the `1×`/`O(N)` learning
-layer locked from v8 (`fixed_kalman` / symmetric `adaptive_floor1` / symmetric
-`shared_qr` + `cont_nlms`), keeps all prior PF-J14/PF-J17/PF-J18/PF-J19
-kill-switches closed, and closes the PF-J5 open spiking-LIF question (PF-J20
-confirms an interior coupling inverted-U at `g* = 3.0`, `P2/P3`, while closing
-this tested hard-reset LIF grid for matched-MAC offline/online competitiveness
-on these toy `N = 80` benchmarks). Honest line: serious testable question,
+layer locked from v8, keeps all prior PF-J14/PF-J17/PF-J18/PF-J19/PF-J20
+kill-switches closed, and records PF-J21's clean `0/7` negative closeout of
+the tested zero-bias `4`-module carrier-division grid (identifying the exact
+odd/even parity-symmetry root cause via `G1`; Paper 5's physical carrier
+hierarchy remains Tier 3 untested). Honest line: serious testable question,
 never proven.

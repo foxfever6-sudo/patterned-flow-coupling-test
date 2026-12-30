@@ -1,11 +1,53 @@
-# Patterned Flow Reference Architecture — Draft v14 (PF-J1..PF-J20 Series Closeout)
+# Patterned Flow Reference Architecture — Draft v15 (PF-J1..PF-J21 Series Closeout)
 
-**Status:** Draft v14 (PF-J1..PF-J20 Closeout + Paper 8 DOI `10.5281/zenodo.25768479` & Paper 10 DOI `10.5281/zenodo.25775544`),
-2026-12-29. Updated after PF-J20 (`8f82c33`, Dove static code audit GO — exact
-line-by-line fidelity to `9cad719:PROTOCOL.md`, zero code fixes, zero protocol
-drift, `deviations: []`; optional bit-for-bit scratch rerun pending Jessica yes);
-not published as a paper. Nothing pushes or publishes without Jessica Fox's
-explicit yes.
+**Status:** Draft v15 (PF-J1..PF-J21 Closeout + Paper 8 DOI `10.5281/zenodo.25768479` & Paper 10 DOI `10.5281/zenodo.25775544`),
+2026-12-29. Updated after PF-J21 (`f22a5ed` Dove pre-code GO → `b274d0a`
+results, `0` protocol drift, `deviations: []`, Dove `N1/N2/N3` record notes
+applied); not published as a paper. Nothing pushes or publishes without
+Jessica Fox's explicit yes.
+
+**Changelog v15 (PF-J21 Carrier Division by Length Scale Closeout + Dove `f22a5ed` Record Notes, 2026-12-29):**
+- **PF-J21 (`f22a5ed` amended pre-code GO protocol → `b274d0a` results; `0`
+  protocol drift, `deviations: []`, Dove `N1/N2/N3` notes recorded in
+  `pf-j21-carrier-length-scale/README.md`; does NOT reopen PF-J14, PF-J17,
+  PF-J18, PF-J19, or PF-J20):** First repo test of Paper 5's abstract discrete
+  hop-distance (`d ∈ {0, 1, 2}`) and leak-rate carrier-role assignment on a toy
+  simulated `N = 80`, `4`-module spatial ring (`nnz(W) = 640`, exact `1.000×`
+  matched clocked MAC `1,120` substrate / `14,160` locked `1×` `fixed_kalman` /
+  `1,440` `cont_nlms`, exact `82` cal evals/arm, strict spatial input locality,
+  no scalar physical length-scale fitted) on fresh seeds `13101–13110` cal /
+  `13201–13240` test (`stream_base = 1510000`).
+- **Pre-registered primary FAILED (`0/7` passed: `CS1–CS6` and `HB` ALL
+  triggered) → permanent kill-switch executed (no retuning):**
+  - **Exact odd/even parity-symmetry root cause exposed by firewalled `G1`
+    (`2,520` rows):** All 7 arms used zero bias (`b_0 = 0`) and odd activations
+    (`tanh` / symmetric `clip(-10, 10)`), so negating `u → −u` strictly negated
+    every state `h → −h`, whereas both nonlinear target components
+    (`y_loc = tanh(2 u_m u_m')` at `d = 0` and `y_dist = tanh(2 u_0 u_2)` at
+    `d = 2`) are strictly even. Every arm scored `R² ≤ −0.0069` on both
+    nonlinear components, leaving only the linear slow archive (`1/3` target
+    variance; `R² = 0.71–0.82`) solvable and capping composite `R²` near `~0.25`.
+  - **Gate failures (`0/7` passed):** `CS1` (`carrier_hierarchy` `C1+C2 =
+    0.2424 [0.2326, 0.2523] < 0.35`, `cl = 0.0`), `CS2` (beat 3 faster single
+    carriers by `+0.0265` to `+0.0277 < +0.03`, lost to `single_slow_archive`
+    `0.2508` by `−0.0084`, `12/40`), `CS3` (pure identical-graph nonlinearity
+    swap `hier − inv = +0.0012 [−0.0004, +0.0027]`, `22/40`, `p = 0.1265`),
+    `CS4` (hop-distance separation `hier − unsep = +0.0016 [−0.0008, +0.0041]`,
+    `25/40`, `p = 0.1926`), `CS5` (untuned `C3 = 0.2255 < 0.30`; lost `−0.0282`
+    `5/40` to `single_slow_archive` `0.2538`), `CS6` (online `fixed_kalman =
+    0.1750 < 0.20`, lost `0/40` seeds to all 4 single-carrier baselines by
+    `−0.0803` to `−0.0995`; `G3` `cont_nlms = 0.0265` vs `single_slow_archive
+    0.2632`), and `HB` (`CS3 p_adj = 0.6325`, `CS4 = 0.7704`, others `1.0`).
+  - **Firewalled `G2–G4`:** `G2` confirmed `λ = 1.0` was optimal for every arm;
+    `G3` verified exact construction `mean_edge_dist = 0.2500` on `W_hier` /
+    `W_ring1` vs `1.0154` on `W_global` (`nl_edge_dist_sum = 0.0` Arm 1 vs
+    `160.0` Arms 2 & 4); `G4` logged zero clipping (`0.000000`) across all
+    sub-banks and interior `q*`/`mu*` (lower `g_edge = 0.50` on the 4 archive
+    arms).
+  - **Clean closeout:** This tested zero-bias `4`-module `N = 80` discrete
+    carrier-division grid is permanently closed with no retuning; Paper 5's
+    physical carrier hierarchy remains Tier 3 (untested); v8 locked learning
+    layer remains unchanged.
 
 **Changelog v14 (PF-J20 Wider Spiking LIF Grid vs Matched-MAC `tanh` & `linear_ssm` + Paper 10 DOI `10.5281/zenodo.25775544`, 2026-12-29):**
 - **Paper 10 published:** *PF-J20 (Wider Spiking LIF Substrate Grid)* — Zenodo
@@ -263,28 +305,30 @@ evidence about large-scale AI systems.
 
 ---
 
-## 1. Epistemic tiers — Final Series Ledger (PF-J1..PF-J20)
+## 1. Epistemic tiers — Final Series Ledger (PF-J1..PF-J21)
 
-| Tier | Meaning | Members in v14 (Series Closeout) |
+| Tier | Meaning | Members in v15 (Series Closeout) |
 |---|---|---|
-| **1. Tested (LOCKED)** | Survived pre-registered or adversarial tests in our repo, within stated scope | **Substrates:** below-edge / edge-of-stability broadband recurrent reservoirs (`tanh` + `linear_ssm`, 1D & 3D MIMO; recurrence necessary, specific wiring not); **harmonic narrowband specialist** (`fixed_kalman`, PF-J15: `+0.336` `H3` vs broadband, collapses `-0.42 / -0.79` on `H5`); **50/50 hybrid eigen-spectrum (`linear_res`, PF-J16)** eliminates PF-J15's `H5` collapse in both classes and clears all `X1–X7` + Holm (`max p_adj = 1.96e-6`) in `linear_res` via exact direct-sum feature union + diminishing returns (NOT synergy; also beats FIR `+0.034` under `G4 cont_nlms`), whereas **`tanh` 50/50 hybrid FAILS above-chord (`H3`) and `H4` symmetry even in the matched unrotated `2×2` basis (PF-J16 + PF-J17 no-retune closeout)** (keeps broadband `H5`, beats `tanh` FIR on noisy `H3`, loses clean `H1` and `cont_nlms H3` to `tanh` FIR); **single-episode switching & retention ablation (PF-J18 + PF-J19):** two smaller independent unrotated `tanh` specialists combined by **Fixed-Share Hedge** beat the monolithic `N = 80` `unrot_hybrid_50_50` (`+0.0832` at `0.52×` MAC, `+0.0896` at `0.996×` MAC across `S1–S3`, PF-J18), AND PF-J19 (`R1–R3`, `N_s = 48`, matched `9,808` MAC & `73`/`72` cal budget) showed that **specialist `R + P` freezing is NOT the main driver** (`+0.0046`, failing `M1–M4` & `HB`; unfrozen specialist Hedge `0.5065` keeps `~91.5%` of the margin over `two_n48_shared_kalman` `0.4574`, subject to R1 budget disclosure); **wider spiking LIF substrate (PF-J20):** confirmed a real interior inverted-U on `D1 + D2` at `g* = 3.0` (`P2`, `P3` PASS), **but failed `P1, P4, P5, P6, HB` (`2/7` passed)** — trailing matched-MAC `tanh` and `linear_ssm` by `-0.43` to `-0.93` `R²` (`0/40` seeds in all 4 cells) and collapsing online under `fixed_kalman` (`0.0040`). **LOCKED `1×`/`O(N)` learning layer:** `fixed_kalman` (`~14.2k` MAC — abrupt drift, post-shock, colored noise), symmetric `adaptive_floor1` / symmetric `shared_qr` (`~14.2k–15.2k` MAC — i.i.d. amplitude/noise stress; PF-J13 `shared_qr` beat `af1` `40/40` seeds), and **`cont_nlms`** (`~1.44k` total / `324` readout MAC — cross-class 3D MIMO `O(N)` Pareto anchor at `94%–95%` eq R², `#1` post-shock with zero `R` hysteresis; tanh-scoped in 1D delay); `selective_bare` strictly 1D-delay stationary/efficiency niche vs its ungated trace-cap twin. **PERMANENTLY RETIRED / CLOSED / EXCLUDED:** single-compartment discrete-time hard-reset spiking LIF for matched-MAC competitiveness (PF-J5 + PF-J20 kill-switch), `3×` per-channel `P_d` decoupled Kalman (PF-J13 + PF-J14 kill-switch), `25:1` asymmetric EWMA (PF-J14), gated Kalman (PF-J6, PF-J11), `H1–H5` `tanh` hybrid above-chord / symmetry hypothesis (PF-J16 + PF-J17 no-retune closeout), single-reservoir `tanh` hybrid switching claim on toy `N = 80` benchmarks (PF-J18 kill-switch), specialist retention-by-freezing conjecture for Fixed-Share Hedge (PF-J19 kill-switch), MIMO trace-cap RLS on `W*` shifts (PF-J12..J14), MAD+Huber, surprise-as-special, dynamic gain, and recovery-speed advantage |
-| **2. Candidate** | Exploratory findings or untested next-step mechanisms requiring fresh pre-registration | General unrotated `2×2` `tanh` efficiency (`1/40` res. MAC, `J2` diagnostic); structured/low-rank `P` low-compute Kalman; label-free error proxy |
-| **3. Hypothesis** | Quantitative argument in papers, not repo-tested | Carrier division by length scale (§5, Paper 5) |
+| **1. Tested (LOCKED)** | Survived pre-registered or adversarial tests in our repo, within stated scope | **Substrates:** below-edge / edge-of-stability broadband recurrent reservoirs (`tanh` + `linear_ssm`, 1D & 3D MIMO; recurrence necessary, specific wiring not); **harmonic narrowband specialist** (`fixed_kalman`, PF-J15: `+0.336` `H3` vs broadband, collapses `-0.42 / -0.79` on `H5`); **50/50 hybrid eigen-spectrum (`linear_res`, PF-J16)** eliminates PF-J15's `H5` collapse in both classes and clears all `X1–X7` + Holm (`max p_adj = 1.96e-6`) in `linear_res` via exact direct-sum feature union + diminishing returns (NOT synergy; also beats FIR `+0.034` under `G4 cont_nlms`), whereas **`tanh` 50/50 hybrid FAILS above-chord (`H3`) and `H4` symmetry even in the matched unrotated `2×2` basis (PF-J16 + PF-J17 no-retune closeout)** (keeps broadband `H5`, beats `tanh` FIR on noisy `H3`, loses clean `H1` and `cont_nlms H3` to `tanh` FIR); **single-episode switching & retention ablation (PF-J18 + PF-J19):** two smaller independent unrotated `tanh` specialists combined by **Fixed-Share Hedge** beat the monolithic `N = 80` `unrot_hybrid_50_50` (`+0.0832` at `0.52×` MAC, `+0.0896` at `0.996×` MAC across `S1–S3`, PF-J18), AND PF-J19 (`R1–R3`, `N_s = 48`, matched `9,808` MAC & `73`/`72` cal budget) showed that **specialist `R + P` freezing is NOT the main driver** (`+0.0046`, failing `M1–M4` & `HB`; unfrozen specialist Hedge `0.5065` keeps `~91.5%` of the margin over `two_n48_shared_kalman` `0.4574`, subject to R1 budget disclosure); **wider spiking LIF substrate (PF-J20, Paper 10 DOI `10.5281/zenodo.25775544`):** confirmed a real interior inverted-U on `D1 + D2` at `g* = 3.0` (`P2`, `P3` PASS), **but failed `P1, P4, P5, P6, HB` (`2/7` passed)** — trailing matched-MAC `tanh` and `linear_ssm` by `-0.43` to `-0.93` `R²` (`0/40` seeds in all 4 cells) and collapsing online under `fixed_kalman` (`0.0040`); **discrete carrier-division spatial ring (PF-J21):** **FAILED `0/7` gates (`CS1–CS6` & `HB`)** under zero-bias odd/even parity symmetry (`G1`: every arm scored `≤ −0.0069` on even-parity nonlinear `y_loc`/`y_dist`, leaving only the slow archive solvable and letting `single_slow_archive` win offline `0.2508` and online `0.2746`). **LOCKED `1×`/`O(N)` learning layer:** `fixed_kalman` (`~14.2k` MAC — abrupt drift, post-shock, colored noise), symmetric `adaptive_floor1` / symmetric `shared_qr` (`~14.2k–15.2k` MAC — i.i.d. amplitude/noise stress; PF-J13 `shared_qr` beat `af1` `40/40` seeds), and **`cont_nlms`** (`~1.44k` total / `324` readout MAC — cross-class 3D MIMO `O(N)` Pareto anchor at `94%–95%` eq R², `#1` post-shock with zero `R` hysteresis; tanh-scoped in 1D delay); `selective_bare` strictly 1D-delay stationary/efficiency niche vs its ungated trace-cap twin. **PERMANENTLY RETIRED / CLOSED / EXCLUDED:** tested zero-bias `4`-module `N = 80` discrete carrier-division grid (PF-J21 kill-switch), tested `N = 80` discrete-time hard-reset spiking LIF grid for matched-MAC competitiveness (PF-J5 + PF-J20 kill-switch), `3×` per-channel `P_d` decoupled Kalman (PF-J13 + PF-J14 kill-switch), `25:1` asymmetric EWMA (PF-J14), gated Kalman (PF-J6, PF-J11), `H1–H5` `tanh` hybrid above-chord / symmetry hypothesis (PF-J16 + PF-J17 no-retune closeout), single-reservoir `tanh` hybrid switching claim on toy `N = 80` benchmarks (PF-J18 kill-switch), specialist retention-by-freezing conjecture for Fixed-Share Hedge (PF-J19 kill-switch), MIMO trace-cap RLS on `W*` shifts (PF-J12..J14), MAD+Huber, surprise-as-special, dynamic gain, and recovery-speed advantage |
+| **2. Candidate** | Exploratory findings or untested next-step mechanisms requiring fresh pre-registration | General unrotated `2×2` `tanh` efficiency (`1/40` res. MAC, `J2` diagnostic); parity-broken (nonzero bias / odd-target) multi-carrier ring; structured/low-rank `P` low-compute Kalman; label-free error proxy |
+| **3. Hypothesis** | Quantitative argument in papers, not repo-tested on physical carriers | Physical carrier division by length scale (§5, Paper 5; PF-J21 tested only an abstract zero-bias toy ring and failed `0/7`) |
 | **4. Principle** | Normative design commitment, not a measured result | Consent / incentives interface (§6, Paper 4) |
 
 No sentence in this document may borrow Tier 1 authority for a Tier 2–4
 claim. Where a claim is conditional, the condition sits beside the claim.
 
-**Scope of all Tier 1 evidence:** `N = 60–120` (PF-J6..J20: `N = 80`, plus
+**Scope of all Tier 1 evidence:** `N = 60–120` (PF-J6..J21: `N = 80`, plus
 PF-J18 `2×40` / `2×56` and PF-J19 `2×48` / `N = 96` / `2×40` Hedge & shared
-pairs) recurrent `tanh`, `linear_ssm`, unleaked `linear_res`, and discrete-time
-spiking LIF substrates on (a) 1D scalar delay-memory (`B1–B5`, `D1–D3`,
-`O1–O2`), (b) 3D MIMO coupled VAR(2) + Lorenz-63 (`M1–M5`, `N1–N6`), (c) 1D
-modulated multi-tone / AR(2) streams (`H1–H6`), and (d) 1D single-episode
-alternating harmonic/broadband switching streams (`S1–S3`, `R1–R3`), 100%
-supervised error evaluation, MAC proxy (and algorithmic event-op proxies in
-PF-J20 `F3`, not measured joules). Large-scale networks, real hardware/joules,
-and unsupervised gating remain untested.
+pairs) recurrent `tanh`, `linear_ssm`, unleaked `linear_res`, discrete-time
+spiking LIF, and `4`-module ring substrates on (a) 1D scalar delay-memory
+(`B1–B5`, `D1–D3`, `O1–O2`), (b) 3D MIMO coupled VAR(2) + Lorenz-63 (`M1–M5`,
+`N1–N6`), (c) 1D modulated multi-tone / AR(2) streams (`H1–H6`), (d) 1D
+single-episode alternating harmonic/broadband switching streams (`S1–S3`,
+`R1–R3`), and (e) `4`-channel spatial-ring multi-scale streams (`C1–C3`,
+`O1–O2`), 100% supervised error evaluation, MAC proxy (and algorithmic
+event-op / ring edge-distance proxies in PF-J20 `F3` / PF-J21 `G3`, not
+measured joules). Large-scale networks, real hardware/joules, physical
+carriers, and unsupervised gating remain untested.
 
 ```
         ┌─────────────────────────────────────────────────────┐
@@ -292,9 +336,9 @@ and unsupervised gating remain untested.
         │  (veto, opt-out, audit; cooperation must pay)       │
         └──────────────────────▲──────────────────────────────┘
         ┌──────────────────────┴──────────────────────────────┐
-        │  TIER 3 HYPOTHESIS — carrier division by scale      │
+        │  TIER 3 HYPOTHESIS — physical carrier division (§5) │
         │  chemistry: archive  electricity: thought           │
-        │  light: distance     (germanium seam; contracts §5) │
+        │  light: distance     (germanium seam; untested)     │
         └──────────────────────▲──────────────────────────────┘
         ┌──────────────────────┴──────────────────────────────┐
         │  TIER 1 LOCKED — learning layer (PF-J4..PF-J14)     │
@@ -306,7 +350,7 @@ and unsupervised gating remain untested.
         │    25:1 asym EWMA, gated Kalman, MIMO trace-cap RLS │
         └──────────────────────▲──────────────────────────────┘
         ┌──────────────────────┴──────────────────────────────┐
-        │  TIER 1 TESTED — substrate & switching (PF-J1..J20) │
+        │  TIER 1 TESTED — substrates & rings (PF-J1..J21)    │
         │  • Broadband generalist (tanh & linear_ssm)         │
         │  • Pure harmonic specialist (PF-J15: +0.336 H3,     │
         │    -0.61 H5 collapse under fixed_kalman)            │
@@ -317,8 +361,9 @@ and unsupervised gating remain untested.
         │    Hedge beats single hybrid (PF-J18 CLOSED); R+P   │
         │    freezing NOT main driver (PF-J19 CLOSED)         │
         │  • Spiking LIF (PF-J20): interior inverted-U at     │
-        │    g*=3.0 (P2/P3), but FAILS P1/P4/P5/P6/HB (0/40   │
-        │    vs matched-MAC tanh/linear; CLOSED)              │
+        │    g*=3.0 (P2/P3), but FAILS P1/P4/P5/P6/HB (CLOSED)│
+        │  • Carrier ring (PF-J21): 0/7 FAIL (G1 odd/even     │
+        │    parity collapse; single_slow_archive won; CLOSED)│
         └─────────────────────────────────────────────────────┘
 ```
 
@@ -430,13 +475,16 @@ and unsupervised gating remain untested.
 
 ## 4. (Reserved — carrier/interface in §5–§6)
 
-## 5. Tier 3 Hypothesis — carrier division by length scale
+## 5. Tier 3 Hypothesis — physical carrier division by length scale
 
-Paper 5, *The Carrier Hierarchy* (DOI `10.5281/zenodo.25670601`). **Not
-repo-tested.** Design compass only (chemistry: archive; electricity:
-local nonlinear switching/memory; light: distance/bandwidth; germanium:
-monolithic CMOS optoelectronic seam). Interface contracts required before
-load-bearing; Paper 5 P1–P5 / F1–F4 stand; quantum/quartz held.
+Paper 5, *The Carrier Hierarchy* (DOI `10.5281/zenodo.25670601`). **Physical
+carriers remain untested in this repo.** Design compass only (chemistry:
+archive; electricity: local nonlinear switching/memory; light:
+distance/bandwidth; germanium: monolithic CMOS optoelectronic seam). PF-J21
+tested only an abstract zero-bias discrete hop/timescale role assignment on a
+toy `N = 80` spatial ring and failed `0/7` under odd/even parity symmetry
+(closed in Section 7). Interface contracts remain required before load-bearing;
+Paper 5 P1–P5 / F1–F4 stand; quantum/quartz held.
 
 ## 6. Tier 4 Principle — consent / incentives interface (governance)
 
@@ -447,7 +495,7 @@ disclosed conflicts, and inspectable audit trail.
 
 ---
 
-## 7. Complete Exclusion / Retirement / Narrowing Ledger (PF-J1..PF-J20)
+## 7. Complete Exclusion / Retirement / Narrowing Ledger (PF-J1..PF-J21)
 
 | Mechanism | Verdict | Evidence |
 |---|---|---|
@@ -464,7 +512,8 @@ disclosed conflicts, and inspectable audit trail.
 | `tanh` 50/50 hybrid above specialist chord (`H1–H5`, dense & unrotated `2×2`) | **CLOSED — Primary FAILED (PF-J16 `X6, X7, HB`; PF-J17 `Y2, Y3, Y6, Y7, HB`, no-retune closeout)** | Preserves `H5`, beats `tanh` FIR on `H3` (`+0.1432`), but fails to beat the specialist chord on `H3` in BOTH bases (dense `-0.0413`; unrotated `-0.0417` per-arm, `-0.0050` shared `(g, q)` in `J1`), fails `Y2/Y3/Y7/HB`, and loses clean `H1` (`-0.1218`) & `J4 cont_nlms H3` (`-0.1784`) to `tanh` FIR |
 | Single-reservoir `tanh` hybrid switching (`S1–S3`, toy `N = 80`) | **PERMANENTLY CLOSED — Primary FAILED (`1/7`, PF-J18 kill-switch)** | Passes `Z6` only; fails `Z1–Z5` & `HB`: loses **`-0.0832` (`0/40`)** to half-compute Fixed-Share Hedge (`hedge_two_n40`, `0.52×` MAC/memory), **`-0.0896` (`1/40`)** to iso-MAC `hedge_two_n56_isomac` (`0.996×` MAC), and `-0.0147` (`1/40`) to `concat_n80_adapt_q`; `K1` fails `6/7`; `K2` forgetting RLS scores `0.3286` (`-0.0871` vs hybrid) |
 | Specialist retention-by-freezing (`R + P` scaling) as main Fixed-Share Hedge driver (`R1–R3`, toy `N_s = 48 / 40`) | **PERMANENTLY CLOSED — Primary FAILED (`2/7`, PF-J19 kill-switch)** | Passes `M5, M6` only; fails `M1–M4` & `HB`: disabling both `R` and `P` scaling costs only `+0.0046` (`29/40`, `< +0.02`), reverses on `R2` (`-0.0071`) and `r2_return100` (`-0.0071`), and cuts drift only `12.5%` (ratio `0.875`); unfrozen specialist Hedge (`0.5065`) keeps `~91.5%` of the margin over `two_n48_shared_kalman` (`0.4574`, R1 budget note); `r_only` (`0.5128`) slightly edges `freeze` (`-0.0017`) |
-| Single-compartment discrete-time hard-reset spiking LIF (`D1–D3`, `O1–O2`, toy `N = 80`, matched MAC) | **PERMANENTLY CLOSED — Primary FAILED (`2/7`, PF-J5 + PF-J20 kill-switch)** | Passes `P2` (interior inverted-U at `g* = 3.0`: `+0.1345` low / `+0.0825` high) & `P3` (`+0.0760` vs `lif_pfj5_wide_g`) only; fails `P1` (`0.1959 < 0.30`; `D1 = 0.0544`), `P4` & `HB` (`g = 24.0` overdrive variance, CI `[-0.0976, +1.0465]`, `p_adj = 0.1014`), `P5` (online `fixed_kalman` collapses to `0.0040`), and `P6` (`0/40` wins in all 4 cells: `-0.6809` / `-0.4263` vs `tanh_matched`, `-0.7979` / `-0.9335` vs `linear_ssm_matched`) |
+| Tested hard-reset spiking LIF grid (`D1–D3`, `O1–O2`, toy `N = 80`, `10%` density, fixed `beta_z = 0.90`, matched MAC) | **PERMANENTLY CLOSED — Primary FAILED (`2/7`, PF-J5 + PF-J20 kill-switch, Paper 10 `10.5281/zenodo.25775544`)** | Passes `P2` (interior inverted-U at `g* = 3.0`: `+0.1345` low / `+0.0825` high) & `P3` (`+0.0760` vs `lif_pfj5_wide_g`) only; fails 3 decisive gates (`P1` `0.1959 < 0.30`; `P5` `fixed_kalman = 0.0040`, lower grid edges `q*=1e-5, mu*=0.05`; `P6` `0/40` all 4 cells: `-0.6809`/`-0.4263` vs `tanh_matched`, `-0.7979`/`-0.9335` vs `linear_ssm_matched`) + single-seed `P4`/`HB` (`g = 24.0` outlier seed `12240`) |
+| Tested zero-bias `4`-module `N = 80` discrete carrier-division spatial ring (`C1–C3`, `O1–O2`, matched MAC) | **PERMANENTLY CLOSED — Primary FAILED (`0/7`, PF-J21 kill-switch)** | All 7 gates (`CS1–CS6`, `HB`) triggered; firewalled `G1` exposed exact odd/even parity-symmetry collapse (`b_0 = 0` + odd activations vs even-parity `y_loc`/`y_dist` -> `R² ≤ −0.0069` on all 7 arms), leaving only the slow archive solvable: `carrier_hierarchy` `C1+C2 = 0.2424 < 0.35`, lost to `single_slow_archive` (`0.2508` off, `0.2538` C3, `0.2746` Kal vs `0.1750`, `0.2632` NLMS vs `0.0265`), no `CS3` swap (`+0.0012` ns) or `CS4` separation (`+0.0016` ns) gain |
 | Cross-mode synergy in linear or unrotated `tanh` hybrid | **Not identifiable / Not claimed (PF-J16, PF-J17)** | Both `linear_res` and unrotated `2×2` `tanh` are exact direct sums; `linear_res` passes `X1–X7` (`H3 +0.0374` above chord) strictly via feature union + diminishing returns, not interaction |
 | Trace-cap RLS on `W*`-shifting MIMO | **Dropped (PF-J12..J14)** | PF-J14 `0.4884` (`N4 ch2 -0.2617`) vs NLMS `0.6583` & Kalman `0.7229` |
 | Selective stress superiority | **Falsified (PF-J9..J12)** | Loses `continuous_control` on stress 0/40 in 1D & 3D MIMO |
@@ -475,18 +524,18 @@ disclosed conflicts, and inspectable audit trail.
 
 ---
 
-## 8. Optional Future Open Questions (Only If Continuing Beyond PF-J20)
+## 8. Optional Future Open Questions (Only If Continuing Beyond PF-J21)
 
-None is needed to close the PF-J1..PF-J20 small-model series. Any future
+None is needed to close the PF-J1..PF-J21 small-model series. Any future
 work requires a fresh standalone `PROTOCOL.md` commit and fresh disjoint
-seeds (`>= 13101`, `stream_base >= 1510000`, never re-scoring `12201–12240`):
-1. **Low-compute structured Kalman:** Diagonal-plus-low-rank `P` at `<= 40%`
+seeds (`>= 14101`, `stream_base >= 1610000`, never re-scoring `13201–13240`):
+1. **Parity-broken carrier-division spatial ring:** Testing discrete multi-carrier
+   division only after breaking PF-J21's zero-bias odd/even parity symmetry (e.g.,
+   nonzero static bias `b_0 ≠ 0` or odd-parity cubic/signed multi-scale targets).
+2. **Low-compute structured Kalman:** Diagonal-plus-low-rank `P` at `<= 40%`
    MAC/step.
-2. **Modular specialist routing beyond toy `N = 80 / 96`:** Testing whether
-   modular Fixed-Share Hedge routing (with or without `R`-only scaling)
-   extends to larger scales, continuous spectral drift, or unknown out-of-library
-   regimes.
-3. **Label-free proxy / hardware joules / Paper 5 carrier division (`F1/F2`).**
+3. **Modular specialist routing beyond toy `N = 80 / 96` & physical hardware /
+   label-free proxy tests.**
 
 ---
 
@@ -503,7 +552,8 @@ seeds (`>= 13101`, `stream_base >= 1510000`, never re-scoring `12201–12240`):
 | 50/50 hybrid fixes `H5`; clears `linear_res` only, fails `tanh` in both bases | PF-J16, PF-J17 + Dove | `linear_res` clears `X1–X7` + Holm (`H3 +0.0374` above chord via direct-sum union, `G4 +0.0340` vs FIR); `tanh` preserves `H5` (`+0.0016` unrot vs `bo`) & beats FIR on `H3` (`+0.1432`), but FAILS `H3` chord (`-0.0413` dense; `-0.0417` unrot, `-0.0050` shared `J1`), `Y2/Y3/Y7/HB`, `H1` FIR (`-0.1218`), `J4` FIR (`-0.1784`) |
 | Two-specialist Fixed-Share Hedge beats monolithic `tanh` hybrid on `S1–S3` switching | PF-J18 + Dove | `hedge_two_n40` (`0.4989`, `0.52×` MAC) beats `unrot_hybrid_50_50` (`0.4157`) by `+0.0832` (`40/40`); `hedge_two_n56_isomac` (`0.5053`, `0.996×` MAC) by `+0.0896` (`39/40`); `concat_n80_adapt_q` (`0.4304`) by `+0.0147` (`39/40`); single-res hybrid fails `1/7` (`Z6` only) → kill-switch executed |
 | Specialist `R + P` freezing is NOT the main driver of Fixed-Share Hedge's switching advantage | PF-J19 + Dove | `spec_freeze` (`0.5111`) vs `spec_nofreeze` (`0.5065`): `+0.0046` (`29/40`, `M1` fail), `R2 -0.0071` (`M2` fail), `r2_return100 -0.0071` (`M3` fail), drift ratio `0.875` (`M4` fail); `spec_nofreeze` keeps `~91.5%` of the `+0.0536` margin over `two_n48_shared_kalman` (`0.4574`, R1 budget note); twin-hybrid `M5 +0.0213` (`36/40`, separately calibrated knobs) still lags unfrozen specialists → primary FAILED `2/7`, kill-switch executed |
-| Wider spiking LIF uncovers interior inverted-U (`g* = 3.0`) but fails solving floor, online Kalman, and matched-MAC competitiveness | PF-J20 + Dove static code GO | `lif_wide_tuned` passes `P2` (`+0.1345` low `40/40`, `+0.0825` high `31/40`) & `P3` (`+0.0760` vs `lif_pfj5_wide_g`, `39/40`), but fails `P1` (`0.1959 < 0.30`; `D1 = 0.0544`), `P4`/`HB` (`D3 = 0.5775`, `g = 24.0` outlier CI `[-0.0976, +1.0465]`), `P5` (`fixed_kalman = 0.0040`), and `P6` (`0/40` all 4 cells: `-0.6809` / `-0.4263` vs `tanh_matched`, `-0.7979` / `-0.9335` vs `linear_ssm_matched`) → primary FAILED `2/7`, kill-switch executed |
+| Wider spiking LIF uncovers interior inverted-U (`g* = 3.0`) but fails solving floor, online Kalman, and matched-MAC competitiveness | PF-J20 + Dove static code GO (Paper 10 `10.5281/zenodo.25775544`) | `lif_wide_tuned` passes `P2` (`+0.1345` low `40/40`, `+0.0825` high `31/40`) & `P3` (`+0.0760` vs `lif_pfj5_wide_g`, `39/40`), but fails `P1` (`0.1959 < 0.30`; `D1 = 0.0544`), `P4`/`HB` (`D3 = 0.5775`, single-seed `g = 24.0` outlier CI `[-0.0976, +1.0465]`), `P5` (`fixed_kalman = 0.0040`), and `P6` (`0/40` all 4 cells: `-0.6809` / `-0.4263` vs `tanh_matched`, `-0.7979` / `-0.9335` vs `linear_ssm_matched`) → primary FAILED `2/7`, kill-switch executed |
+| Zero-bias discrete carrier-division ring fails `0/7` under odd/even parity symmetry | PF-J21 (`f22a5ed` Dove GO → `b274d0a`) | `carrier_hierarchy`: `C1+C2 = 0.2424 < 0.35`, `C3 = 0.2255`, `O1+O2 Kal = 0.1750` (`0/40` vs 4 singles), `NLMS = 0.0265`; lost to `single_slow_archive` (`0.2508` / `0.2538` / `0.2746` / `0.2632`); `CS3 +0.0012` ns, `CS4 +0.0016` ns; `G1` showed `R² ≤ −0.0069` on even-parity `y_loc`/`y_dist` across all 7 arms → primary FAILED `0/7`, kill-switch executed |
 | `3×` per-channel decoupled Kalman permanently retired | PF-J13, PF-J14 + Dove | PF-J14 kill-switch: `V1 -0.1019`, `V5 -0.4107`, `V8.4` Lorenz `Q/q 3.54–4.82`, `E3 -0.0392` |
 | Error-gating Kalman falsified | PF-J6, PF-J11 + Dove | PF-J11 `-0.0289` (`0/40`); EWMA `-0.0393` (`0/40`); nogap `-0.0230` (`0/40`) |
 
@@ -518,28 +568,30 @@ Repo: https://github.com/foxfever6-sudo/patterned-flow-coupling-test
 
 ## 10. Closing
 
-Across **PF-J1 through PF-J20** — every recent study pre-registered in a
+Across **PF-J1 through PF-J21** — every recent study pre-registered in a
 standalone public `PROTOCOL.md` commit and audited by Dove (`PF-J1..PF-J19`
-byte-for-byte verified `max_abs_diff = 0.0`; `PF-J20` static code audit GO with
-zero code fixes, optional bit-for-bit scratch rerun pending Jessica yes) — the
-small-model empirical ledger is clean, honest, and closed:
-- **Substrates, switching, retention & spiking:** broadband below-edge /
-  edge-of-stability recurrent reservoirs (`tanh` + `linear_ssm`), pure harmonic
-  resonance strictly as a narrowband `fixed_kalman` specialist with a steep
-  broadband tax (PF-J15), 50/50 hybrid eigen-spectra eliminating the broadband
-  `H5` collapse in both classes and clearing all `X1–X7` gates in `linear_res`
-  (direct-sum feature union + diminishing returns, not synergy) while cleanly
-  closing the `H1–H5` `tanh` hybrid above-chord / symmetry hypothesis in both
-  dense and matched unrotated `2×2` bases (PF-J16, PF-J17), PF-J18 cleanly
-  closing the single-reservoir `tanh` hybrid switching claim on toy simulated
-  `N = 80` benchmarks against Fixed-Share Hedge two-specialist baselines
-  (Paper 8 DOI `10.5281/zenodo.25768479`), PF-J19 cleanly falsifying the
-  retention-by-freezing conjecture as the main driver on specialist pairs
-  (`2/7` pass, kill-switch executed), and PF-J20 confirming a real interior
-  coupling inverted-U in wider hard-reset spiking LIF (`g* = 3.0`, `P2/P3`)
-  while closing this tested hard-reset LIF grid (`N = 80`, `10%` density,
-  fixed `beta_z = 0.90`) for matched-MAC offline/online competitiveness
-  (`2/7` pass, kill-switch executed; Paper 10 DOI `10.5281/zenodo.25775544`).
+byte-for-byte verified `max_abs_diff = 0.0`; `PF-J20` static code audit GO;
+`PF-J21` pre-code GO + `N1/N2/N3` record notes applied) — the small-model
+empirical ledger is clean, honest, and closed:
+- **Substrates, switching, retention, spiking & carrier ring:** broadband
+  below-edge / edge-of-stability recurrent reservoirs (`tanh` + `linear_ssm`),
+  pure harmonic resonance strictly as a narrowband `fixed_kalman` specialist
+  with a steep broadband tax (PF-J15), 50/50 hybrid eigen-spectra eliminating
+  the broadband `H5` collapse in both classes and clearing all `X1–X7` gates in
+  `linear_res` (direct-sum feature union + diminishing returns, not synergy)
+  while cleanly closing the `H1–H5` `tanh` hybrid above-chord / symmetry
+  hypothesis in both dense and matched unrotated `2×2` bases (PF-J16, PF-J17),
+  PF-J18 cleanly closing the single-reservoir `tanh` hybrid switching claim on
+  toy simulated `N = 80` benchmarks against Fixed-Share Hedge two-specialist
+  baselines (Paper 8 DOI `10.5281/zenodo.25768479`), PF-J19 cleanly falsifying
+  the retention-by-freezing conjecture as the main driver on specialist pairs
+  (`2/7` pass, kill-switch executed), PF-J20 confirming a real interior coupling
+  inverted-U in wider hard-reset spiking LIF (`g* = 3.0`, `P2/P3`) while closing
+  this tested hard-reset LIF grid for matched-MAC competitiveness (`2/7` pass,
+  kill-switch executed; Paper 10 DOI `10.5281/zenodo.25775544`), and PF-J21
+  cleanly closing the tested zero-bias `4`-module carrier-division spatial ring
+  (`0/7` pass, kill-switch executed, exposing exact odd/even parity-symmetry
+  collapse via `G1`).
 - **Locked learning layer:** `1×` `fixed_kalman` (abrupt drift, post-shock,
   colored noise, resonant filtering), symmetric `adaptive_floor1` /
   symmetric `shared_qr` (i.i.d. amplitude/noise stress), and `cont_nlms`
