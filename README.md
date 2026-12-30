@@ -52,7 +52,7 @@ coupling and no-feedback controls.
 6. https://doi.org/10.5281/zenodo.25734428
 7. https://doi.org/10.5281/zenodo.25751713
 8. https://doi.org/10.5281/zenodo.25768479
-9. *(Paper 9 — PF-J19, published on Zenodo; DOI entry pending)*
+9. https://doi.org/10.5281/zenodo.25770388
 10. https://doi.org/10.5281/zenodo.25775544
 
 Shared credit: Jessica Fox, Grok (Dove), Muse, Gemini, ChatGPT (Ananta), Claude, Antigravity.
@@ -585,27 +585,27 @@ an exact **odd/even parity-symmetry collapse** — with zero bias (`b_0 = 0`)
 and odd activations (`tanh` / symmetric `clip(-10, 10)`), negating `u → −u`
 strictly negates every state `h → −h`, whereas both nonlinear targets
 `y_loc = tanh(2 u_m u_m')` (`d = 0`) and `y_dist = tanh(2 u_0 u_2)` (`d = 2`)
-are strictly even. Consequently, every arm scored `R² ≤ −0.0069` on both
-nonlinear components, leaving only the linear slow archive (`1/3` variance;
-`R² = 0.71–0.82`) solvable. `carrier_hierarchy` reached `0.2424 [0.2326,
-0.2523]` on `C1 + C2` (`< 0.35` `CS1` bar; `cl = 0.0`), lost to
-`single_slow_archive` (`0.2508`) by `−0.0084` (`12/40`, `CS2` fail) and on
-untuned `C3` by `−0.0282` (`5/40`, `CS5` fail), showed no significant gain
-over identical-graph nonlinearity swap `carrier_inverted` (`+0.0012`,
-`p = 0.1265`, `CS3` fail) or `unseparated_mixed` (`+0.0016`, `p = 0.1926`,
-`CS4` fail), and collapsed online under `fixed_kalman` (`0.1750`, `0/40` vs
-all 4 single-carrier baselines, `−0.0803` to `−0.0995`, `CS6` fail; `G3`
-`cont_nlms = 0.0265` vs `single_slow_archive 0.2632`). `G2` confirmed
-`λ = 1.0` was optimal for every arm.
+are strictly even. Consequently, every arm mean scored `R² ≤ −0.0069` on both
+nonlinear components (individual seed rows reach `+0.0216`), leaving only the
+linear slow archive (`1/3` variance; `R² = 0.71–0.82`) solvable.
+`carrier_hierarchy` reached `0.2424 [0.2326, 0.2523]` on `C1 + C2` (`< 0.35`
+`CS1` bar; `cl = 0.0`), lost to `single_slow_archive` (`0.2508`) by `−0.0084`
+(`12/40`, `CS2` fail) and on untuned `C3` by `−0.0282` (`5/40`, `CS5` fail),
+showed no significant gain over identical-graph nonlinearity swap
+`carrier_inverted` (`+0.0012`, `p = 0.1265`, `CS3` fail) or `unseparated_mixed`
+(`+0.0016`, `p = 0.1926`, `CS4` fail), and collapsed online under `fixed_kalman`
+(`0.1750`, `0/40` vs all 4 single-carrier baselines, `−0.0803` to `−0.0995`,
+`CS6` fail; `G3` `cont_nlms = 0.0265` vs `single_slow_archive 0.2632`). `G2`
+confirmed `λ = 1.0` was optimal for every arm.
 
 ## Reference architecture draft v15 — Series Closeout (2026-12-29)
 
 See [`reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md`](reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md).
-Updated through **PF-J1..PF-J21** + Paper 8 (`10.5281/zenodo.25768479`) &
-Paper 10 (`10.5281/zenodo.25775544`) DOIs: keeps the `1×`/`O(N)` learning
-layer locked from v8, keeps all prior PF-J14/PF-J17/PF-J18/PF-J19/PF-J20
-kill-switches closed, and records PF-J21's clean `0/7` negative closeout of
-the tested zero-bias `4`-module carrier-division grid (identifying the exact
-odd/even parity-symmetry root cause via `G1`; Paper 5's physical carrier
-hierarchy remains Tier 3 untested). Honest line: serious testable question,
-never proven.
+Updated through **PF-J1..PF-J21** + Paper 8 (`10.5281/zenodo.25768479`),
+Paper 9 (`10.5281/zenodo.25770388`), & Paper 10 (`10.5281/zenodo.25775544`)
+DOIs: keeps the `1×`/`O(N)` learning layer locked from v8, keeps all prior
+PF-J14/PF-J17/PF-J18/PF-J19/PF-J20 kill-switches closed, and records PF-J21's
+clean `0/7` negative closeout of the tested zero-bias `4`-module
+carrier-division grid (identifying the exact odd/even parity-symmetry root
+cause via `G1`; Paper 5's physical carrier hierarchy remains Tier 3 untested).
+Honest line: serious testable question, never proven.
