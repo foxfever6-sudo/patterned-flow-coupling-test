@@ -2,7 +2,7 @@
 
 **Status:** **COMPLETE — `PRIMARY FAILED (6/7 passed) — KILL-SWITCH EXECUTED`** (`H1`, `H2`, `H3`, `H4`, `H5`, and `HB` passed; **`H6` failed**; **`0` leave-one-seed-out flips across all `7` gates `H1–H6` and `HB`**).  
 **Frozen Protocol Pin:** Commit `180bf82547ca609a33e2e0ab1674abcb01df8cba` (`pf-j26-hedge-matched-tuning/PROTOCOL.md`, git blob `662c06929af50c3b193cc2b7a565c2f6666277d4`, byte-identical — zero edits after freeze).  
-**Governance:** Clean first-pass Dove read-only pre-code **GO** at `180bf82` (`2026-12-30 06:07:02 PST` / `09:07:02 EST`) + Jessica Fox explicit **yes** (`2026-12-30 06:07:51 PST` / `09:07:51 EST`) prior to code execution. `results/run_info.json` logs `"deviations": []`.  
+**Governance:** Clean first-pass Dove read-only pre-code **GO** at `180bf82` (`2026-12-30 06:07:02 PST` / `09:07:02 EST`) + Jessica Fox explicit **yes** (`2026-12-30 06:07:51 PST` / `09:07:51 EST`) prior to code execution. Results commit `cfb4aa8` (`2026-12-30 06:16 PST` / `09:16 EST`) — **Dove read-only results audit CONFIRMED** (zero blockers, all `43` recomputed values matched to `4` decimals, `0` LOSO flips across all `7` gates, `0` protocol drift from `180bf82`). `results/run_info.json` logs `"deviations": []`.  
 **Seeds & Streams:** Fresh calibration seeds `18101–18110` (`T1_tune_balanced` only; exact `72` distinct configs/arm, `0` duplicates), fresh paired test seeds `18201–18240` (`n = 40`, evaluated once across `T1–T3`), `STREAM_BASE = 2010000`, `250` unique RNG IDs strictly in `2,679,738..2,685,242`. Does **NOT** reopen PF-J14 or PF-J15–PF-J25.
 
 ---
@@ -80,7 +80,7 @@ This tested `N_s = 48` matched-tuning primary is **permanently closed with no re
 
 ---
 
-## 5. Seed-`18101` Invariants & Dove Non-Blocking Pre-Code Notes (`180bf82`)
+## 5. Seed-`18101` Invariants & Dove Audit Notes (`180bf82` Pre-Code & `cfb4aa8` Results)
 
 All seed-`18101` structural checks passed before calibration (`results/run_info.json`): exact orthogonality (`B^T B = I`) and `rho(B) = 1.0` across `B_HARM48`, `B_BROAD48`, `B_HARM32`, `B_BROAD32`; exact `4,000`-step sums on `T1` (`6` blocks), `T2` (`7` blocks), and `T3` (`9` blocks); exact `ddof = 0` unit variance on `s_harm` and `u`; exact `72` distinct calibration configs (`0` duplicates) across all `6` arms; explicit per-arm `arm_budgets` logged in `results/run_info.json`.
 
@@ -92,6 +92,10 @@ Dove's 7 non-blocking pre-code notes on `180bf82` (recorded without altering fro
 5. `two_n48_mean_unfrozen` (Arm 5) also uses the denser `8 × 9` `(g, q)` grid.
 6. `PROTOCOL.md:92`: `T1_tune_balanced` is calibrated on `18101–18110` and scored in the primary on test seeds `18201–18240` only.
 7. `PROTOCOL.md:3` (cosmetic): frozen protocol status line remains unchanged by governance rule.
+
+Dove's 2 non-blocking results-audit record notes on `cfb4aa8` (CONFIRMED, zero blockers):
+1. Per-configuration calibration score tables were not committed, and `cal_evals_distinct = 72` is logged as a constant rather than a live tally, so the selected settings cannot be re-derived from a committed score table alone (code search order, skip rules, and tie-breaks were verified statically against `PROTOCOL.md:109–121`).
+2. `cal_seeds` is stored in `results/calibration.json` and `results/run_info.json` as endpoints `[18101, 18110]`.
 
 ---
 

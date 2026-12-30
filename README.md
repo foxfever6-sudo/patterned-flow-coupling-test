@@ -767,15 +767,73 @@ strict spatial input locality; does NOT reopen PF-J14 or PF-J15–PF-J24.)*
   strictly interior on `G_GRID` and all 7 arms landed strictly interior on
   `Q_ONLINE` (`single_slow_archive` hit lower `g_edge = 0.35`).
 
-## Reference architecture draft v19 — PF-J1..PF-J25 Ledger (2026-12-29)
+## Reference architecture draft v19 (2026-12-29)
 
 See [`reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md`](reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md).
-Updated through **PF-J1..PF-J25** + all 14 published Zenodo DOIs (Papers 1–14):
+PF-J1..PF-J25 ledger + Papers 1–14 live DOIs (`d15399e` / `47accc7`; superseded
+by v20 after PF-J26).
+
+## PF-J26 unfrozen modular Fixed-Share Hedge vs matched-tuning shared Kalman (2026-12-30)
+
+Separate public protocol freeze BEFORE any code or test seeds (`180bf82`, clean
+first-pass Dove pre-code GO at `06:07:02 PST` / `09:07:02 EST` → Jessica
+explicit yes at `06:07:51 PST` / `09:07:51 EST`); results commit `cfb4aa8`
+(**Dove results audit CONFIRMED**, zero blockers, all `43` recomputed values
+matched to `4` decimals, `0` protocol drift from `180bf82`, `deviations: []`,
+`0` LOSO flips across all `7` gates `H1–H6` + `HB`) — see
+[`pf-j26-hedge-matched-tuning/`](pf-j26-hedge-matched-tuning/README.md).
+*(Fresh standalone matched-tuning test of PF-J19's `R1` caveat on `n = 40`
+disjoint paired seeds `18201–18240`, `18101–18110` cal on `T1_tune_balanced`
+only, `stream_base = 2010000`, exact `72` distinct calibration configs/arm and
+`0` duplicates across all `6` arms, `N_s = 48` specialists `9,808` MAC / `4,994`
+floats vs `N = 96` shared controls `19,008` MAC / `9,600` floats and `N = 64`
+shared control `8,576` MAC / `4,352` floats; does NOT reopen PF-J14 or
+PF-J15–PF-J25.)*
+**Pre-registered verdict: `PRIMARY FAILED (6/7 passed: H1–H5 & HB passed; H6
+failed) — KILL-SWITCH EXECUTED` (permanently closed for this tested grid; no
+retuning):**
+- **Grid-edge telemetry beside verdict:** `hedge_spec_n48_nofreeze` (primary),
+  `two_n32_shared_kalman`, and `two_n48_mean_unfrozen` hit upper `g_edge =
+  0.995`; `hedge_spec_n48_freeze` hit lower `alpha_edge = 0.001`; main shared
+  controls `two_n48_shared_kalman` (`g* = 0.97, q* = 5e-4`) and
+  `two_n48_shared_2q_kalman` (`g* = 0.96, q0* = 0.01, q1* = 0.001`) landed
+  **strictly interior** on every grid.
+- **Why `H6` failed (triggering the kill-switch):** On high-noise harmonic
+  blocks (`sigma = 1.25..2.25`), `hedge_spec_n48_nofreeze` scored `0.1788
+  [0.1581, 0.1996]` (below `H6`'s `0.30` floor, though `+0.1275 [+0.1166,
+  +0.1385]`, `40/40`, above `two_n48_shared_kalman` `0.0513`); on broadband
+  blocks, `hedge_spec_n48_nofreeze` (`0.7790`) trailed strictly-interior
+  `two_n48_shared_kalman` (`0.8028`) by **`−0.0238 [−0.0301, −0.0175]`**
+  (`1/40`), breaching `H6`'s `−0.02` non-inferiority margin by `0.0038`.
+- **Narrowed post-failure observations (`H1–H5`, `HB`, `N1`, `N2` — NOT a
+  primary pass or rescue):** Under matched `72`-config tuning,
+  `hedge_spec_n48_nofreeze` (`0.4759`) beat `two_n48_shared_kalman` (`0.4237`)
+  by **`+0.0521 [+0.0460, +0.0583]`** (`40/40`, `H1`), beat dual-`q`
+  `two_n48_shared_2q_kalman` (`0.4436`) by **`+0.0323 [+0.0282, +0.0364]`**
+  (`39/40`, `H2`), beat `two_n32_shared_kalman` (`0.4092`, `g_edge = 0.995`) by
+  **`+0.0666 [+0.0542, +0.0791]`** (`39/40`, `H2`), cleared all `6/6` untuned
+  `T2`/`T3` cells (`+0.0265` to `+0.0749`, `36–40/40`, `H3`, `HB` all `p_adj ≤
+  3.07e-12`), beat static `two_n48_mean_unfrozen` (`0.4131`, `g_edge = 0.995`)
+  by **`+0.0628 [+0.0563, +0.0692]`** (`40/40`, `H4`), and beat
+  `hedge_spec_n48_freeze` (`0.4655`, `alpha_edge = 0.001`) by **`+0.0104
+  [+0.0021, +0.0187]`** (`26/40`, `H5`). Firewalled `N1` showed the denser
+  `72`-point grid added only **`+0.0030 [+0.0022, +0.0037]`** to
+  `two_n48_shared_kalman` (`0.4237` vs `0.4207` on Hedge's `48`-point grid;
+  locked to Hedge's `(g*, q*)` dropped it to `0.3550`, `+0.1208` behind Hedge),
+  and `N2` showed pure modular splitting without routing hurt (`−0.0106`,
+  `1/40`) while dynamic Hedge routing drove `+0.0628`.
+
+## Reference architecture draft v20 — PF-J1..PF-J26 Ledger (2026-12-30)
+
+See [`reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md`](reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md).
+Updated through **PF-J1..PF-J26** + all 14 published Zenodo DOIs (Papers 1–14):
 keeps the `1×`/`O(N)` learning layer locked from v8, keeps all prior
-PF-J14/PF-J17–PF-J21/PF-J23/PF-J24 kill-switches closed and PF-J22 as `ASSAY
-INVALID / INCONCLUSIVE`, and records PF-J25's closeout (`PRIMARY FAILED 0/8`,
-kill-switch executed — even after breaking PF-J21's zero-bias parity symmetry,
-the tested `4`-module `N = 80` discrete carrier-division spatial ring lifted
-`y_loc` only to `+0.0425`, failed `y_dist` in every arm, missed `CP2–CP5`/`HB`,
-and lost `0/40` online to all 6 other arms). Honest line: serious testable
-question, never proven.
+PF-J14/PF-J17–PF-J21/PF-J23–PF-J25 kill-switches closed and PF-J22 as `ASSAY
+INVALID / INCONCLUSIVE`, and records PF-J26's closeout (`PRIMARY FAILED 6/7`,
+`H6` failed, kill-switch executed — matched `72`-config tuning closed PF-J19's
+`R1` caveat with narrowed post-failure observations `H1–H5`/`HB`/`N1` showing
+dynamic unfrozen Hedge routing beat strictly-interior shared Kalman controls by
+`+0.0323` to `+0.0521` while denser `72`-point tuning added only `+0.0030`, yet
+the primary failed `H6` on both the harmonic `0.30` floor (`0.1788`) and a small
+`−0.0238` broadband routing tax against `two_n48_shared_kalman`). Honest line:
+serious testable question, never proven.
