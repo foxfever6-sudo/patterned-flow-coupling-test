@@ -1,0 +1,107 @@
+{
+  "protocol_commit": "2099fbe89ec57bd4a27a3f8ad71586a68bf75a70",
+  "cal_seeds": [
+    16101,
+    16110
+  ],
+  "evals_per_arm": {
+    "part_a": 72,
+    "part_b_kalman": 5,
+    "part_b_nlms": 5,
+    "total": 82
+  },
+  "arms": {
+    "eq_net_coupled": {
+      "op_star": [
+        1.0,
+        0.9,
+        0.02
+      ],
+      "g_star": 1.05,
+      "cal_e1e2_r2": 0.7052592485649628,
+      "cal_e1e2_clip_frac": 0.0048090909090909096,
+      "cal_feasible": true,
+      "n_feasible_points": 61,
+      "g_edge": false,
+      "q_star": 0.01,
+      "cal_o1o2_kal_eq": 0.6308333848646756,
+      "q_edge": false,
+      "mu_star": 0.5,
+      "cal_o1o2_nlms_eq": 0.500689374849492,
+      "mu_edge": false
+    },
+    "eq_net_uncoupled": {
+      "op_star": [
+        0.5,
+        0.96,
+        0.02
+      ],
+      "g_star": 0.95,
+      "cal_e1e2_r2": 0.7354744906742654,
+      "cal_e1e2_clip_frac": 0.0,
+      "cal_feasible": true,
+      "n_feasible_points": 60,
+      "g_edge": false,
+      "q_star": 0.01,
+      "cal_o1o2_kal_eq": 0.6528977147521667,
+      "q_edge": false,
+      "mu_star": 0.5,
+      "cal_o1o2_nlms_eq": 0.42389232052189074,
+      "mu_edge": false
+    },
+    "homog_tanh": {
+      "op_star": [
+        0.25,
+        0.5
+      ],
+      "g_star": 1.25,
+      "cal_e1e2_r2": 0.5822585645991288,
+      "cal_e1e2_clip_frac": 0.0,
+      "cal_feasible": true,
+      "n_feasible_points": 72,
+      "g_edge": true,
+      "q_star": 0.1,
+      "cal_o1o2_kal_eq": 0.5802124393922731,
+      "q_edge": true,
+      "mu_star": 0.3,
+      "cal_o1o2_nlms_eq": 0.3171489840122501,
+      "mu_edge": false
+    },
+    "homog_osc": {
+      "op_star": [
+        1.0,
+        0.85
+      ],
+      "g_star": 1.25,
+      "cal_e1e2_r2": 0.5627260580339003,
+      "cal_e1e2_clip_frac": 9.659090909090909e-06,
+      "cal_feasible": true,
+      "n_feasible_points": 72,
+      "g_edge": true,
+      "q_star": 0.01,
+      "cal_o1o2_kal_eq": 0.5014846779196194,
+      "q_edge": false,
+      "mu_star": 0.1,
+      "cal_o1o2_nlms_eq": 0.3355715592361609,
+      "mu_edge": false
+    },
+    "homog_slow_lin": {
+      "op_star": [
+        1.0,
+        0.15
+      ],
+      "g_star": 0.95,
+      "cal_e1e2_r2": 0.552586495263618,
+      "cal_e1e2_clip_frac": 8.238636363636363e-06,
+      "cal_feasible": true,
+      "n_feasible_points": 60,
+      "g_edge": false,
+      "q_star": 0.1,
+      "cal_o1o2_kal_eq": 0.48621631988074654,
+      "q_edge": true,
+      "mu_star": 0.5,
+      "cal_o1o2_nlms_eq": 0.3563045136567756,
+      "mu_edge": false
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "study": "PF-J24",
+  "protocol_commit": "2099fbe89ec57bd4a27a3f8ad71586a68bf75a70",
+  "protocol_blob": "bca45632075516ea1b8e9cd604cc59c74baf90e7",
+  "stream_base": 1810000,
+  "rng_id_range": [
+    2405738,
+    2411504
+  ],
+  "cal_seeds": [
+    16101,
+    16110
+  ],
+  "test_seeds": [
+    16201,
+    16240
+  ],
+  "n_test_seeds": 40,
+  "n_workers": 4,
+  "wall_s": 119.3,
+  "row_counts": {
+    "offline_trials": 600,
+    "online_trials": 800,
+    "f1_component_trials": 3600,
+    "f2_ridge_sensitivity_trials": 2000
+  },
+  "invariants_seed_16101": {
+    "seed": 16101,
+    "nnz_W_coupled": 620,
+    "nnz_W_uncoupled": 620,
+    "nnz_W_global": 640,
+    "nnz_W_osc": 560,
+    "total_offdiag_couplings_all_arms": 640,
+    "rho_W_coupled": 1.0000000000000024,
+    "rho_W_uncoupled_blocks": [
+      0.9999999999999976,
+      0.9999999999999927,
+      1.000000000000001
+    ],
+    "w_uncoupled_cross_max": 0.0,
+    "rho_W_global": 0.999999999999995,
+    "rho_W_osc": 0.9999999999999943,
+    "component_stds_and_combined_var": {
+      "E1_multiregime_white": {
+        "osc_std": 1.0,
+        "slow_std": 1.0,
+        "nl_cross_std": 1.0,
+        "combined_y_var": 1.091780034282614
+      },
+      "E2_multiregime_ar2": {
+        "osc_std": 1.0,
+        "slow_std": 1.0,
+        "nl_cross_std": 1.0,
+        "combined_y_var": 1.0968206747959548
+      },
+      "E3_untuned_stress": {
+        "osc_std": 0.9999999999999999,
+        "slow_std": 0.9999999999999999,
+        "nl_cross_std": 1.0,
+        "combined_y_var": 1.091107381763337
+      }
+    }
+  },
+  "dove_nonblocking_notes_applied": [
+    "Note 1: unit-variance check on the 3 standardized components (not re-standardizing combined y)",
+    "Note 2: exact RNG upper bound recorded as 2,411,504 (protocol typo was 2,411,648)",
+    "Note 3: 0.315 and 0.585 sit ~0.002 rad/step off exact OMEGA_10 midpoints (>= 0.0317 clear)",
+    "Note 4: online O1/O2 block R^2 computed over all 1,000 samples per block",
+    "Note 5: F2 z-score ridge uses max(sd, 1e-12) guard"
+  ],
+  "deviations": []
+}
