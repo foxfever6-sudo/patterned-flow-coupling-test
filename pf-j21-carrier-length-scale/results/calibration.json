@@ -1,0 +1,196 @@
+{
+  "protocol_commit": "f22a5eda1b3c8a0af3e079349d8990a85a0e5556",
+  "cal_seeds": [
+    13101,
+    13102,
+    13103,
+    13104,
+    13105,
+    13106,
+    13107,
+    13108,
+    13109,
+    13110
+  ],
+  "test_seeds": [
+    13201,
+    13240
+  ],
+  "stream_base": 1510000,
+  "n_units": 80,
+  "n_modules": 4,
+  "nnz_W": 640,
+  "k_in": 8,
+  "g_grid": [
+    0.5,
+    0.75,
+    0.9,
+    0.98,
+    1.05,
+    1.25
+  ],
+  "ws_grid": [
+    0.25,
+    0.5,
+    1.0
+  ],
+  "q_online": [
+    1e-05,
+    0.0001,
+    0.001,
+    0.01,
+    0.1
+  ],
+  "mu_online": [
+    0.05,
+    0.1,
+    0.3,
+    0.5,
+    1.0
+  ],
+  "arms": {
+    "carrier_hierarchy": {
+      "op_idx": 4,
+      "op": {
+        "win_scale": 0.5,
+        "a_fast": 0.5,
+        "a_arch": 0.02
+      },
+      "g_star": 0.5,
+      "g_edge": true,
+      "cal_feasible": true,
+      "n_feasible_points": 72,
+      "cal_evals_part_a": 72,
+      "cal_c1c2_r2": 0.222099,
+      "cal_clip_frac": 0.0,
+      "q_star": 0.001,
+      "q_edge": false,
+      "cal_o1o2_kal_eq": 0.170497,
+      "mu_star": 0.1,
+      "mu_edge": false,
+      "cal_o1o2_nlms_eq": 0.037671
+    },
+    "carrier_inverted": {
+      "op_idx": 4,
+      "op": {
+        "win_scale": 0.5,
+        "a_fast": 0.5,
+        "a_arch": 0.02
+      },
+      "g_star": 0.5,
+      "g_edge": true,
+      "cal_feasible": true,
+      "n_feasible_points": 60,
+      "cal_evals_part_a": 72,
+      "cal_c1c2_r2": 0.224127,
+      "cal_clip_frac": 0.0,
+      "q_star": 0.001,
+      "q_edge": false,
+      "cal_o1o2_kal_eq": 0.172835,
+      "mu_star": 0.1,
+      "mu_edge": false,
+      "cal_o1o2_nlms_eq": 0.047783
+    },
+    "unseparated_mixed": {
+      "op_idx": 4,
+      "op": {
+        "win_scale": 0.5,
+        "a_fast": 0.5,
+        "a_arch": 0.02
+      },
+      "g_star": 0.5,
+      "g_edge": true,
+      "cal_feasible": true,
+      "n_feasible_points": 72,
+      "cal_evals_part_a": 72,
+      "cal_c1c2_r2": 0.21902,
+      "cal_clip_frac": 0.0,
+      "q_star": 0.001,
+      "q_edge": false,
+      "cal_o1o2_kal_eq": 0.165355,
+      "mu_star": 0.1,
+      "mu_edge": false,
+      "cal_o1o2_nlms_eq": 0.035363
+    },
+    "single_ring1_tanh": {
+      "op_idx": 0,
+      "op": {
+        "win_scale": 0.25,
+        "a": 0.1
+      },
+      "g_star": 1.05,
+      "g_edge": false,
+      "cal_feasible": true,
+      "n_feasible_points": 72,
+      "cal_evals_part_a": 72,
+      "cal_c1c2_r2": 0.206381,
+      "cal_clip_frac": 0.0,
+      "q_star": 0.01,
+      "q_edge": false,
+      "cal_o1o2_kal_eq": 0.249762,
+      "mu_star": 0.1,
+      "mu_edge": false,
+      "cal_o1o2_nlms_eq": 0.231078
+    },
+    "single_global_tanh": {
+      "op_idx": 0,
+      "op": {
+        "win_scale": 0.25,
+        "a": 0.1
+      },
+      "g_star": 0.9,
+      "g_edge": false,
+      "cal_feasible": true,
+      "n_feasible_points": 72,
+      "cal_evals_part_a": 72,
+      "cal_c1c2_r2": 0.195904,
+      "cal_clip_frac": 0.0,
+      "q_star": 0.01,
+      "q_edge": false,
+      "cal_o1o2_kal_eq": 0.245264,
+      "mu_star": 0.1,
+      "mu_edge": false,
+      "cal_o1o2_nlms_eq": 0.214069
+    },
+    "single_global_linear": {
+      "op_idx": 0,
+      "op": {
+        "win_scale": 0.25,
+        "a": 0.1
+      },
+      "g_star": 0.9,
+      "g_edge": false,
+      "cal_feasible": true,
+      "n_feasible_points": 57,
+      "cal_evals_part_a": 72,
+      "cal_c1c2_r2": 0.203163,
+      "cal_clip_frac": 0.0,
+      "q_star": 0.01,
+      "q_edge": false,
+      "cal_o1o2_kal_eq": 0.244166,
+      "mu_star": 0.1,
+      "mu_edge": false,
+      "cal_o1o2_nlms_eq": 0.218185
+    },
+    "single_slow_archive": {
+      "op_idx": 4,
+      "op": {
+        "win_scale": 0.5,
+        "a_arch": 0.01
+      },
+      "g_star": 0.5,
+      "g_edge": true,
+      "cal_feasible": true,
+      "n_feasible_points": 63,
+      "cal_evals_part_a": 72,
+      "cal_c1c2_r2": 0.235833,
+      "cal_clip_frac": 0.0,
+      "q_star": 0.01,
+      "q_edge": false,
+      "cal_o1o2_kal_eq": 0.267627,
+      "mu_star": 0.1,
+      "mu_edge": false,
+      "cal_o1o2_nlms_eq": 0.257051
+    }
+  }
+}
