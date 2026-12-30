@@ -507,17 +507,58 @@ showed `~87%` of the locked-high-`q` gap (`+0.0354`) disappears once
 `nofreeze` calibrates its own `q = 0.01`; `L3` (`N_s = 40`) confirmed a
 modest `+0.0120` (`40/40`) specialist freeze gain.
 
-## Reference architecture draft v13 — Series Closeout (2026-12-29)
+## Reference architecture draft v13 (2026-12-29)
 
 See [`reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md`](reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md).
-Final closeout through **PF-J1..PF-J19** (all Dove bit-for-bit verified,
-`max_abs_diff = 0.0`) + Paper 8 DOI (`10.5281/zenodo.25768479`): keeps the
-`1×`/`O(N)` learning layer locked from v8 (`fixed_kalman` / symmetric
-`adaptive_floor1` / symmetric `shared_qr` + `cont_nlms`), permanently retires
-`3×` per-channel decoupled Kalman (PF-J14) and gated Kalman (PF-J6, PF-J11),
-and cleanly closes the entire eigen-spectrum, switching, and retention-ablation
-series (PF-J15 narrowband specialist with steep `H5` tax; PF-J16 `linear_res`
-direct-sum hybrid; PF-J17 `H1–H5` `tanh` hybrid closed; PF-J18 single-reservoir
-`tanh` hybrid switching refuted by Fixed-Share Hedge at `0.52×`/`0.996×` MAC;
-PF-J19 retention-by-freezing conjecture falsified on specialist pairs and
-closed with no retuning). Honest line: serious testable question, never proven.
+PF-J1..PF-J19 closeout + Paper 8 DOI (`10.5281/zenodo.25768479`, commit
+`bb8b3f0`; superseded by v14 after PF-J20).
+
+## PF-J20 wider spiking LIF grid vs matched-MAC `tanh` & `linear_ssm` (2026-12-29)
+
+Separate public protocol freeze BEFORE any code or test seeds (`9cad719`,
+Dove clean first-pass GO + Jessica explicit yes); results commit `8f82c33`
+(Dove static code audit GO: exact line-by-line match to `9cad719:PROTOCOL.md`,
+zero code fixes, zero protocol drift, `deviations: []`; optional bit-for-bit
+scratch rerun pending Jessica yes) — see
+[`pf-j20-spiking-wider/`](pf-j20-spiking-wider/README.md).
+*(Direct follow-up to PF-J5's unshown spiking LIF grid on fresh seeds
+`12101–12110` cal / `12201–12240` test, `stream_base = 1410000`, at exact
+`1.000×` matched clocked MAC `1,120` substrate / `14,160` `fixed_kalman` /
+`1,440` `cont_nlms` and matched `351`-eval calibration budget — does NOT
+reopen PF-J14, PF-J17, PF-J18, or PF-J19.)*
+**Primary FAILED (`2/7` passed `P2, P3` only; `5/7` triggered `P1, P4, P5,
+P6, HB`) → permanent kill-switch executed (no retuning):** extending the gain
+grid `10.7×` (`g ∈ [0.05..24.0]`) plus tuning `(beta_m, v_rest, Win_scale)`
+and causal trace centering uncovered a **real interior inverted-U** on
+`D1 + D2` peaking at `g* = 3.0` (`g_edge = false`; `0.0614 → 0.1959 → 0.1134`;
+`Delta_low = +0.1345` `40/40`, `Delta_high = +0.0825` `31/40`, `P2` PASS) and
+beat the PF-J5 extended-`g` control (`lif_pfj5_wide_g`, `0.1199`) by
+`+0.0760 [+0.0631, +0.0889]` (`39/40`, `P3` PASS). **However, hard-reset LIF
+failed all five remaining gates decisively:** offline `D1 + D2` reached only
+`0.1959 [0.1834, 0.2083]` (`< 0.30` `P1` bar; `D1_white_d5 = 0.0544`,
+`D2_ar2_d5 = 0.3373`), untuned `D3_narma_nl` (`0.5775`, `80%` linear / `20%`
+nonlinear) failed `P4` and `HB` (`p_adj = 0.1014`) when severe `g = 24.0`
+overdrive (`60.7%` clip; seed `12240` `-10.8206`) widened `Delta_high`'s CI
+across zero (`[-0.0976, +1.0465]`, `38/40` wins), online `fixed_kalman`
+collapsed to **`0.0040 [-0.0032, +0.0113]`** (`< 0.20` `P5` bar; `q* = 1e-5`
+edge), and `lif_wide_tuned` lost **`0/40` seeds across all 4 matched-MAC `P6`
+cells** (`-0.6809` offline / `-0.4263` online vs `tanh_matched`; `-0.7979`
+offline / `-0.9335` online vs `linear_ssm_matched`, all far below `-0.25`).
+Firewalled diagnostics (`F1–F4`, cannot rescue failed primary): subtractive
+reset added `+0.0267` at `g*` (peak `0.2396` at `g = 2.0`), shorter
+`beta_z = 0.75` added `+0.0915`, causal centering lifted online Kalman
+`+0.0284` and NLMS `+0.0506`, and on LIF `cont_nlms` (`0.0863`) beat
+`fixed_kalman` (`0.0040`, `40/40`, algorithmic event-op proxy `606.77` sub
+ops/step, not measured joules).
+
+## Reference architecture draft v14 — Series Closeout (2026-12-29)
+
+See [`reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md`](reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md).
+Updated through **PF-J1..PF-J20** + Paper 8 DOI (`10.5281/zenodo.25768479`):
+keeps the `1×`/`O(N)` learning layer locked from v8 (`fixed_kalman` /
+symmetric `adaptive_floor1` / symmetric `shared_qr` + `cont_nlms`), keeps all
+prior PF-J14/PF-J17/PF-J18/PF-J19 kill-switches closed, and closes the PF-J5
+open spiking-LIF question (PF-J20 confirms an interior coupling inverted-U at
+`g* = 3.0`, `P2/P3`, while closing discrete-time hard-reset LIF for
+matched-MAC offline/online competitiveness on these toy `N = 80` benchmarks).
+Honest line: serious testable question, never proven.
