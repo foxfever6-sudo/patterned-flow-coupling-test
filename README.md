@@ -598,14 +598,47 @@ showed no significant gain over identical-graph nonlinearity swap
 `CS6` fail; `G3` `cont_nlms = 0.0265` vs `single_slow_archive 0.2632`). `G2`
 confirmed `λ = 1.0` was optimal for every arm.
 
-## Reference architecture draft v15 — Series Closeout (2026-12-29)
+## Reference architecture draft v15 (2026-12-29)
 
 See [`reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md`](reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md).
-Updated through **PF-J1..PF-J21** + Paper 8 (`10.5281/zenodo.25768479`),
-Paper 9 (`10.5281/zenodo.25770388`), & Paper 10 (`10.5281/zenodo.25775544`)
-DOIs: keeps the `1×`/`O(N)` learning layer locked from v8, keeps all prior
-PF-J14/PF-J17/PF-J18/PF-J19/PF-J20 kill-switches closed, and records PF-J21's
-clean `0/7` negative closeout of the tested zero-bias `4`-module
-carrier-division grid (identifying the exact odd/even parity-symmetry root
-cause via `G1`; Paper 5's physical carrier hierarchy remains Tier 3 untested).
-Honest line: serious testable question, never proven.
+PF-J1..PF-J21 closeout + Papers 8–10 DOIs (`5f76fd3`; superseded by v16 after
+PF-J22).
+
+## PF-J22 coupling-transition hysteresis (2026-12-29)
+
+Separate public protocol freeze BEFORE any code or test seeds (`9bac259`,
+amended from `6701eb1` to resolve Dove `B1–B2` + `R1–R5`; Dove pre-code GO at
+`20:19:23 PST` → Jessica explicit yes at `20:19:58 PST`); results commit
+`5f302b7` (**Dove results audit CONFIRMED**: loop integrals matched to
+`~1e-15`, `0` lines protocol drift from `9bac259`, `deviations: []`) — see
+[`pf-j22-hysteresis/`](pf-j22-hysteresis/README.md).
+*(First repo test of coupling-transition hysteresis — unbroken `UP → DOWN`
+sweep `G_GRID = [0.20 .. 3.00]` across `13` plateaus at `L_dwell in {50, 200,
+1000}` vs `1,000`-step zero-reset `STATIC` / `STATIC_PERT` on `n = 40` fresh
+paired seeds `14201–14240`, `stream_base = 1610000`, `N = 80`, `nnz(W) = 640`,
+`a = 0.50`, `win_scale = 0.20`, `960` MAC/step, `0` hyperparameter tuning;
+does NOT reopen PF-J14 or PF-J17–PF-J21.)*
+**Pre-registered verdict: `ASSAY INVALID (HY0 FAILED)` (`kill_switch_executed:
+false`; neither hysteresis nor reversibility claimed, nothing concluded on
+`tanh_asym`, no retuning):** mandatory positive-control validity gate `HY0` on
+`sigmoid_pos_sym` cleared persistence (`0.694 >= 0.60`, `p <= 4.43e-11`,
+`36/40`) but missed the `+0.05` loop-integral bar (`S_norm = +0.02448
+[+0.01899, +0.02998]`, `E_norm = +0.02448`, `E_traj = +0.02576`) because
+grid aliasing (`2` grid points in `(1.366, 2.116)`) plus `win_scale = 0.20`
+fold-smearing left only one plateau (`g = 1.60`, `Delta_norm = +0.2493`) in
+the bistable window (raw `D2` showed `+0.12030` at `win_scale = 0.05`). Under
+`ASSAY INVALID`, raw `HY1–HY5` / `HB` values (`summary.json` `gates_passed: 2`
+must NOT be quoted as `"2/7"`) carry no verdict, and diagnostic `D_chaos_init`
+(logged 1 step post-washout) indicated weak-chaos under-decorrelation of the
+`1e-6`-perturbed static twin at `g = 1.15..1.90`. Any fresh test requires a
+new standalone protocol and fresh seeds `>= 15101` (PF-J23).
+
+## Reference architecture draft v16 — PF-J1..PF-J22 Ledger (2026-12-29)
+
+See [`reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md`](reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md).
+Updated through **PF-J1..PF-J22** + all 10 published Zenodo DOIs (Papers
+1–10): keeps the `1×`/`O(N)` learning layer locked from v8, keeps all prior
+PF-J14/PF-J17/PF-J18/PF-J19/PF-J20/PF-J21 kill-switches closed, and logs
+PF-J22 cleanly as **`ASSAY INVALID / INCONCLUSIVE` (`HY0` failed; no claim on
+`tanh_asym`, no retuning)**. Honest line: serious testable question, never
+proven.
