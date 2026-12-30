@@ -4,6 +4,7 @@
 
 - **Frozen pre-code protocol (Dove clean first-pass GO + Jessica explicit yes):** [`PROTOCOL.md`](PROTOCOL.md) at commit `9cad719643593a588921e3fdad04b5d0d55c36ab` (blob `7ba7dd179ae5f51a3d678119adf2fdc4fdb7032a`; `0` lines of protocol drift).
 - **Seed & stream firewall:** Calibration seeds `12101–12110` (`D1_white_d5 + D2_ar2_d5` offline; `O1_shift_white + O2_shift_ar2` online; zero `D3_narma_nl` calibration), confirmatory test seeds `12201–12240` (`40` paired seeds, run once), `stream_base = 1410000`, `deviations = []` (`results/run_info.json`).
+- **Independent bit-for-bit reproduction (Dove scratch rerun, 2026-12-30):** Rerunning the unmodified committed code (`8f82c33`, unchanged through `ae4ce79` and `main`) in an isolated scratch copy reproduced **`7/8` result files SHA-256 byte-identical** (`calibration.json`, all `4` trial CSVs, `summary.json`, and `pf_j20_plot.png`), with only `n_workers` (`8` vs `4`) and wall times differing in `run_info.json`, and all `P1–P6` + `HB` gates independently recomputed to match `summary.json`.
 - **Scope boundary:** Toy simulated `N = 80` discrete-time reservoirs (`nnz(W) = 640`, `rho(W) = 1.0`, `D_in = D_out = 1`) under offline ridge regression and `100%` online scalar error supervision with clocked MAC/step accounting (and algorithmic event-driven op proxies in `F3`, not measured joules or biological tissue). Does **not** reopen closed studies PF-J14, PF-J17, PF-J18, or PF-J19.
 
 ![PF-J20 Results Plot](results/pf_j20_plot.png)

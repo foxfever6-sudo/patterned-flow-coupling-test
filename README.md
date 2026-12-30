@@ -521,10 +521,12 @@ PF-J1..PF-J19 closeout + Paper 8 DOI (`10.5281/zenodo.25768479`, commit
 
 Separate public protocol freeze BEFORE any code or test seeds (`9cad719`,
 Dove clean first-pass GO + Jessica explicit yes); results commit `8f82c33`
-(Dove static code audit GO: exact line-by-line match to `9cad719:PROTOCOL.md`,
-zero code fixes, zero protocol drift, `deviations: []`; optional bit-for-bit
-scratch rerun pending Jessica yes); Paper 10 live at Zenodo DOI
-`10.5281/zenodo.25775544` — see
+(Dove static code audit GO + independent bit-for-bit scratch rerun CONFIRMED
+2026-12-30: `7/8` result files SHA-256 byte-identical — `calibration.json`, all
+`4` trial CSVs, `summary.json`, and plot — with only worker count `8` vs `4`
+and wall times differing in `run_info.json`; exact line-by-line match to
+`9cad719:PROTOCOL.md`, zero protocol drift, `deviations: []`); Paper 10 live at
+Zenodo DOI `10.5281/zenodo.25775544` — see
 [`pf-j20-spiking-wider/`](pf-j20-spiking-wider/README.md).
 *(Direct follow-up to PF-J5's unshown spiking LIF grid on fresh seeds
 `12101–12110` cal / `12201–12240` test, `stream_base = 1410000`, at exact

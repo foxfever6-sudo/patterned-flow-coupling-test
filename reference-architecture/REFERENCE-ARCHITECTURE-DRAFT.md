@@ -202,8 +202,10 @@ explicit yes.
   Spiking LIF Substrate Grid*) — Zenodo DOI `10.5281/zenodo.25775544` (Version
   v1, Dec 29, 2026).
 - **PF-J20 (`9cad719` pre-code GO protocol → `8f82c33` results; Dove static code
-  audit GO, exact line-by-line match, zero code fixes, zero protocol drift,
-  `deviations: []`; does NOT reopen PF-J14, PF-J17, PF-J18, or PF-J19):** Direct
+  audit GO + independent bit-for-bit scratch rerun CONFIRMED 2026-12-30: `7/8`
+  result files SHA-256 byte-identical, only `n_workers` & wall times differing
+  in `run_info.json`, zero code fixes, zero protocol drift, `deviations: []`;
+  does NOT reopen PF-J14, PF-J17, PF-J18, or PF-J19):** Direct
   follow-up to PF-J5's unshown hard-reset LIF grid (`g <= 2.25`), widening the
   gain grid `10.7×` (`G_LIF = [0.05..24.0]`), adding a `27`-point operating-point
   grid `(beta_m, v_rest, Win_scale)` and causal EWMA spike-trace centering, and
@@ -705,7 +707,7 @@ disjoint seeds (`>= 18101`, `stream_base >= 2010000`, never re-scoring
 | 50/50 hybrid fixes `H5`; clears `linear_res` only, fails `tanh` in both bases | PF-J16, PF-J17 + Dove | `linear_res` clears `X1–X7` + Holm (`H3 +0.0374` above chord via direct-sum union, `G4 +0.0340` vs FIR); `tanh` preserves `H5` (`+0.0016` unrot vs `bo`) & beats FIR on `H3` (`+0.1432`), but FAILS `H3` chord (`-0.0413` dense; `-0.0417` unrot, `-0.0050` shared `J1`), `Y2/Y3/Y7/HB`, `H1` FIR (`-0.1218`), `J4` FIR (`-0.1784`) |
 | Two-specialist Fixed-Share Hedge beats monolithic `tanh` hybrid on `S1–S3` switching | PF-J18 + Dove | `hedge_two_n40` (`0.4989`, `0.52×` MAC) beats `unrot_hybrid_50_50` (`0.4157`) by `+0.0832` (`40/40`); `hedge_two_n56_isomac` (`0.5053`, `0.996×` MAC) by `+0.0896` (`39/40`); `concat_n80_adapt_q` (`0.4304`) by `+0.0147` (`39/40`); single-res hybrid fails `1/7` (`Z6` only) → kill-switch executed |
 | Specialist `R + P` freezing is NOT the main driver of Fixed-Share Hedge's switching advantage | PF-J19 + Dove (Paper 9 `10.5281/zenodo.25770388`) | `spec_freeze` (`0.5111`) vs `spec_nofreeze` (`0.5065`): `+0.0046` (`29/40`, `M1` fail), `R2 -0.0071` (`M2` fail), `r2_return100 -0.0071` (`M3` fail), drift ratio `0.875` (`M4` fail); `spec_nofreeze` keeps `~91.5%` of the `+0.0536` margin over `two_n48_shared_kalman` (`0.4574`, R1 budget note); twin-hybrid `M5 +0.0213` (`36/40`, separately calibrated knobs) still lags unfrozen specialists → primary FAILED `2/7`, kill-switch executed |
-| Wider spiking LIF uncovers interior inverted-U (`g* = 3.0`) but fails solving floor, online Kalman, and matched-MAC competitiveness | PF-J20 + Dove static code GO (Paper 10 `10.5281/zenodo.25775544`) | `lif_wide_tuned` passes `P2` (`+0.1345` low `40/40`, `+0.0825` high `31/40`) & `P3` (`+0.0760` vs `lif_pfj5_wide_g`, `39/40`), but fails `P1` (`0.1959 < 0.30`; `D1 = 0.0544`), `P4`/`HB` (`D3 = 0.5775`, single-seed `g = 24.0` outlier CI `[-0.0976, +1.0465]`), `P5` (`fixed_kalman = 0.0040`), and `P6` (`0/40` all 4 cells: `-0.6809` / `-0.4263` vs `tanh_matched`, `-0.7979` / `-0.9335` vs `linear_ssm_matched`) → primary FAILED `2/7`, kill-switch executed |
+| Wider spiking LIF uncovers interior inverted-U (`g* = 3.0`) but fails solving floor, online Kalman, and matched-MAC competitiveness | PF-J20 + Dove static code GO & bit-for-bit rerun CONFIRMED (Paper 10 `10.5281/zenodo.25775544`) | `lif_wide_tuned` passes `P2` (`+0.1345` low `40/40`, `+0.0825` high `31/40`) & `P3` (`+0.0760` vs `lif_pfj5_wide_g`, `39/40`), but fails `P1` (`0.1959 < 0.30`; `D1 = 0.0544`), `P4`/`HB` (`D3 = 0.5775`, single-seed `g = 24.0` outlier CI `[-0.0976, +1.0465]`), `P5` (`fixed_kalman = 0.0040`), and `P6` (`0/40` all 4 cells: `-0.6809` / `-0.4263` vs `tanh_matched`, `-0.7979` / `-0.9335` vs `linear_ssm_matched`) → primary FAILED `2/7`, kill-switch executed (`7/8` result files SHA-256 byte-identical on independent scratch rerun) |
 | Zero-bias discrete carrier-division ring fails `0/7` under odd/even parity symmetry | PF-J21 (`f22a5ed` Dove GO → `b274d0a`, Paper 11 `10.5281/zenodo.25777257`) | `carrier_hierarchy`: `C1+C2 = 0.2424 < 0.35`, `C3 = 0.2255`, `O1+O2 Kal = 0.1750` (`0/40` vs 4 singles), `NLMS = 0.0265`; lost to `single_slow_archive` (`0.2508` / `0.2538` / `0.2746` / `0.2632`); `CS3 +0.0012` ns, `CS4 +0.0016` ns; `G1` showed arm-mean `R² ≤ −0.0069` on even-parity `y_loc`/`y_dist` across all 7 arms (individual seed rows reach `+0.0216`) → primary FAILED `0/7`, kill-switch executed |
 | Coupling-transition hysteresis assay (PF-J22) invalid on positive control `HY0` | PF-J22 (`9bac259` Dove GO → `5f302b7` Dove CONFIRMED, Paper 12 `10.5281/zenodo.25779612`) | `HY0` (`sigmoid_pos_sym`): `S_norm = +0.02448`, `E_norm = +0.02448`, `E_traj = +0.02576` (`< +0.05` bar despite `p <= 4.43e-11`, `36/40`, persist `0.694`); verdict **`ASSAY INVALID / INCONCLUSIVE`** (`kill_switch_executed: false`; no claim on `tanh_asym`; no retuning) |
 | No persistent coupling-transition hysteresis detected in canonical `tanh_asym` (`N = 80`, `win_scale = 0.05`, validated assay) | PF-J23 (`f37282e` Dove GO → `4d2cf52` Dove CONFIRMED, Paper 12 `10.5281/zenodo.25779612`) | `HY0` (`sigmoid_pos_sym`) PASS `40/40`: `S_norm = +0.08480`, `E_norm = +0.08437`, `E_traj = +0.08515`, persist `0.9474`; `tanh_asym` FAIL `0/6` (`HY1 +0.00046`, `HY2 -0.14622`, `HY3 +0.13570` ns, `HY4 P_persist +0.00032`, `HY5 +0.00025`, all `p_adj = 1.0`, `0` LOSO flips) → kill-switch executed |
@@ -727,11 +729,11 @@ Repo: https://github.com/foxfever6-sudo/patterned-flow-coupling-test
 ## 10. Closing
 
 Across **PF-J1 through PF-J25** — every recent study pre-registered in a
-standalone public `PROTOCOL.md` commit and audited by Dove (`PF-J1..PF-J19`
-byte-for-byte verified `max_abs_diff = 0.0`; `PF-J20` static code audit GO;
-`PF-J21` pre-code GO + CSV recomputation; `PF-J22`, `PF-J23`, `PF-J24`, and
-`PF-J25` pre-code GO + results audits CONFIRMED) — the small-model empirical
-ledger is clean and honest:
+standalone public `PROTOCOL.md` commit and audited by Dove (`PF-J1..PF-J20`
+byte-for-byte verified `max_abs_diff = 0.0`, including PF-J20's `7/8` SHA-256
+byte-identical independent scratch rerun; `PF-J21` pre-code GO + CSV
+recomputation; `PF-J22`, `PF-J23`, `PF-J24`, and `PF-J25` pre-code GO + results
+audits CONFIRMED) — the small-model empirical ledger is clean and honest:
 - **Substrates, switching, retention, spiking, carrier rings, hysteresis &
   heterogeneous equations networks:** broadband below-edge / edge-of-stability
   recurrent reservoirs (`tanh` + `linear_ssm`), pure harmonic resonance strictly
