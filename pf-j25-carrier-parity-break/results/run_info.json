@@ -1,0 +1,103 @@
+{
+  "study": "PF-J25",
+  "protocol_commit": "5b1e32b8db7fdbd4b6aeb4e1b0956104ce74b723",
+  "protocol_blob": "07c0f81df575db48f0a1d4585ce1c927e857deb3",
+  "stream_base": 1910000,
+  "rng_id_range": [
+    2542738,
+    2548504
+  ],
+  "cal_seeds": [
+    17101,
+    17110
+  ],
+  "test_seeds": [
+    17201,
+    17240
+  ],
+  "n_test_seeds": 40,
+  "n_workers": 4,
+  "wall_s": 165.48,
+  "row_counts": {
+    "offline_trials": 840,
+    "online_trials": 1120,
+    "g1_component_trials": 2520,
+    "g2_ridge_sensitivity_trials": 2800
+  },
+  "invariants_seed_17101": {
+    "seed": 17101,
+    "nnz_all_topos": 640,
+    "k_in_all_topos": 8,
+    "rhos": {
+      "W_global": 1.0000000000000018,
+      "W_hier": 1.000000000000004,
+      "W_ring1": 1.0000000000000004
+    },
+    "arm_edge_metrics": {
+      "carrier_hierarchy": {
+        "mean_edge_dist": 0.25,
+        "nl_edge_dist_sum": 0.0,
+        "d2_edges": 40
+      },
+      "carrier_inverted": {
+        "mean_edge_dist": 0.25,
+        "nl_edge_dist_sum": 160.0,
+        "d2_edges": 40
+      },
+      "unseparated_mixed": {
+        "mean_edge_dist": 0.99375,
+        "nl_edge_dist_sum": 310.0,
+        "d2_edges": 156
+      },
+      "single_ring1_tanh": {
+        "mean_edge_dist": 0.25,
+        "nl_edge_dist_sum": 160.0,
+        "d2_edges": 0
+      },
+      "single_global_tanh": {
+        "mean_edge_dist": 0.99375,
+        "nl_edge_dist_sum": 636.0,
+        "d2_edges": 156
+      },
+      "single_global_linear": {
+        "mean_edge_dist": 0.99375,
+        "nl_edge_dist_sum": 0.0,
+        "d2_edges": 156
+      },
+      "single_slow_archive": {
+        "mean_edge_dist": 0.99375,
+        "nl_edge_dist_sum": 0.0,
+        "d2_edges": 156
+      }
+    },
+    "component_stds_and_combined_var": {
+      "C1_multiscale_white": {
+        "loc_std": 1.0,
+        "dist_std": 1.0,
+        "arch_std": 1.0,
+        "combined_y_var": 0.9230602501160067
+      },
+      "C2_multiscale_ar2": {
+        "loc_std": 0.9999999999999999,
+        "dist_std": 1.0,
+        "arch_std": 1.0,
+        "combined_y_var": 1.0493546112427548
+      },
+      "C3_untuned_stress": {
+        "loc_std": 1.0,
+        "dist_std": 0.9999999999999999,
+        "arch_std": 0.9999999999999999,
+        "combined_y_var": 1.0209764874196405
+      }
+    }
+  },
+  "dove_nonblocking_notes_recorded": [
+    "Note 1 (PROTOCOL.md:7): PF-J24 F1 supported parity-breaking on a different task (PF-J24 itself failed EN6 at nl_cross=0.1924).",
+    "Note 2 (Arms 6-7): single_global_linear and single_slow_archive use zero-bias piecewise-linear clip units (odd on [-10,10]), so they cannot fit even-parity components; CP2 also requires beating biased-tanh Arms 4 and 5.",
+    "Note 3 (CP7 bars): CP7 uses 0.15/0.10 (lower than PF-J24 EN6 0.20/0.15), still well above PF-J21's parity collapse (<= -0.0069).",
+    "Note 4 (Raised floors): CP1 (0.40/0.35) and CP6 (0.25/0.20) are stricter than PF-J21's CS1 (0.35/0.30) and CS6 (0.20/0.15).",
+    "Note 5 (Grid edges): G4 reports g_edge, q_edge, and mu_edge across all 7 arms.",
+    "Note 6 (PROTOCOL.md:7,261): non-reopening covers the full prior series PF-J14 through PF-J24 (including PF-J15 and PF-J16, matching line 118)."
+  ],
+  "deviations": []
+}
