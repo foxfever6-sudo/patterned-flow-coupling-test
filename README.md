@@ -633,12 +633,51 @@ must NOT be quoted as `"2/7"`) carry no verdict, and diagnostic `D_chaos_init`
 `1e-6`-perturbed static twin at `g = 1.15..1.90`. Any fresh test requires a
 new standalone protocol and fresh seeds `>= 15101` (PF-J23).
 
-## Reference architecture draft v16 — PF-J1..PF-J22 Ledger (2026-12-29)
+## Reference architecture draft v16 (2026-12-29)
 
 See [`reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md`](reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md).
-Updated through **PF-J1..PF-J22** + all 10 published Zenodo DOIs (Papers
+PF-J1..PF-J22 ledger (`c4c7e80`; superseded by v17 after PF-J23).
+
+## PF-J23 coupling-transition hysteresis retest (2026-12-29)
+
+Separate public protocol freeze BEFORE any code or test seeds (`f37282e`,
+amended from `b2a3c3d` to resolve Dove `B1` data-informed disclosure + `R1`,
+`R3`; Dove pre-code GO at `20:55:26 PST` → Jessica explicit yes at `20:55:53
+PST`); results commit `4d2cf52` (**Dove results audit CONFIRMED**, zero
+blockers, `0` lines protocol drift from `f37282e`, `deviations: []`, `0` LOSO
+flips) — see [`pf-j23-hysteresis-retest/`](pf-j23-hysteresis-retest/README.md).
+*(Fresh standalone coupling-transition hysteresis retest on `n = 40` disjoint
+paired seeds `15201–15240`, `stream_base = 1710000`, dense non-aliased `K = 19`
+`G_GRID = [0.20 .. 3.00]`, `a = 0.50`, `win_scale = 0.05` [disclosed `B1`
+data-informed from PF-J22 `D2`], `lam = 0.05`, matched-dwell `O(1)` same-basin
+pre-washout null `(STATIC_A, STATIC_B)`, `960` MAC/step, `0` tuning; does NOT
+reopen PF-J14 or PF-J17–PF-J22.)*
+**Pre-registered verdict: `PRIMARY FAILED (1/7 passed; HY0 VALID, tanh_asym
+0/6) — KILL-SWITCH EXECUTED` (permanently closed for this tested `N = 80`,
+`win_scale = 0.05` grid; no retuning):**
+- **Mandatory positive control `HY0` (`sigmoid_pos_sym`) PASSED (`40/40`
+  seeds):** `S_norm = +0.08480 [+0.07800, +0.09159]`, `E_norm = +0.08437
+  [+0.07784, +0.09090]`, `E_traj = +0.08515 [+0.07848, +0.09182]` (`p <
+  1e-15`), `94.7%` dwell persistence (`0.9474 >= 0.60`), `D_null_init =
+  0.00051`, carving a clean `5`-plateau bistable loop (`g = 1.55 .. 1.95`, peak
+  `+0.6768` at `1.75`).
+- **Primary `tanh_asym` failed `0/6` (`HY1–HY5` & `HB`, every `p_adj = 1.0`,
+  `0` LOSO flips):** `HY1 E_norm = +0.00046 [-0.00078, +0.00171]` (`16/40`),
+  `HY2 E_traj = -0.14622 [-0.22023, -0.07221]` (`14/40`, confirming the `O(1)`
+  null eliminated PF-J22's weak-chaos artifact), `HY3 E_R2 = +0.13570 [-0.28475,
+  +0.55614]` (`15/40`, `H_lin = -0.02911`), `HY4 E_norm(50) = +0.00028
+  [-0.00067, +0.00122]` (`24/40`) / `P_persist = +0.00032 [-0.00071, +0.00136]`
+  (`14/40`), `HY5 S_norm = +0.00025 [-0.00155, +0.00206]` (`23/40`). **No
+  persistent coupling-transition hysteresis was detected in `tanh_asym` within
+  this tested `N = 80`, `win_scale = 0.05` grid.**
+
+## Reference architecture draft v17 — PF-J1..PF-J23 Ledger (2026-12-29)
+
+See [`reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md`](reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md).
+Updated through **PF-J1..PF-J23** + all 10 published Zenodo DOIs (Papers
 1–10): keeps the `1×`/`O(N)` learning layer locked from v8, keeps all prior
-PF-J14/PF-J17/PF-J18/PF-J19/PF-J20/PF-J21 kill-switches closed, and logs
-PF-J22 cleanly as **`ASSAY INVALID / INCONCLUSIVE` (`HY0` failed; no claim on
-`tanh_asym`, no retuning)**. Honest line: serious testable question, never
-proven.
+PF-J14/PF-J17/PF-J18/PF-J19/PF-J20/PF-J21 kill-switches closed, keeps PF-J22
+as `ASSAY INVALID / INCONCLUSIVE`, and records PF-J23's validated closeout
+(`HY0` VALID `40/40`, `tanh_asym` `0/6` FAIL, `0` LOSO flips — no persistent
+coupling-transition hysteresis detected within this tested `N = 80`,
+`win_scale = 0.05` grid). Honest line: serious testable question, never proven.
