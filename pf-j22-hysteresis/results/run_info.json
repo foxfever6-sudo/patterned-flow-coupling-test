@@ -1,0 +1,35 @@
+{
+  "study": "PF-J22",
+  "protocol_commit": "9bac2592b16b94fb80995e67cc6f97c5455e7853",
+  "protocol_blob": "c320ff915bbea5dee3cee62b1936d36ed36fabf9",
+  "stream_base": 1610000,
+  "invariant_seed": 14101,
+  "test_seeds": [
+    14201,
+    14240
+  ],
+  "n_seeds": 40,
+  "n_workers": 4,
+  "wall_s": 167.77,
+  "row_counts": {
+    "plateau_trials": 12480,
+    "loop_trials": 960,
+    "d2_sensitivity_trials": 960,
+    "d4_online_readout_trials": 2080
+  },
+  "invariants_seed_14101": {
+    "seed": 14101,
+    "nnz_W_asym": 640,
+    "nnz_W_sym": 640,
+    "nnz_W_pos_sym": 640,
+    "diag_max": 0.0,
+    "rho_W_asym": 0.9999999999999946,
+    "rho_W_sym": 0.9999999999999993,
+    "lambda_max_W_pos_sym": 1.0000000000000009,
+    "w_sym_asym_diff": 0.0,
+    "w_pos_min": 0.0,
+    "h_nl_odd_parity_max_err": 0.0,
+    "v_pert_norm": 1.0
+  },
+  "deviations": []
+}
