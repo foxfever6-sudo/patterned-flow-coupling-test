@@ -824,18 +824,75 @@ retuning):**
   and `N2` showed pure modular splitting without routing hurt (`−0.0106`,
   `1/40`) while dynamic Hedge routing drove `+0.0628`.
 
-## Reference architecture draft v20 — PF-J1..PF-J26 Ledger (2026-12-30)
+## Reference architecture draft v20 (2026-12-30)
 
 See [`reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md`](reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md).
-Updated through **PF-J1..PF-J26** + all 15 published Zenodo DOIs (Papers 1–15):
+PF-J1..PF-J26 ledger + Papers 1–15 live DOIs (`3a3502b` / `386ae29` / `b9dc18c`;
+superseded by v21 after PF-J27).
+
+## PF-J27 larger-N arranged-current flow (2026-12-30)
+
+Separate public protocol freeze BEFORE any code or test seeds (`d0bcf88`, clean
+first-pass Dove pre-code GO at `07:04:45 PST` / `10:04:45 EST` → Jessica
+explicit yes at `07:05:10 PST` / `10:05:10 EST`); results commit `21f75ff`
+(**Dove results audit CONFIRMED**, zero blockers, exact match across all `8`
+gates, all `g*`/`mu*` re-derived from `calibration_scores.csv`, `0` protocol
+drift from `d0bcf88`, `deviations: []`, `0` LOSO flips across all `8` gates
+`AC0–AC6` + `HB`) — see
+[`pf-j27-larger-n-arranged-current/`](pf-j27-larger-n-arranged-current/README.md).
+*(Fresh standalone larger-`N` arranged-current test on `n = 40` disjoint paired
+seeds `19201–19240`, `19101–19110` cal, `stream_base = 2110000`, `750`
+injective unique RNG IDs `4,020,101..4,034,024`; `N = 320` `L = 20 × 16`
+directed `H_4 / 2` forward transport + local + half-ring skip `nnz(W) = 2,560`
+vs matched-`N` shuffled, undirected bidirectional, global-input random ESN, and
+`4×`-smaller `N = 80` scaling pair, under `100%` identical `15 + 9 = 24`-eval
+calibration grids across Arms `1–6` with full `calibration_scores.csv` and live
+runtime tallies, plus explicit linear positive-control assay `AC0`; does NOT
+reopen PF-J1–PF-J13 or PF-J14–PF-J26.)*
+**Pre-registered verdict: `PRIMARY FAILED (2/8 passed: AC0 assay valid & AC3
+narrowed post-failure observation only; AC1, AC2, AC4, AC5, AC6 & HB failed) —
+KILL-SWITCH EXECUTED` (permanently closed for this tested `N = 320` / `L = 20`
+family; no retuning):**
+- **Grid-edge telemetry beside verdict (`D4`):** All `5` non-global `tanh` arms
+  (`arranged`/`shuffled`/`bidir` `N = 320`, `arranged`/`shuffled` `N = 80`)
+  landed strictly interior on `G_GRID` (`g* = 1.20`), `random_global_n320` hit
+  lower `g* = 0.30`, **all `6` `tanh` arms hit lower `mu* = 0.02`** on `O1`
+  `cont_nlms`, `linear_shift_pos_ctrl_n320` was interior (`g* = 0.96`), and
+  `linear_shift_shuffled_n320` hit upper `g* = 0.99`.
+- **Assay validated (`AC0` PASS `40/40`, zero clipping):** In the linear
+  orthogonal limit, `linear_shift_pos_ctrl_n320` scored **`0.8631 [0.8487,
+  0.8775]`** (`clip = 0.000000`) vs `linear_shift_shuffled_n320` (`0.5009`),
+  clearing `+0.15` by **`+0.3623 [+0.3443, +0.3802]`** (`40/40`).
+- **Even at `4×` larger `N = 320`, `tanh` arranged current failed to beat
+  exact-weight shuffling (`AC1, AC2, AC4, AC5, AC6, HB` FAIL):**
+  `arranged_current_n320` (`0.1718 [0.1552, 0.1884] < 0.45`, `A1 = +0.3679`,
+  `A2 = −0.0243`; `y_short +0.0940`, `y_mid +0.3219`, `y_long +0.1012`) beat
+  undirected `bidirectional_sym_n320` (`+0.0831 [+0.0652, +0.1010]`, `38/40`)
+  and `random_global_n320` (`+0.3025 [+0.2840, +0.3210]`, `40/40`, `AC3`
+  narrowed post-failure observation only; global drive caused `320`-feature
+  ridge overfitting across all `D2` variants), **but** led exact-weight
+  `shuffled_current_n320` (`0.1574`) by only **`+0.0144 [−0.0056, +0.0345]`**
+  (`23/40`, `p_adj = 0.6117`, `AC2` fail), trailed `shuffled_current_n320` on
+  untuned `A3` (`−0.0009 [−0.0272, +0.0253]`, `18/40`, `AC5` fail), missed the
+  `AC4` `A2 > 0` clause (`−0.0013`) and `2 × 2` arrangement-by-scale interaction
+  (`+0.0140 [−0.0103, +0.0383]`, `25/40`, `p_adj = 0.7534`, despite `+0.1446`
+  direct `N = 320 − N = 80` scaling subject to `4×` compute and `4`-vs-`1`
+  fan-in), and collapsed online under `O(N)` `cont_nlms` (`−0.0046`, all `6`
+  `tanh` arms on lower `mu* = 0.02` edge, `AC6` fail). `D2` confirmed `λ = 1.0`
+  was optimal for `arranged`/`shuffled`/`bidir` `N = 320`.
+
+## Reference architecture draft v21 — PF-J1..PF-J27 Ledger (2026-12-30)
+
+See [`reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md`](reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md).
+Updated through **PF-J1..PF-J27** + all 15 published Zenodo DOIs (Papers 1–15):
 keeps the `1×`/`O(N)` learning layer locked from v8, keeps all prior
-PF-J14/PF-J17–PF-J21/PF-J23–PF-J25 kill-switches closed and PF-J22 as `ASSAY
-INVALID / INCONCLUSIVE`, and records PF-J26's closeout (`PRIMARY FAILED 6/7`,
-`H6` failed, kill-switch executed — matched `72`-config tuning removed PF-J19's
-`R1` evaluation-count asymmetry (`72` vs `72`; search grids differ and `g >
-0.995` was untested), with narrowed post-failure observations `H1–H5`/`HB`/`N1`
-showing dynamic unfrozen Hedge routing beat strictly-interior shared Kalman
-controls by `+0.0323` to `+0.0521` while denser `72`-point tuning added only
-`+0.0030`, yet the primary failed `H6` on both the harmonic `0.30` floor
-(`0.1788`) and a small `−0.0238` broadband routing tax against
-`two_n48_shared_kalman`). Honest line: serious testable question, never proven.
+PF-J14/PF-J17–PF-J21/PF-J23–PF-J26 kill-switches closed and PF-J22 as `ASSAY
+INVALID / INCONCLUSIVE`, and records PF-J27's closeout (`PRIMARY FAILED 2/8`:
+`AC0` assay valid `40/40` at `0.8631` vs `0.5009`, `AC3` narrowed post-failure
+observation only, kill-switch executed — extending `Ablation F6` from `N = 120`
+to `N = 320`: even on a validated `20`-stage multi-channel transport assay with
+exact matched `24`-eval tuning, nonlinear `tanh` arranged current failed to beat
+exact-weight shuffling on `A1 + A2` (`+0.0144`, ns) or untuned `A3` (`−0.0009`),
+failed the `2 × 2` scaling interaction (`+0.0140`, ns), and collapsed online
+under `O(N)` `cont_nlms` (`−0.0046`, all `6` `tanh` arms on lower `mu* = 0.02`
+edge)). Honest line: serious testable question, never proven.

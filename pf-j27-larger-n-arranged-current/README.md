@@ -1,8 +1,8 @@
 # PF-J27 — Larger-`N` Arranged-Current Flow vs Shuffled, Bidirectional, Global-Input & Small-`N` Controls
 
-**Status:** **COMPLETE — `PRIMARY FAILED (2/8 passed) — KILL-SWITCH EXECUTED`** (`AC0` and `AC3` passed; **`AC1`, `AC2`, `AC4`, `AC5`, `AC6`, and `HB` failed**; **`0` leave-one-seed-out flips across all `8` gates `AC0–AC6` and `HB`**).  
+**Status:** **COMPLETE — `PRIMARY FAILED (2/8 passed) — KILL-SWITCH EXECUTED`** (`AC0` assay valid and `AC3` met its bar as a narrowed post-failure observation only; **`AC1`, `AC2`, `AC4`, `AC5`, `AC6`, and `HB` failed**; **`0` leave-one-seed-out flips across all `8` gates `AC0–AC6` and `HB`**).  
 **Frozen Protocol Pin:** Commit `d0bcf880f2913b69ad6f220275a948ef73a457be` (`pf-j27-larger-n-arranged-current/PROTOCOL.md`, git blob `5560322a2c192bb7e5a805528a5fbd788adf1d93`, byte-identical — zero edits after freeze).  
-**Governance:** Clean first-pass Dove read-only pre-code **GO** at `d0bcf88` (`2026-12-30 07:04:45 PST` / `10:04:45 EST`) + Jessica Fox explicit **yes** (`2026-12-30 07:05:10 PST` / `10:05:10 EST`) prior to writing code or touching any seed. `results/run_info.json` logs `"deviations": []`.  
+**Governance:** Clean first-pass Dove read-only pre-code **GO** at `d0bcf88` (`2026-12-30 07:04:45 PST` / `10:04:45 EST`) + Jessica Fox explicit **yes** (`2026-12-30 07:05:10 PST` / `10:05:10 EST`) prior to writing code or touching any seed. Results commit `21f75ff` (`2026-12-30 10:19:52 AM EST`) — **Dove read-only results audit CONFIRMED** (zero blockers, exact match across every mean/CI/p-value/win count, all `g*`/`mu*` re-derived from `calibration_scores.csv`, `0` LOSO flips across all `8` gates, `0` protocol drift from `d0bcf88`). `results/run_info.json` logs `"deviations": []`.  
 **Seeds & Streams:** Fresh calibration + seed-`19101` invariant seeds `19101–19110` (`10` seeds; `100%` identical `15 + 9 = 24` distinct calibration grids across Arms `1–6`, `6` evals for `AC0` Arms `7`/`7s`, live runtime tallies, full `results/calibration_scores.csv`), fresh paired test seeds `19201–19240` (`n = 40`), `STREAM_BASE = 2110000`, `750` provably injective unique RNG IDs strictly in `4,020,101..4,034,024`. Does **NOT** reopen PF-J1–PF-J13 or PF-J14–PF-J26.
 
 ---
@@ -80,7 +80,7 @@ This tested `N = 320` / `L = 20` arranged-current family is **permanently closed
 
 ---
 
-## 4. Seed-`19101` Invariants & Dove Pre-Code Non-Blocking Notes (`d0bcf88`)
+## 4. Seed-`19101` Invariants & Dove Audit Notes (`d0bcf88` Pre-Code & `21f75ff` Results)
 
 All seed-`19101` structural checks passed before calibration (`results/run_info.json`): exact `nnz(W)` (`2,560` / `640` / `1,280`), exact `k_in` (`8` / `4`), exact `diag(W) == 0`, exact `rho(W) = 1.0`, exact orthogonality `max|W_pos^T W_pos - I| < 1e-12`, exact `nnz(W_in)` (`16` / `1,280` / `4`), exact `ddof = 0` unit variance on `y_short`/`y_mid`/`y_long`/`y_lin_lag`, `750/750` injective RNG IDs in `4,020,101..4,034,024`, live runtime calibration tallies (`24/24` and `6/6`), full `results/calibration_scores.csv` (`156` rows), and explicit full `cal_seeds`/`test_seeds` arrays in JSON.
 
@@ -93,6 +93,11 @@ Dove's 8 non-blocking pre-code notes on `d0bcf88` (recorded without altering fro
 6. Positive-control edge telemetry (`g_edge_telemetry` for `g* in {0.80, 0.99}`) is logged for Arms `7` and `7s`.
 7. Non-reopening completeness: PF-J1–PF-J13 remain closed/untouched alongside PF-J14–PF-J26.
 8. Both clauses of `AC4` (direct larger-`N` scaling and `2 × 2` arrangement-by-scale interaction) are reported explicitly in Section 2.
+
+Dove's 3 non-blocking results-audit record notes on `21f75ff` (CONFIRMED, zero blockers):
+1. `PROTOCOL.md:163` requests `test_seeds` in both `results/calibration.json` and `results/run_info.json`; `calibration.json` records `cal_seeds` only, while the full `40`-element `test_seeds` array is logged in `results/run_info.json` and `results/summary.json` (logging gap only, not a deviation, zero effect on any gate or verdict).
+2. Line 3 of this README now explicitly qualifies `AC3` as a narrowed post-failure observation only, matching Sections 1 and 2.
+3. Every `tanh` arm (`Arms 1–6`) landed on the lower `mu* = 0.02` grid edge (`mu_edge = true`), `random_global_n320` also hit lower `g* = 0.30` (`g_edge = true`), and Arm `7s` hit upper `g* = 0.99` (`g_edge_telemetry = true`); noted explicitly beside the verdict (does not invalidate any gate).
 
 ---
 
