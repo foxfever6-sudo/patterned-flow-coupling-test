@@ -673,13 +673,62 @@ reopen PF-J14 or PF-J17–PF-J22.)*
   persistent coupling-transition hysteresis was detected in `tanh_asym` within
   this tested `N = 80`, `win_scale = 0.05` grid.**
 
-## Reference architecture draft v17 — PF-J1..PF-J23 Ledger (2026-12-29)
+## Reference architecture draft v17 (2026-12-29)
 
 See [`reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md`](reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md).
-Updated through **PF-J1..PF-J23** + all 12 published Zenodo DOIs (Papers
-1–12): keeps the `1×`/`O(N)` learning layer locked from v8, keeps all prior
-PF-J14/PF-J17/PF-J18/PF-J19/PF-J20/PF-J21 kill-switches closed, keeps PF-J22
-as `ASSAY INVALID / INCONCLUSIVE`, and records PF-J23's validated closeout
-(`HY0` VALID `40/40`, `tanh_asym` `0/6` FAIL, `0` LOSO flips — no persistent
-coupling-transition hysteresis detected within this tested `N = 80`,
-`win_scale = 0.05` grid). Honest line: serious testable question, never proven.
+PF-J1..PF-J23 ledger + Papers 1–12 live DOIs (`38aa9bf` / `ff11102`; superseded
+by v18 after PF-J24).
+
+## PF-J24 heterogeneous coupled equations network (2026-12-29)
+
+Separate public protocol freeze BEFORE any code or test seeds (`2099fbe`, clean
+first-pass Dove pre-code GO at `21:55:40 PST` → Jessica explicit yes at
+`21:56:04 PST`); results commit `cf287cf` (**Dove results audit CONFIRMED**,
+zero blockers, `0` lines protocol drift from `2099fbe`, `deviations: []`, `0`
+LOSO flips on `EN1–EN6` in `analyze.py:190` and confirmed `0` flips including
+`HB`) — see [`pf-j24-equations-network/`](pf-j24-equations-network/README.md).
+*(Heterogeneous `N = 80` coupled equations network combining `20` damped 2D
+harmonic oscillators `O` + `40` parity-broken biased leaky `tanh` units `T` +
+`20` slow piecewise-linear integrators `L` vs exact `1.000×` matched-MAC
+homogeneous single-equation baselines `homog_tanh`, `homog_osc`,
+`homog_slow_lin` and an uncoupled heterogeneous direct-sum control
+`eq_net_uncoupled` on `n = 40` fresh paired seeds `16201–16240`, `stream_base =
+1810000`, `640` off-diagonal couplings, `1,120` substrate / `14,160`
+`fixed_kalman` MAC/step, `82` cal evals/arm; does NOT reopen PF-J14 or
+PF-J17–PF-J23.)*
+**Pre-registered verdict: `PRIMARY FAILED (2/7 passed: EN1, EN2; EN3–EN6 & HB
+failed) — KILL-SWITCH EXECUTED` (permanently closed for this tested grid; no
+retuning):**
+- **Equation-class heterogeneity beat all three matched-MAC homogeneous
+  baselines (`EN2` PASS):** `eq_net_coupled` (`0.7147`) beat `homog_tanh`
+  (`+0.1364`), `homog_osc` (`+0.1685`), and `homog_slow_lin` (`+0.1641`) on
+  `40/40` seeds each on `E1 + E2`, and also beat all three on untuned `E3`
+  (`+0.1109` to `+0.2189`) and online `O1 + O2` `fixed_kalman` (`+0.0330` to
+  `+0.1474`). *(Caveat `F4`: `homog_tanh` and `homog_osc` landed on `g_edge =
+  1.25`, and `homog_tanh` and `homog_slow_lin` landed on Kalman `q_edge = 0.1`,
+  so homogeneous margins are conditional on those grids.)*
+- **Cross-equation recurrent coupling HURT relative to the uncoupled
+  heterogeneous direct sum (`eq_net_uncoupled`), triggering the kill-switch:**
+  `eq_net_coupled` lost to `eq_net_uncoupled` (`0.7366` offline / `0.4946` `E3`
+  / `0.6524` online) by **`−0.0219 [−0.0310, −0.0128]`** (`9/40`, `EN3` fail),
+  **`−0.0249 [−0.0352, −0.0147]`** on untuned `E3` (`9/40`, `EN4` fail), and
+  **`−0.0222 [−0.0276, −0.0168]`** online (`3/40`, `EN5` fail), and missed
+  `EN6`'s `nl_cross ≥ 0.20` bar (`0.1924 [0.1724, 0.2125]` vs `0.2392`
+  uncoupled / `0.2433` `homog_tanh`; parity-breaking succeeded, unlike PF-J21).
+  Both mixed-equation arms stayed strictly interior on all three calibration
+  grids (`g_edge = q_edge = mu_edge = false`), and `eq_net_uncoupled` still won
+  across `F2` ridge variants `lam ∈ {0.01, 0.1, 1.0}` and `zscore + lam = 1.0`,
+  ruling out grid-edge and feature-scale artifacts.
+
+## Reference architecture draft v18 — PF-J1..PF-J24 Ledger (2026-12-29)
+
+See [`reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md`](reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md).
+Updated through **PF-J1..PF-J24** + all 12 published Zenodo DOIs (Papers 1–12):
+keeps the `1×`/`O(N)` learning layer locked from v8, keeps all prior
+PF-J14/PF-J17–PF-J21/PF-J23 kill-switches closed and PF-J22 as `ASSAY INVALID /
+INCONCLUSIVE`, and records PF-J24's closeout (`PRIMARY FAILED 2/7`, kill-switch
+executed — equation-class heterogeneity beat matched-MAC homogeneous baselines
+subject to homogeneous grid-edge caveats, while cross-equation recurrent
+coupling hurt relative to the uncoupled heterogeneous direct sum across
+offline, untuned, and online Kalman tests). Honest line: serious testable
+question, never proven.

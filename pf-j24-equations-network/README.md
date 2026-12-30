@@ -38,7 +38,7 @@ Per Section 6 of `PROTOCOL.md`, **this tested `N = 80` `20/40/20` heterogeneous 
 | **`EN6`** | Parity-safe all-component guard (`E1 + E2`, `eq_net_coupled`) | `osc = 0.9761 [0.9736, 0.9785]` (PASS)<br>`slow = 0.9003 [0.8817, 0.9189]` (PASS)<br>**`nl_cross = 0.1924 [0.1724, 0.2125]` (FAIL)** | All 3: `mean ≥ 0.20` and `CI LB > 0.15` | **FAIL** |
 | **`HB`** | Holm-Bonferroni (`4` directional `p_dir`, `α = 0.05`) | `p_adj(EN2) = 0.0`, `p_adj(EN5) = 7.103e-09`, **`p_adj(EN3) = 1.0`**, **`p_adj(EN4) = 1.0`** | All 4 `p_adj < 0.05` | **FAIL** |
 
-- **Leave-one-seed-out stability:** **`0` flips** across all `40` test seeds and all `7` gates (`EN1–EN6`, `HB`).
+- **Leave-one-seed-out stability:** **`0` flips** across all `40` test seeds on `EN1–EN6` (as computed in `src/analyze.py:190`; Dove's independent results audit of `cf287cf` confirmed `0` flips when `HB` is included as well).
 
 ---
 

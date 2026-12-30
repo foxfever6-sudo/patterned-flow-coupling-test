@@ -1,10 +1,53 @@
-# Patterned Flow Reference Architecture — Draft v17 (PF-J1..PF-J23 Ledger)
+# Patterned Flow Reference Architecture — Draft v18 (PF-J1..PF-J24 Ledger)
 
-**Status:** Draft v17 (PF-J1..PF-J23 Ledger + Papers 1–12 Live Zenodo DOIs),
-2026-12-29. Updated after PF-J23 (`f37282e` Dove pre-code GO → `4d2cf52`
-results, Dove results audit CONFIRMED, zero blockers, `0` protocol drift,
-`deviations: []`, `0` LOSO flips); not published as a paper. Nothing pushes or
-publishes without Jessica Fox's explicit yes.
+**Status:** Draft v18 (PF-J1..PF-J24 Ledger + Papers 1–12 Live Zenodo DOIs),
+2026-12-29. Updated after PF-J24 (`2099fbe` clean first-pass Dove pre-code GO →
+`cf287cf` results, Dove results audit CONFIRMED, zero blockers, `0` protocol
+drift, `deviations: []`, `0` LOSO flips); not published as a paper. Nothing
+pushes or publishes without Jessica Fox's explicit yes.
+
+**Changelog v18 (PF-J24 Heterogeneous Coupled Equations Network Closeout, 2026-12-29):**
+- **PF-J24 (`2099fbe` clean first-pass pre-code GO protocol → `cf287cf` results;
+  Dove results audit CONFIRMED, zero blockers, `0` protocol drift, `deviations:
+  []`, Jessica explicit yes at `21:56:04 PST` after Dove GO at `21:55:40 PST`;
+  does NOT reopen PF-J14 or PF-J17–PF-J23):** Tested a heterogeneous `N = 80`
+  coupled equations network (`20` damped 2D harmonic oscillator units `O` + `40`
+  parity-broken biased leaky `tanh` units `T` + `20` slow piecewise-linear
+  integrators `L`) vs exact `1.000×` matched-MAC homogeneous single-equation
+  baselines (`homog_tanh`, `homog_osc`, `homog_slow_lin`) and an uncoupled
+  heterogeneous direct-sum control (`eq_net_uncoupled`, per-block `rho = 1.0`,
+  zero cross-block couplings) on `n = 40` fresh paired seeds `16201–16240`
+  (`16101–16110` cal, `stream_base = 1810000`, `640` off-diagonal couplings,
+  `1,120` substrate / `14,160` `fixed_kalman` MAC/step, `82` cal evals/arm).
+- **Pre-registered verdict: `PRIMARY FAILED (2/7 passed: EN1, EN2; EN3–EN6 & HB
+  failed) — KILL-SWITCH EXECUTED` (`0` LOSO flips on `EN1–EN6` in
+  `analyze.py:190` and confirmed `0` flips including `HB`, no retuning):**
+  - **Heterogeneity beat all three matched-MAC homogeneous baselines (`EN1` &
+    `EN2` PASS):** `eq_net_coupled` reached `0.7147 [0.7014, 0.7280]` (`clip =
+    0.000006`) on `E1 + E2`, beating `homog_tanh` (`+0.1364`), `homog_osc`
+    (`+0.1685`), and `homog_slow_lin` (`+0.1641`) on `40/40` seeds each, and
+    beating all three on untuned `E3` (`+0.1109` to `+0.2189`) and online
+    `O1 + O2` `fixed_kalman` (`+0.0330` to `+0.1474`). *Caveat (`F4`):
+    `homog_tanh` and `homog_osc` hit `g_edge = 1.25`, and `homog_tanh` and
+    `homog_slow_lin` hit Kalman `q_edge = 0.1`, so homogeneous margins are
+    conditional on those grids.*
+  - **Cross-equation recurrent coupling HURT relative to `eq_net_uncoupled`
+    (`EN3`, `EN4`, `EN5`, `EN6`, `HB` FAIL):** `eq_net_coupled` lost to
+    `eq_net_uncoupled` (`0.7366` / `0.4946` / `0.6524`) by `−0.0219 [−0.0310,
+    −0.0128]` (`9/40`, `EN3`), `−0.0249 [−0.0352, −0.0147]` on untuned `E3`
+    (`9/40`, `EN4`), and `−0.0222 [−0.0276, −0.0168]` online (`3/40`, `EN5`),
+    and missed `EN6` on `nl_cross` (`0.1924 [0.1724, 0.2125] < 0.20`;
+    `eq_net_uncoupled = 0.2392`, `homog_tanh = 0.2433`; parity-breaking worked,
+    unlike PF-J21). Both mixed-equation arms stayed strictly interior on all
+    three calibration grids (`g_edge = q_edge = mu_edge = false`), and `F2`
+    confirmed `eq_net_uncoupled` won across `lam ∈ {0.01, 0.1, 1.0}` and
+    `zscore + lam = 1.0` (`+0.0219` to `+0.0537`), ruling out grid-edge and
+    feature-scale artifacts.
+  - **Scoped closeout:** Permanently closed for this tested `N = 80` `20/40/20`
+    coupled equations network grid with no retuning; the surviving `EN2`
+    heterogeneity advantage over homogeneous baselines is recorded strictly as a
+    narrowed post-failure observation (conditional on the homogeneous grid-edge
+    caveat), not a primary pass.
 
 **Changelog v17 (PF-J23 Coupling-Transition Hysteresis Retest Closeout, 2026-12-29):**
 - **PF-J23 (`f37282e` amended pre-code GO protocol → `4d2cf52` results; Dove
@@ -577,6 +620,7 @@ disclosed conflicts, and inspectable audit trail.
 | Tested zero-bias `4`-module `N = 80` discrete carrier-division spatial ring (`C1–C3`, `O1–O2`, matched MAC) | **PERMANENTLY CLOSED — Primary FAILED (`0/7`, PF-J21 kill-switch)** | All 7 gates (`CS1–CS6`, `HB`) triggered; firewalled `G1` exposed exact odd/even parity-symmetry collapse (`b_0 = 0` + odd activations vs even-parity `y_loc`/`y_dist` -> arm-mean `R² ≤ −0.0069` across all 7 arms; individual seed rows reach `+0.0216`), leaving only the slow archive solvable: `carrier_hierarchy` `C1+C2 = 0.2424 < 0.35`, lost to `single_slow_archive` (`0.2508` off, `0.2538` C3, `0.2746` Kal vs `0.1750`, `0.2632` NLMS vs `0.0265`), no `CS3` swap (`+0.0012` ns) or `CS4` separation (`+0.0016` ns) gain |
 | Coupling-transition hysteresis (`tanh_asym`, `G_GRID = [0.20..3.00]`, `win_scale = 0.20`) | **ASSAY INVALID / INCONCLUSIVE (PF-J22 `HY0` failed; no claim either way)** | `sigmoid_pos_sym` positive control cleared persistence (`0.694 >= 0.60`, `p <= 4.43e-11`, `36/40`) but missed `+0.05` (`+0.02448`) due to `2`-point grid aliasing + `win_scale = 0.20` fold-smearing; `kill_switch_executed: false`; nothing concluded on `tanh_asym` (`summary.json` `gates_passed: 2` carries no verdict) |
 | Persistent coupling-transition hysteresis in canonical `tanh_asym` (`N = 80`, `K = 19` over `[0.20..3.00]`, `win_scale = 0.05`, `a = 0.50`) | **PERMANENTLY CLOSED — Primary FAILED (`1/7`: `HY0` VALID `40/40`, `tanh_asym` `0/6`, PF-J23 kill-switch)** | `HY0` (`sigmoid_pos_sym`) passed `40/40` (`S_norm = +0.08480`, `E_norm = +0.08437`, `E_traj = +0.08515`, `94.7%` persistent, `5`-plateau loop `1.55..1.95`); `tanh_asym` failed all `6` gates (`HY1 +0.00046`, `HY2 -0.14622`, `HY3 +0.13570` ns, `HY4 E_norm(50) +0.00028` / `P_persist +0.00032`, `HY5 +0.00025`, all `5` `p_adj = 1.0`, `0` LOSO flips) → no persistent hysteresis detected in this tested grid |
+| Cross-equation recurrent coupling in tested `N = 80` `20/40/20` heterogeneous equations network (`E1–E3`, `O1–O2`, matched MAC) | **PERMANENTLY CLOSED — Primary FAILED (`2/7`: `EN1, EN2` pass; `EN3–EN6 & HB` fail, PF-J24 kill-switch)** | Equation-class heterogeneity beat all 3 homogeneous baselines (`+0.1364` to `+0.1685` `E1+E2`, `40/40`; caveat: `homog_tanh`/`homog_osc` at `g_edge=1.25`, `homog_tanh`/`homog_slow_lin` at `q_edge=0.1`), but cross-equation coupling LOST to uncoupled direct sum `eq_net_uncoupled` (`−0.0219` `E1+E2`, `−0.0249` `E3`, `−0.0222` online `fixed_kalman`) and missed `EN6` `nl_cross` (`0.1924 < 0.20`); both mixed arms strictly interior on every grid and `F2` confirmed `eq_net_uncoupled` won across `lam ∈ {0.01, 0.1, 1.0}` & `zscore` |
 | Cross-mode synergy in linear or unrotated `tanh` hybrid | **Not identifiable / Not claimed (PF-J16, PF-J17)** | Both `linear_res` and unrotated `2×2` `tanh` are exact direct sums; `linear_res` passes `X1–X7` (`H3 +0.0374` above chord) strictly via feature union + diminishing returns, not interaction |
 | Trace-cap RLS on `W*`-shifting MIMO | **Dropped (PF-J12..J14)** | PF-J14 `0.4884` (`N4 ch2 -0.2617`) vs NLMS `0.6583` & Kalman `0.7229` |
 | Selective stress superiority | **Falsified (PF-J9..J12)** | Loses `continuous_control` on stress 0/40 in 1D & 3D MIMO |
@@ -587,14 +631,15 @@ disclosed conflicts, and inspectable audit trail.
 
 ---
 
-## 8. Optional Future Open Questions (Only If Continuing Beyond PF-J23)
+## 8. Optional Future Open Questions (Only If Continuing Beyond PF-J24)
 
 Any future work requires a fresh standalone `PROTOCOL.md` commit and fresh
-disjoint seeds (`>= 16101`, `stream_base >= 1810000`, never re-scoring
-`15201–15240`):
-1. **Parity-broken carrier-division spatial ring:** Testing discrete multi-carrier
-   division only after breaking PF-J21's zero-bias odd/even parity symmetry (e.g.,
-   nonzero static bias `b_0 ≠ 0` or odd-parity cubic/signed multi-scale targets).
+disjoint seeds (`>= 17101`, `stream_base >= 1910000`, never re-scoring
+`16201–16240`):
+1. **Directed / asymmetric cross-equation coupling or uncoupled heterogeneous
+   direct-sum architectures:** Testing whether strictly directed feedforward
+   bridges (e.g., `O, L → T` without back-polluting `O` and `L`) or uncoupled
+   multi-equation direct sums outperform wider homogeneous grids.
 2. **Low-compute structured Kalman:** Diagonal-plus-low-rank `P` at `<= 40%`
    MAC/step.
 3. **Modular specialist routing beyond toy `N = 80 / 96` & physical hardware /
@@ -616,9 +661,10 @@ disjoint seeds (`>= 16101`, `stream_base >= 1810000`, never re-scoring
 | Two-specialist Fixed-Share Hedge beats monolithic `tanh` hybrid on `S1–S3` switching | PF-J18 + Dove | `hedge_two_n40` (`0.4989`, `0.52×` MAC) beats `unrot_hybrid_50_50` (`0.4157`) by `+0.0832` (`40/40`); `hedge_two_n56_isomac` (`0.5053`, `0.996×` MAC) by `+0.0896` (`39/40`); `concat_n80_adapt_q` (`0.4304`) by `+0.0147` (`39/40`); single-res hybrid fails `1/7` (`Z6` only) → kill-switch executed |
 | Specialist `R + P` freezing is NOT the main driver of Fixed-Share Hedge's switching advantage | PF-J19 + Dove (Paper 9 `10.5281/zenodo.25770388`) | `spec_freeze` (`0.5111`) vs `spec_nofreeze` (`0.5065`): `+0.0046` (`29/40`, `M1` fail), `R2 -0.0071` (`M2` fail), `r2_return100 -0.0071` (`M3` fail), drift ratio `0.875` (`M4` fail); `spec_nofreeze` keeps `~91.5%` of the `+0.0536` margin over `two_n48_shared_kalman` (`0.4574`, R1 budget note); twin-hybrid `M5 +0.0213` (`36/40`, separately calibrated knobs) still lags unfrozen specialists → primary FAILED `2/7`, kill-switch executed |
 | Wider spiking LIF uncovers interior inverted-U (`g* = 3.0`) but fails solving floor, online Kalman, and matched-MAC competitiveness | PF-J20 + Dove static code GO (Paper 10 `10.5281/zenodo.25775544`) | `lif_wide_tuned` passes `P2` (`+0.1345` low `40/40`, `+0.0825` high `31/40`) & `P3` (`+0.0760` vs `lif_pfj5_wide_g`, `39/40`), but fails `P1` (`0.1959 < 0.30`; `D1 = 0.0544`), `P4`/`HB` (`D3 = 0.5775`, single-seed `g = 24.0` outlier CI `[-0.0976, +1.0465]`), `P5` (`fixed_kalman = 0.0040`), and `P6` (`0/40` all 4 cells: `-0.6809` / `-0.4263` vs `tanh_matched`, `-0.7979` / `-0.9335` vs `linear_ssm_matched`) → primary FAILED `2/7`, kill-switch executed |
-| Zero-bias discrete carrier-division ring fails `0/7` under odd/even parity symmetry | PF-J21 (`f22a5ed` Dove GO → `b274d0a`) | `carrier_hierarchy`: `C1+C2 = 0.2424 < 0.35`, `C3 = 0.2255`, `O1+O2 Kal = 0.1750` (`0/40` vs 4 singles), `NLMS = 0.0265`; lost to `single_slow_archive` (`0.2508` / `0.2538` / `0.2746` / `0.2632`); `CS3 +0.0012` ns, `CS4 +0.0016` ns; `G1` showed arm-mean `R² ≤ −0.0069` on even-parity `y_loc`/`y_dist` across all 7 arms (individual seed rows reach `+0.0216`) → primary FAILED `0/7`, kill-switch executed |
-| Coupling-transition hysteresis assay (PF-J22) invalid on positive control `HY0` | PF-J22 (`9bac259` Dove GO → `5f302b7` Dove CONFIRMED) | `HY0` (`sigmoid_pos_sym`): `S_norm = +0.02448`, `E_norm = +0.02448`, `E_traj = +0.02576` (`< +0.05` bar despite `p <= 4.43e-11`, `36/40`, persist `0.694`); verdict **`ASSAY INVALID / INCONCLUSIVE`** (`kill_switch_executed: false`; no claim on `tanh_asym`; no retuning) |
-| No persistent coupling-transition hysteresis detected in canonical `tanh_asym` (`N = 80`, `win_scale = 0.05`, validated assay) | PF-J23 (`f37282e` Dove GO → `4d2cf52` Dove CONFIRMED) | `HY0` (`sigmoid_pos_sym`) PASS `40/40`: `S_norm = +0.08480`, `E_norm = +0.08437`, `E_traj = +0.08515`, persist `0.9474`; `tanh_asym` FAIL `0/6` (`HY1 +0.00046`, `HY2 -0.14622`, `HY3 +0.13570` ns, `HY4 P_persist +0.00032`, `HY5 +0.00025`, all `p_adj = 1.0`, `0` LOSO flips) → kill-switch executed |
+| Zero-bias discrete carrier-division ring fails `0/7` under odd/even parity symmetry | PF-J21 (`f22a5ed` Dove GO → `b274d0a`, Paper 11 `10.5281/zenodo.25777257`) | `carrier_hierarchy`: `C1+C2 = 0.2424 < 0.35`, `C3 = 0.2255`, `O1+O2 Kal = 0.1750` (`0/40` vs 4 singles), `NLMS = 0.0265`; lost to `single_slow_archive` (`0.2508` / `0.2538` / `0.2746` / `0.2632`); `CS3 +0.0012` ns, `CS4 +0.0016` ns; `G1` showed arm-mean `R² ≤ −0.0069` on even-parity `y_loc`/`y_dist` across all 7 arms (individual seed rows reach `+0.0216`) → primary FAILED `0/7`, kill-switch executed |
+| Coupling-transition hysteresis assay (PF-J22) invalid on positive control `HY0` | PF-J22 (`9bac259` Dove GO → `5f302b7` Dove CONFIRMED, Paper 12 `10.5281/zenodo.25779612`) | `HY0` (`sigmoid_pos_sym`): `S_norm = +0.02448`, `E_norm = +0.02448`, `E_traj = +0.02576` (`< +0.05` bar despite `p <= 4.43e-11`, `36/40`, persist `0.694`); verdict **`ASSAY INVALID / INCONCLUSIVE`** (`kill_switch_executed: false`; no claim on `tanh_asym`; no retuning) |
+| No persistent coupling-transition hysteresis detected in canonical `tanh_asym` (`N = 80`, `win_scale = 0.05`, validated assay) | PF-J23 (`f37282e` Dove GO → `4d2cf52` Dove CONFIRMED, Paper 12 `10.5281/zenodo.25779612`) | `HY0` (`sigmoid_pos_sym`) PASS `40/40`: `S_norm = +0.08480`, `E_norm = +0.08437`, `E_traj = +0.08515`, persist `0.9474`; `tanh_asym` FAIL `0/6` (`HY1 +0.00046`, `HY2 -0.14622`, `HY3 +0.13570` ns, `HY4 P_persist +0.00032`, `HY5 +0.00025`, all `p_adj = 1.0`, `0` LOSO flips) → kill-switch executed |
+| Heterogeneous equation-class direct sum beats matched-MAC homogeneous baselines, while cross-equation recurrent coupling hurts | PF-J24 (`2099fbe` Dove GO → `cf287cf` Dove CONFIRMED) | `eq_net_coupled` (`0.7147`) beats 3 homog (`+0.1364` to `+0.1685` `E1+E2`, `40/40`, homog grid-edge caveat `g=1.25`/`q=0.1`), but LOSES to `eq_net_uncoupled` (`0.7366` / `0.4946` / `0.6524`) by `−0.0219` (`E1+E2`), `−0.0249` (`E3`), `−0.0222` (online `fixed_kalman`) and misses `EN6` `nl_cross` (`0.1924 < 0.20`); both mixed arms interior on all grids → primary FAILED `2/7`, kill-switch executed |
 | `3×` per-channel decoupled Kalman permanently retired | PF-J13, PF-J14 + Dove | PF-J14 kill-switch: `V1 -0.1019`, `V5 -0.4107`, `V8.4` Lorenz `Q/q 3.54–4.82`, `E3 -0.0392` |
 | Error-gating Kalman falsified | PF-J6, PF-J11 + Dove | PF-J11 `-0.0289` (`0/40`); EWMA `-0.0393` (`0/40`); nogap `-0.0230` (`0/40`) |
 
@@ -634,38 +680,45 @@ Repo: https://github.com/foxfever6-sudo/patterned-flow-coupling-test
 
 ## 10. Closing
 
-Across **PF-J1 through PF-J23** — every recent study pre-registered in a
+Across **PF-J1 through PF-J24** — every recent study pre-registered in a
 standalone public `PROTOCOL.md` commit and audited by Dove (`PF-J1..PF-J19`
 byte-for-byte verified `max_abs_diff = 0.0`; `PF-J20` static code audit GO;
-`PF-J21` pre-code GO + CSV recomputation; `PF-J22` & `PF-J23` pre-code GO +
-results audits CONFIRMED) — the small-model empirical ledger is clean and
-honest:
-- **Substrates, switching, retention, spiking, carrier ring & hysteresis:**
-  broadband below-edge / edge-of-stability recurrent reservoirs (`tanh` +
-  `linear_ssm`), pure harmonic resonance strictly as a narrowband `fixed_kalman`
-  specialist with a steep broadband tax (PF-J15), 50/50 hybrid eigen-spectra
-  eliminating the broadband `H5` collapse in both classes and clearing all
-  `X1–X7` gates in `linear_res` (direct-sum feature union + diminishing returns,
-  not synergy) while cleanly closing the `H1–H5` `tanh` hybrid above-chord /
-  symmetry hypothesis in both dense and matched unrotated `2×2` bases (PF-J16,
-  PF-J17), PF-J18 cleanly closing the single-reservoir `tanh` hybrid switching
-  claim on toy simulated `N = 80` benchmarks against Fixed-Share Hedge
-  two-specialist baselines (Paper 8 DOI `10.5281/zenodo.25768479`), PF-J19
-  cleanly falsifying the retention-by-freezing conjecture as the main driver on
-  specialist pairs (`2/7` pass, kill-switch executed; Paper 9 DOI
-  `10.5281/zenodo.25770388`), PF-J20 confirming a real interior coupling
-  inverted-U in wider hard-reset spiking LIF (`g* = 3.0`, `P2/P3`) while closing
-  this tested hard-reset LIF grid for matched-MAC competitiveness (`2/7` pass,
-  kill-switch executed; Paper 10 DOI `10.5281/zenodo.25775544`), PF-J21 cleanly
-  closing the tested zero-bias `4`-module carrier-division spatial ring (`0/7`
-  pass, kill-switch executed, exposing exact odd/even parity-symmetry collapse
-  via `G1`), PF-J22 honestly recording `ASSAY INVALID / INCONCLUSIVE` (`HY0`
-  positive-control failure on `sigmoid_pos_sym`, no claim on `tanh_asym`, no
-  retuning), and PF-J23 delivering a validated coupling-transition hysteresis
-  closeout (`HY0` PASS `40/40` at `+0.08480`, `94.7%` persistent; `tanh_asym`
-  `0/6` FAIL, all `p_adj = 1.0`, `0` LOSO flips — no persistent hysteresis
-  detected within this tested `N = 80`, `win_scale = 0.05` grid; permanent
-  kill-switch executed).
+`PF-J21` pre-code GO + CSV recomputation; `PF-J22`, `PF-J23`, and `PF-J24`
+pre-code GO + results audits CONFIRMED) — the small-model empirical ledger is
+clean and honest:
+- **Substrates, switching, retention, spiking, carrier ring, hysteresis &
+  heterogeneous equations networks:** broadband below-edge / edge-of-stability
+  recurrent reservoirs (`tanh` + `linear_ssm`), pure harmonic resonance strictly
+  as a narrowband `fixed_kalman` specialist with a steep broadband tax (PF-J15),
+  50/50 hybrid eigen-spectra eliminating the broadband `H5` collapse in both
+  classes and clearing all `X1–X7` gates in `linear_res` (direct-sum feature
+  union + diminishing returns, not synergy) while cleanly closing the `H1–H5`
+  `tanh` hybrid above-chord / symmetry hypothesis in both dense and matched
+  unrotated `2×2` bases (PF-J16, PF-J17), PF-J18 cleanly closing the
+  single-reservoir `tanh` hybrid switching claim on toy simulated `N = 80`
+  benchmarks against Fixed-Share Hedge two-specialist baselines (Paper 8 DOI
+  `10.5281/zenodo.25768479`), PF-J19 cleanly falsifying the
+  retention-by-freezing conjecture as the main driver on specialist pairs (`2/7`
+  pass, kill-switch executed; Paper 9 DOI `10.5281/zenodo.25770388`), PF-J20
+  confirming a real interior coupling inverted-U in wider hard-reset spiking LIF
+  (`g* = 3.0`, `P2/P3`) while closing this tested hard-reset LIF grid for
+  matched-MAC competitiveness (`2/7` pass, kill-switch executed; Paper 10 DOI
+  `10.5281/zenodo.25775544`), PF-J21 cleanly closing the tested zero-bias
+  `4`-module carrier-division spatial ring (`0/7` pass, kill-switch executed,
+  exposing exact odd/even parity-symmetry collapse via `G1`; Paper 11 DOI
+  `10.5281/zenodo.25777257`), PF-J22 honestly recording `ASSAY INVALID /
+  INCONCLUSIVE` (`HY0` positive-control failure on `sigmoid_pos_sym`, no claim
+  on `tanh_asym`, no retuning; Paper 12 DOI `10.5281/zenodo.25779612`), PF-J23
+  delivering a validated coupling-transition hysteresis closeout (`HY0` PASS
+  `40/40` at `+0.08480`, `94.7%` persistent; `tanh_asym` `0/6` FAIL, all
+  `p_adj = 1.0`, `0` LOSO flips — no persistent hysteresis detected within this
+  tested `N = 80`, `win_scale = 0.05` grid; Paper 12 DOI
+  `10.5281/zenodo.25779612`), and PF-J24 cleanly separating equation-class
+  heterogeneity from cross-equation recurrent coupling (`2/7` pass, kill-switch
+  executed — heterogeneity beat matched-MAC homogeneous baselines subject to
+  homogeneous grid-edge caveats, while cross-equation coupling hurt relative to
+  the uncoupled heterogeneous direct sum across offline, untuned, and online
+  Kalman tests, with both mixed-equation arms strictly interior on every grid).
 - **Locked learning layer:** `1×` `fixed_kalman` (abrupt drift, post-shock,
   colored noise, resonant filtering), symmetric `adaptive_floor1` /
   symmetric `shared_qr` (i.i.d. amplitude/noise stress), and `cont_nlms`
