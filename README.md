@@ -56,6 +56,8 @@ coupling and no-feedback controls.
 10. https://doi.org/10.5281/zenodo.25775544
 11. https://doi.org/10.5281/zenodo.25777257
 12. https://doi.org/10.5281/zenodo.25779612
+13. https://doi.org/10.5281/zenodo.25781448
+14. https://doi.org/10.5281/zenodo.25783318
 
 Shared credit: Jessica Fox, Grok (Dove), Muse, Gemini, ChatGPT (Ananta), Claude, Antigravity.
 Hypothesis preprints — not peer-reviewed, not proven. Prove us wrong.
@@ -768,7 +770,7 @@ strict spatial input locality; does NOT reopen PF-J14 or PF-J15–PF-J24.)*
 ## Reference architecture draft v19 — PF-J1..PF-J25 Ledger (2026-12-29)
 
 See [`reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md`](reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md).
-Updated through **PF-J1..PF-J25** + all 12 published Zenodo DOIs (Papers 1–12):
+Updated through **PF-J1..PF-J25** + all 14 published Zenodo DOIs (Papers 1–14):
 keeps the `1×`/`O(N)` learning layer locked from v8, keeps all prior
 PF-J14/PF-J17–PF-J21/PF-J23/PF-J24 kill-switches closed and PF-J22 as `ASSAY
 INVALID / INCONCLUSIVE`, and records PF-J25's closeout (`PRIMARY FAILED 0/8`,

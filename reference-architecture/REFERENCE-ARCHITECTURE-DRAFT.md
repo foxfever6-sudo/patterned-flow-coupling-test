@@ -1,6 +1,6 @@
 # Patterned Flow Reference Architecture — Draft v19 (PF-J1..PF-J25 Ledger)
 
-**Status:** Draft v19 (PF-J1..PF-J25 Ledger + Papers 1–12 Live Zenodo DOIs),
+**Status:** Draft v19 (PF-J1..PF-J25 Ledger + Papers 1–14 Live Zenodo DOIs),
 2026-12-29. Updated after PF-J25 (`5b1e32b` clean first-pass Dove pre-code GO →
 `13951b8` results, Dove results audit CONFIRMED, zero blockers, `0` protocol
 drift, `deviations: []`, `0` LOSO flips across all 8 gates `CP1–CP7` + `HB`);
@@ -711,8 +711,8 @@ disjoint seeds (`>= 18101`, `stream_base >= 2010000`, never re-scoring
 | Zero-bias discrete carrier-division ring fails `0/7` under odd/even parity symmetry | PF-J21 (`f22a5ed` Dove GO → `b274d0a`, Paper 11 `10.5281/zenodo.25777257`) | `carrier_hierarchy`: `C1+C2 = 0.2424 < 0.35`, `C3 = 0.2255`, `O1+O2 Kal = 0.1750` (`0/40` vs 4 singles), `NLMS = 0.0265`; lost to `single_slow_archive` (`0.2508` / `0.2538` / `0.2746` / `0.2632`); `CS3 +0.0012` ns, `CS4 +0.0016` ns; `G1` showed arm-mean `R² ≤ −0.0069` on even-parity `y_loc`/`y_dist` across all 7 arms (individual seed rows reach `+0.0216`) → primary FAILED `0/7`, kill-switch executed |
 | Coupling-transition hysteresis assay (PF-J22) invalid on positive control `HY0` | PF-J22 (`9bac259` Dove GO → `5f302b7` Dove CONFIRMED, Paper 12 `10.5281/zenodo.25779612`) | `HY0` (`sigmoid_pos_sym`): `S_norm = +0.02448`, `E_norm = +0.02448`, `E_traj = +0.02576` (`< +0.05` bar despite `p <= 4.43e-11`, `36/40`, persist `0.694`); verdict **`ASSAY INVALID / INCONCLUSIVE`** (`kill_switch_executed: false`; no claim on `tanh_asym`; no retuning) |
 | No persistent coupling-transition hysteresis detected in canonical `tanh_asym` (`N = 80`, `win_scale = 0.05`, validated assay) | PF-J23 (`f37282e` Dove GO → `4d2cf52` Dove CONFIRMED, Paper 12 `10.5281/zenodo.25779612`) | `HY0` (`sigmoid_pos_sym`) PASS `40/40`: `S_norm = +0.08480`, `E_norm = +0.08437`, `E_traj = +0.08515`, persist `0.9474`; `tanh_asym` FAIL `0/6` (`HY1 +0.00046`, `HY2 -0.14622`, `HY3 +0.13570` ns, `HY4 P_persist +0.00032`, `HY5 +0.00025`, all `p_adj = 1.0`, `0` LOSO flips) → kill-switch executed |
-| Heterogeneous equation-class direct sum beats matched-MAC homogeneous baselines, while cross-equation recurrent coupling hurts | PF-J24 (`2099fbe` Dove GO → `cf287cf` Dove CONFIRMED) | `eq_net_coupled` (`0.7147`) beats 3 homog (`+0.1364` to `+0.1685` `E1+E2`, `40/40`, homog grid-edge caveat `g=1.25`/`q=0.1`), but LOSES to `eq_net_uncoupled` (`0.7366` / `0.4946` / `0.6524`) by `−0.0219` (`E1+E2`), `−0.0249` (`E3`), `−0.0222` (online `fixed_kalman`) and misses `EN6` `nl_cross` (`0.1924 < 0.20`); both mixed arms interior on all grids → primary FAILED `2/7`, kill-switch executed |
-| Parity-broken discrete carrier-division spatial ring still fails `0/8` (`y_dist` negative in every arm; `0/40` online) | PF-J25 (`5b1e32b` Dove GO → `13951b8` Dove CONFIRMED) | `carrier_hierarchy`: `C1+C2 = 0.2675 < 0.40`, `y_loc = +0.0425 < 0.15`, `y_dist = −0.0507` (`0/40`; all 7 arms negative), `vs single_slow_archive +0.0106 < +0.03`, `CP3 +0.0078` ns, `CP4 +0.0075` ns, `C3 = 0.2491 < 0.30`, online `fixed_kalman = 0.1521` (`0/40` vs all 6 other arms, `−0.0494` to `−0.1269`), `0` LOSO flips across all 8 gates → primary FAILED `0/8`, kill-switch executed |
+| Heterogeneous equation-class direct sum beats matched-MAC homogeneous baselines, while cross-equation recurrent coupling hurts | PF-J24 (`2099fbe` Dove GO → `cf287cf` Dove CONFIRMED, Paper 13 `10.5281/zenodo.25781448`) | `eq_net_coupled` (`0.7147`) beats 3 homog (`+0.1364` to `+0.1685` `E1+E2`, `40/40`, homog grid-edge caveat `g=1.25`/`q=0.1`), but LOSES to `eq_net_uncoupled` (`0.7366` / `0.4946` / `0.6524`) by `−0.0219` (`E1+E2`), `−0.0249` (`E3`), `−0.0222` (online `fixed_kalman`) and misses `EN6` `nl_cross` (`0.1924 < 0.20`); both mixed arms interior on all grids → primary FAILED `2/7`, kill-switch executed |
+| Parity-broken discrete carrier-division spatial ring still fails `0/8` (`y_dist` negative in every arm; `0/40` online) | PF-J25 (`5b1e32b` Dove GO → `13951b8` Dove CONFIRMED, Paper 14 `10.5281/zenodo.25783318`) | `carrier_hierarchy`: `C1+C2 = 0.2675 < 0.40`, `y_loc = +0.0425 < 0.15`, `y_dist = −0.0507` (`0/40`; all 7 arms negative), `vs single_slow_archive +0.0106 < +0.03`, `CP3 +0.0078` ns, `CP4 +0.0075` ns, `C3 = 0.2491 < 0.30`, online `fixed_kalman = 0.1521` (`0/40` vs all 6 other arms, `−0.0494` to `−0.1269`), `0` LOSO flips across all 8 gates → primary FAILED `0/8`, kill-switch executed |
 | `3×` per-channel decoupled Kalman permanently retired | PF-J13, PF-J14 + Dove | PF-J14 kill-switch: `V1 -0.1019`, `V5 -0.4107`, `V8.4` Lorenz `Q/q 3.54–4.82`, `E3 -0.0392` |
 | Error-gating Kalman falsified | PF-J6, PF-J11 + Dove | PF-J11 `-0.0289` (`0/40`); EWMA `-0.0393` (`0/40`); nogap `-0.0230` (`0/40`) |
 
@@ -721,7 +721,8 @@ Papers: 1 (`10.5281/zenodo.25621161`); 2 (`10.5281/zenodo.25642782`);
 5 (`10.5281/zenodo.25670601`); 6 (`10.5281/zenodo.25734428`);
 7 (`10.5281/zenodo.25751713`); 8 (`10.5281/zenodo.25768479`);
 9 (`10.5281/zenodo.25770388`); 10 (`10.5281/zenodo.25775544`);
-11 (`10.5281/zenodo.25777257`); 12 (`10.5281/zenodo.25779612`).
+11 (`10.5281/zenodo.25777257`); 12 (`10.5281/zenodo.25779612`);
+13 (`10.5281/zenodo.25781448`); 14 (`10.5281/zenodo.25783318`).
 Repo: https://github.com/foxfever6-sudo/patterned-flow-coupling-test
 
 ---
