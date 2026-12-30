@@ -832,14 +832,15 @@ honest:
   discrete carrier-division spatial ring still failed `0/8` gates (`0` LOSO
   flips, kill-switch executed — lifting `y_loc` only to `+0.0425`, failing
   `y_dist` in every arm, missing `CP2–CP5`/`HB`, and losing `0/40` online to all
-  6 other arms; Paper 14 DOI `10.5281/zenodo.25783318`), and PF-J26 closing
-  PF-J19's `R1` tuning-budget caveat at exact `72`-vs-`72` distinct configs
-  while executing the kill-switch on a `6/7` primary failure (`H6` failed on
-  both the `0.30` harmonic floor `0.1788` and a `−0.0238` broadband routing tax
-  against strictly-interior `two_n48_shared_kalman`; narrowed post-failure
-  observations `H1–H5`, `HB`, `N1`, and `N2` show dynamic unfrozen Hedge routing
-  drove `+0.0521` vs `two_n48_shared_kalman` and `+0.0323` vs dual-`q` shared
-  Kalman while denser `72`-point shared tuning added only `+0.0030`).
+  6 other arms; Paper 14 DOI `10.5281/zenodo.25783318`), and PF-J26 removing
+  PF-J19's `R1` evaluation-count asymmetry at exact `72`-vs-`72` distinct
+  configs (search grids differ; `g > 0.995` untested) while executing the
+  kill-switch on a `6/7` primary failure (`H6` failed on both the `0.30`
+  harmonic floor `0.1788` and a `−0.0238` broadband routing tax against
+  strictly-interior `two_n48_shared_kalman`; narrowed post-failure observations
+  `H1–H5`, `HB`, `N1`, and `N2` show dynamic unfrozen Hedge routing drove
+  `+0.0521` vs `two_n48_shared_kalman` and `+0.0323` vs dual-`q` shared Kalman
+  while denser `72`-point shared tuning added only `+0.0030`).
 - **Locked learning layer:** `1×` `fixed_kalman` (abrupt drift, post-shock,
   colored noise, resonant filtering), symmetric `adaptive_floor1` /
   symmetric `shared_qr` (i.i.d. amplitude/noise stress), and `cont_nlms`

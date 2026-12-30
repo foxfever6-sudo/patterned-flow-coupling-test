@@ -830,10 +830,11 @@ Updated through **PF-J1..PF-J26** + all 14 published Zenodo DOIs (Papers 1–14)
 keeps the `1×`/`O(N)` learning layer locked from v8, keeps all prior
 PF-J14/PF-J17–PF-J21/PF-J23–PF-J25 kill-switches closed and PF-J22 as `ASSAY
 INVALID / INCONCLUSIVE`, and records PF-J26's closeout (`PRIMARY FAILED 6/7`,
-`H6` failed, kill-switch executed — matched `72`-config tuning closed PF-J19's
-`R1` caveat with narrowed post-failure observations `H1–H5`/`HB`/`N1` showing
-dynamic unfrozen Hedge routing beat strictly-interior shared Kalman controls by
-`+0.0323` to `+0.0521` while denser `72`-point tuning added only `+0.0030`, yet
-the primary failed `H6` on both the harmonic `0.30` floor (`0.1788`) and a small
-`−0.0238` broadband routing tax against `two_n48_shared_kalman`). Honest line:
-serious testable question, never proven.
+`H6` failed, kill-switch executed — matched `72`-config tuning removed PF-J19's
+`R1` evaluation-count asymmetry (`72` vs `72`; search grids differ and `g >
+0.995` was untested), with narrowed post-failure observations `H1–H5`/`HB`/`N1`
+showing dynamic unfrozen Hedge routing beat strictly-interior shared Kalman
+controls by `+0.0323` to `+0.0521` while denser `72`-point tuning added only
+`+0.0030`, yet the primary failed `H6` on both the harmonic `0.30` floor
+(`0.1788`) and a small `−0.0238` broadband routing tax against
+`two_n48_shared_kalman`). Honest line: serious testable question, never proven.
