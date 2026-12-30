@@ -1,6 +1,6 @@
 # Patterned Flow Reference Architecture — Draft v17 (PF-J1..PF-J23 Ledger)
 
-**Status:** Draft v17 (PF-J1..PF-J23 Ledger + Papers 1–10 Live Zenodo DOIs),
+**Status:** Draft v17 (PF-J1..PF-J23 Ledger + Papers 1–12 Live Zenodo DOIs),
 2026-12-29. Updated after PF-J23 (`f37282e` Dove pre-code GO → `4d2cf52`
 results, Dove results audit CONFIRMED, zero blockers, `0` protocol drift,
 `deviations: []`, `0` LOSO flips); not published as a paper. Nothing pushes or
@@ -626,7 +626,8 @@ Papers: 1 (`10.5281/zenodo.25621161`); 2 (`10.5281/zenodo.25642782`);
 3 (`10.5281/zenodo.25643573`); 4 (`10.5281/zenodo.25644307`);
 5 (`10.5281/zenodo.25670601`); 6 (`10.5281/zenodo.25734428`);
 7 (`10.5281/zenodo.25751713`); 8 (`10.5281/zenodo.25768479`);
-9 (`10.5281/zenodo.25770388`); 10 (`10.5281/zenodo.25775544`).
+9 (`10.5281/zenodo.25770388`); 10 (`10.5281/zenodo.25775544`);
+11 (`10.5281/zenodo.25777257`); 12 (`10.5281/zenodo.25779612`).
 Repo: https://github.com/foxfever6-sudo/patterned-flow-coupling-test
 
 ---
