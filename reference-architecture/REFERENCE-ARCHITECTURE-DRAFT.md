@@ -1,10 +1,54 @@
-# Patterned Flow Reference Architecture — Draft v18 (PF-J1..PF-J24 Ledger)
+# Patterned Flow Reference Architecture — Draft v19 (PF-J1..PF-J25 Ledger)
 
-**Status:** Draft v18 (PF-J1..PF-J24 Ledger + Papers 1–12 Live Zenodo DOIs),
-2026-12-29. Updated after PF-J24 (`2099fbe` clean first-pass Dove pre-code GO →
-`cf287cf` results, Dove results audit CONFIRMED, zero blockers, `0` protocol
-drift, `deviations: []`, `0` LOSO flips); not published as a paper. Nothing
-pushes or publishes without Jessica Fox's explicit yes.
+**Status:** Draft v19 (PF-J1..PF-J25 Ledger + Papers 1–12 Live Zenodo DOIs),
+2026-12-29. Updated after PF-J25 (`5b1e32b` clean first-pass Dove pre-code GO →
+`13951b8` results, Dove results audit CONFIRMED, zero blockers, `0` protocol
+drift, `deviations: []`, `0` LOSO flips across all 8 gates `CP1–CP7` + `HB`);
+not published as a paper. Nothing pushes or publishes without Jessica Fox's
+explicit yes.
+
+**Changelog v19 (PF-J25 Parity-Broken Carrier Division Closeout, 2026-12-29):**
+- **PF-J25 (`5b1e32b` clean first-pass pre-code GO protocol → `13951b8` results;
+  Dove results audit CONFIRMED to `≥ 6` decimals, zero blockers, `0` protocol
+  drift, `deviations: []`, Jessica explicit yes at `22:57:40 PST` after Dove GO
+  at `22:56:43 PST`; does NOT reopen PF-J14 or PF-J15–PF-J24):** Fresh
+  standalone parity-broken follow-up to PF-J21 on `n = 40` disjoint paired seeds
+  `17201–17240` (`17101–17110` cal, `stream_base = 1910000`, `N = 80`,
+  `4`-module spatial ring, `nnz(W) = 640`, fixed parity-breaking bias `b[i] =
+  0.50 * b_base[i]` on every `tanh` unit and `b[i] = 0.0` on piecewise-linear
+  units, widened `G_GRID = [0.35..1.40]` and `Q_ONLINE = [1e-5..0.5]`, `1,120`
+  substrate / `14,160` `fixed_kalman` MAC/step, `960` substrate floats, `83` cal
+  evals/arm, strict spatial input locality).
+- **Pre-registered verdict: `PRIMARY FAILED (0/8 passed: CP1–CP7 & HB all
+  failed) — KILL-SWITCH EXECUTED` (`0` LOSO flips across all 8 gates `CP1–CP7` +
+  `HB`, no retuning):**
+  - **Parity break lifted `y_loc` modestly, but `y_dist` failed in every arm
+    (`CP7` & `CP1` FAIL):** `carrier_hierarchy` lifted intra-module `y_loc`
+    (`d = 0`) to `+0.0425 [+0.0332, +0.0519]` (`37/40`, far below `CP7`'s `0.15`
+    bar), while opposite-module `y_dist` (`d = 2`) remained negative across all
+    7 arms (`carrier_hierarchy = −0.0507 [−0.0577, −0.0438]`, `0/40`; all 7 arm
+    means `−0.0507` to `−0.0079`), leaving linear slow archive `y_arch`
+    (`0.8103`) carrying nearly all composite `R²` (`C1 + C2 = 0.2675 [0.2540,
+    0.2809] < 0.40`).
+  - **Offline & untuned failures (`CP2–CP5` & `HB` FAIL):** `carrier_hierarchy`
+    beat the 3 faster single-carrier baselines (`+0.0515` to `+0.0614`,
+    `38–40/40`), but edged `single_slow_archive` (`0.2569`) by only `+0.0106
+    [+0.0008, +0.0204]` (`24/40`, `< +0.03`), showed no significant gain over
+    identical-graph activation swap `carrier_inverted` (`+0.0078 [−0.0007,
+    +0.0164]`, `p_adj = 0.2891`, `CP3`) or `unseparated_mixed` (`+0.0075
+    [−0.0009, +0.0158]`, `p_adj = 0.2891`, `CP4`), and missed untuned `C3`
+    (`0.2491 < 0.30`, `CP5`).
+  - **Online `fixed_kalman` collapse (`CP6` FAIL):** `carrier_hierarchy` scored
+    `0.1521 [0.1453, 0.1589]` online and **lost `0/40` seeds to all 6 other
+    arms** (`−0.0494` to `−0.1269`; `G3` `cont_nlms = 0.0327` vs
+    `single_slow_archive 0.2652`).
+  - **Clean interior calibration (`G4`) & ridge peak (`G2`):** All 6 non-archive
+    arms landed strictly interior on `G_GRID`, and all 7 arms landed strictly
+    interior on `Q_ONLINE` (`single_slow_archive` hit lower `g_edge = 0.35`);
+    `G2` confirmed `λ = 1.0` was optimal across all 7 arms.
+  - **Scoped closeout:** This tested parity-broken `4`-module `N = 80` discrete
+    carrier-division spatial ring grid is permanently closed with no retuning;
+    Paper 5's physical carrier hierarchy remains Tier 3 (untested).
 
 **Changelog v18 (PF-J24 Heterogeneous Coupled Equations Network Closeout, 2026-12-29):**
 - **PF-J24 (`2099fbe` clean first-pass pre-code GO protocol → `cf287cf` results;
@@ -621,6 +665,7 @@ disclosed conflicts, and inspectable audit trail.
 | Coupling-transition hysteresis (`tanh_asym`, `G_GRID = [0.20..3.00]`, `win_scale = 0.20`) | **ASSAY INVALID / INCONCLUSIVE (PF-J22 `HY0` failed; no claim either way)** | `sigmoid_pos_sym` positive control cleared persistence (`0.694 >= 0.60`, `p <= 4.43e-11`, `36/40`) but missed `+0.05` (`+0.02448`) due to `2`-point grid aliasing + `win_scale = 0.20` fold-smearing; `kill_switch_executed: false`; nothing concluded on `tanh_asym` (`summary.json` `gates_passed: 2` carries no verdict) |
 | Persistent coupling-transition hysteresis in canonical `tanh_asym` (`N = 80`, `K = 19` over `[0.20..3.00]`, `win_scale = 0.05`, `a = 0.50`) | **PERMANENTLY CLOSED — Primary FAILED (`1/7`: `HY0` VALID `40/40`, `tanh_asym` `0/6`, PF-J23 kill-switch)** | `HY0` (`sigmoid_pos_sym`) passed `40/40` (`S_norm = +0.08480`, `E_norm = +0.08437`, `E_traj = +0.08515`, `94.7%` persistent, `5`-plateau loop `1.55..1.95`); `tanh_asym` failed all `6` gates (`HY1 +0.00046`, `HY2 -0.14622`, `HY3 +0.13570` ns, `HY4 E_norm(50) +0.00028` / `P_persist +0.00032`, `HY5 +0.00025`, all `5` `p_adj = 1.0`, `0` LOSO flips) → no persistent hysteresis detected in this tested grid |
 | Cross-equation recurrent coupling in tested `N = 80` `20/40/20` heterogeneous equations network (`E1–E3`, `O1–O2`, matched MAC) | **PERMANENTLY CLOSED — Primary FAILED (`2/7`: `EN1, EN2` pass; `EN3–EN6 & HB` fail, PF-J24 kill-switch)** | Equation-class heterogeneity beat all 3 homogeneous baselines (`+0.1364` to `+0.1685` `E1+E2`, `40/40`; caveat: `homog_tanh`/`homog_osc` at `g_edge=1.25`, `homog_tanh`/`homog_slow_lin` at `q_edge=0.1`), but cross-equation coupling LOST to uncoupled direct sum `eq_net_uncoupled` (`−0.0219` `E1+E2`, `−0.0249` `E3`, `−0.0222` online `fixed_kalman`) and missed `EN6` `nl_cross` (`0.1924 < 0.20`); both mixed arms strictly interior on every grid and `F2` confirmed `eq_net_uncoupled` won across `lam ∈ {0.01, 0.1, 1.0}` & `zscore` |
+| Tested parity-broken `4`-module `N = 80` discrete carrier-division spatial ring (`C1–C3`, `O1–O2`, `b = 0.50 * b_base` on `tanh`, matched MAC) | **PERMANENTLY CLOSED — Primary FAILED (`0/8`, PF-J25 kill-switch)** | All 8 gates (`CP1–CP7`, `HB`) failed (`0` LOSO flips across all 8 gates): parity break lifted `y_loc` only to `+0.0425` (`< 0.15`), while `y_dist` stayed negative across all 7 arms (`−0.0507` in `carrier_hierarchy`, `0/40`), `C1+C2 = 0.2675 < 0.40`, `vs single_slow_archive +0.0106 < +0.03`, `CP3 +0.0078` ns, `CP4 +0.0075` ns, `C3 = 0.2491 < 0.30`, and online `fixed_kalman = 0.1521` lost `0/40` to all 6 other arms (`−0.0494` to `−0.1269`); all 6 non-archive arms interior on `G_GRID` and all 7 interior on `Q_ONLINE` |
 | Cross-mode synergy in linear or unrotated `tanh` hybrid | **Not identifiable / Not claimed (PF-J16, PF-J17)** | Both `linear_res` and unrotated `2×2` `tanh` are exact direct sums; `linear_res` passes `X1–X7` (`H3 +0.0374` above chord) strictly via feature union + diminishing returns, not interaction |
 | Trace-cap RLS on `W*`-shifting MIMO | **Dropped (PF-J12..J14)** | PF-J14 `0.4884` (`N4 ch2 -0.2617`) vs NLMS `0.6583` & Kalman `0.7229` |
 | Selective stress superiority | **Falsified (PF-J9..J12)** | Loses `continuous_control` on stress 0/40 in 1D & 3D MIMO |
@@ -631,11 +676,11 @@ disclosed conflicts, and inspectable audit trail.
 
 ---
 
-## 8. Optional Future Open Questions (Only If Continuing Beyond PF-J24)
+## 8. Optional Future Open Questions (Only If Continuing Beyond PF-J25)
 
 Any future work requires a fresh standalone `PROTOCOL.md` commit and fresh
-disjoint seeds (`>= 17101`, `stream_base >= 1910000`, never re-scoring
-`16201–16240`):
+disjoint seeds (`>= 18101`, `stream_base >= 2010000`, never re-scoring
+`17201–17240`):
 1. **Directed / asymmetric cross-equation coupling or uncoupled heterogeneous
    direct-sum architectures:** Testing whether strictly directed feedforward
    bridges (e.g., `O, L → T` without back-polluting `O` and `L`) or uncoupled
@@ -665,6 +710,7 @@ disjoint seeds (`>= 17101`, `stream_base >= 1910000`, never re-scoring
 | Coupling-transition hysteresis assay (PF-J22) invalid on positive control `HY0` | PF-J22 (`9bac259` Dove GO → `5f302b7` Dove CONFIRMED, Paper 12 `10.5281/zenodo.25779612`) | `HY0` (`sigmoid_pos_sym`): `S_norm = +0.02448`, `E_norm = +0.02448`, `E_traj = +0.02576` (`< +0.05` bar despite `p <= 4.43e-11`, `36/40`, persist `0.694`); verdict **`ASSAY INVALID / INCONCLUSIVE`** (`kill_switch_executed: false`; no claim on `tanh_asym`; no retuning) |
 | No persistent coupling-transition hysteresis detected in canonical `tanh_asym` (`N = 80`, `win_scale = 0.05`, validated assay) | PF-J23 (`f37282e` Dove GO → `4d2cf52` Dove CONFIRMED, Paper 12 `10.5281/zenodo.25779612`) | `HY0` (`sigmoid_pos_sym`) PASS `40/40`: `S_norm = +0.08480`, `E_norm = +0.08437`, `E_traj = +0.08515`, persist `0.9474`; `tanh_asym` FAIL `0/6` (`HY1 +0.00046`, `HY2 -0.14622`, `HY3 +0.13570` ns, `HY4 P_persist +0.00032`, `HY5 +0.00025`, all `p_adj = 1.0`, `0` LOSO flips) → kill-switch executed |
 | Heterogeneous equation-class direct sum beats matched-MAC homogeneous baselines, while cross-equation recurrent coupling hurts | PF-J24 (`2099fbe` Dove GO → `cf287cf` Dove CONFIRMED) | `eq_net_coupled` (`0.7147`) beats 3 homog (`+0.1364` to `+0.1685` `E1+E2`, `40/40`, homog grid-edge caveat `g=1.25`/`q=0.1`), but LOSES to `eq_net_uncoupled` (`0.7366` / `0.4946` / `0.6524`) by `−0.0219` (`E1+E2`), `−0.0249` (`E3`), `−0.0222` (online `fixed_kalman`) and misses `EN6` `nl_cross` (`0.1924 < 0.20`); both mixed arms interior on all grids → primary FAILED `2/7`, kill-switch executed |
+| Parity-broken discrete carrier-division spatial ring still fails `0/8` (`y_dist` negative in every arm; `0/40` online) | PF-J25 (`5b1e32b` Dove GO → `13951b8` Dove CONFIRMED) | `carrier_hierarchy`: `C1+C2 = 0.2675 < 0.40`, `y_loc = +0.0425 < 0.15`, `y_dist = −0.0507` (`0/40`; all 7 arms negative), `vs single_slow_archive +0.0106 < +0.03`, `CP3 +0.0078` ns, `CP4 +0.0075` ns, `C3 = 0.2491 < 0.30`, online `fixed_kalman = 0.1521` (`0/40` vs all 6 other arms, `−0.0494` to `−0.1269`), `0` LOSO flips across all 8 gates → primary FAILED `0/8`, kill-switch executed |
 | `3×` per-channel decoupled Kalman permanently retired | PF-J13, PF-J14 + Dove | PF-J14 kill-switch: `V1 -0.1019`, `V5 -0.4107`, `V8.4` Lorenz `Q/q 3.54–4.82`, `E3 -0.0392` |
 | Error-gating Kalman falsified | PF-J6, PF-J11 + Dove | PF-J11 `-0.0289` (`0/40`); EWMA `-0.0393` (`0/40`); nogap `-0.0230` (`0/40`) |
 
@@ -680,13 +726,13 @@ Repo: https://github.com/foxfever6-sudo/patterned-flow-coupling-test
 
 ## 10. Closing
 
-Across **PF-J1 through PF-J24** — every recent study pre-registered in a
+Across **PF-J1 through PF-J25** — every recent study pre-registered in a
 standalone public `PROTOCOL.md` commit and audited by Dove (`PF-J1..PF-J19`
 byte-for-byte verified `max_abs_diff = 0.0`; `PF-J20` static code audit GO;
-`PF-J21` pre-code GO + CSV recomputation; `PF-J22`, `PF-J23`, and `PF-J24`
-pre-code GO + results audits CONFIRMED) — the small-model empirical ledger is
-clean and honest:
-- **Substrates, switching, retention, spiking, carrier ring, hysteresis &
+`PF-J21` pre-code GO + CSV recomputation; `PF-J22`, `PF-J23`, `PF-J24`, and
+`PF-J25` pre-code GO + results audits CONFIRMED) — the small-model empirical
+ledger is clean and honest:
+- **Substrates, switching, retention, spiking, carrier rings, hysteresis &
   heterogeneous equations networks:** broadband below-edge / edge-of-stability
   recurrent reservoirs (`tanh` + `linear_ssm`), pure harmonic resonance strictly
   as a narrowband `fixed_kalman` specialist with a steep broadband tax (PF-J15),
@@ -713,12 +759,18 @@ clean and honest:
   `40/40` at `+0.08480`, `94.7%` persistent; `tanh_asym` `0/6` FAIL, all
   `p_adj = 1.0`, `0` LOSO flips — no persistent hysteresis detected within this
   tested `N = 80`, `win_scale = 0.05` grid; Paper 12 DOI
-  `10.5281/zenodo.25779612`), and PF-J24 cleanly separating equation-class
+  `10.5281/zenodo.25779612`), PF-J24 cleanly separating equation-class
   heterogeneity from cross-equation recurrent coupling (`2/7` pass, kill-switch
   executed — heterogeneity beat matched-MAC homogeneous baselines subject to
   homogeneous grid-edge caveats, while cross-equation coupling hurt relative to
   the uncoupled heterogeneous direct sum across offline, untuned, and online
-  Kalman tests, with both mixed-equation arms strictly interior on every grid).
+  Kalman tests, with both mixed-equation arms strictly interior on every grid),
+  and PF-J25 confirming that even after breaking PF-J21's zero-bias parity
+  symmetry (`b = 0.50 * b_base` on `tanh`, widened grids), the tested `4`-module
+  `N = 80` discrete carrier-division spatial ring still failed `0/8` gates (`0`
+  LOSO flips, kill-switch executed — lifting `y_loc` only to `+0.0425`, failing
+  `y_dist` in every arm, missing `CP2–CP5`/`HB`, and losing `0/40` online to all
+  6 other arms).
 - **Locked learning layer:** `1×` `fixed_kalman` (abrupt drift, post-shock,
   colored noise, resonant filtering), symmetric `adaptive_floor1` /
   symmetric `shared_qr` (i.i.d. amplitude/noise stress), and `cont_nlms`

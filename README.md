@@ -720,15 +720,58 @@ retuning):**
   across `F2` ridge variants `lam ∈ {0.01, 0.1, 1.0}` and `zscore + lam = 1.0`,
   ruling out grid-edge and feature-scale artifacts.
 
-## Reference architecture draft v18 — PF-J1..PF-J24 Ledger (2026-12-29)
+## Reference architecture draft v18 (2026-12-29)
 
 See [`reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md`](reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md).
-Updated through **PF-J1..PF-J24** + all 12 published Zenodo DOIs (Papers 1–12):
+PF-J1..PF-J24 ledger + Papers 1–12 live DOIs (`aaf055c`; superseded by v19
+after PF-J25).
+
+## PF-J25 parity-broken carrier division spatial ring (2026-12-29)
+
+Separate public protocol freeze BEFORE any code or test seeds (`5b1e32b`, clean
+first-pass Dove pre-code GO at `22:56:43 PST` → Jessica explicit yes at
+`22:57:40 PST`); results commit `13951b8` (**Dove results audit CONFIRMED**,
+zero blockers, all 8 gates matched to `≥ 6` decimals, `0` lines protocol drift
+from `5b1e32b`, `deviations: []`, `0` LOSO flips across all 8 gates `CP1–CP7` +
+`HB`) — see [`pf-j25-carrier-parity-break/`](pf-j25-carrier-parity-break/README.md).
+*(Fresh standalone parity-broken follow-up to PF-J21 on `n = 40` disjoint paired
+seeds `17201–17240`, `17101–17110` cal, `stream_base = 1910000`, `N = 80`,
+`4`-module ring, `nnz(W) = 640`, fixed parity-breaking bias `b[i] = 0.50 *
+b_base[i]` on every `tanh` unit and `b[i] = 0.0` on piecewise-linear units,
+widened `G_GRID = [0.35..1.40]` and `Q_ONLINE = [1e-5..0.5]`, `1,120` substrate
+/ `14,160` `fixed_kalman` MAC/step, `960` substrate floats, `83` cal evals/arm,
+strict spatial input locality; does NOT reopen PF-J14 or PF-J15–PF-J24.)*
+**Pre-registered verdict: `PRIMARY FAILED (0/8 passed: CP1–CP7 & HB all failed)
+— KILL-SWITCH EXECUTED` (permanently closed for this tested grid; no retuning):**
+- **Modest local parity-break only (`CP7` & `CP1` FAIL):** `carrier_hierarchy`
+  lifted intra-module `y_loc` (`d = 0`) to `+0.0425 [+0.0332, +0.0519]`
+  (`37/40`, far below `CP7`'s `0.15` bar), while opposite-module `y_dist`
+  (`d = 2`) remained negative in every single arm (`carrier_hierarchy = −0.0507
+  [−0.0577, −0.0438]`, `0/40`; all 7 arms `−0.0507` to `−0.0079`), leaving
+  linear slow archive `y_arch` (`0.8103`) carrying nearly all composite `R²`
+  (`C1 + C2 = 0.2675 [0.2540, 0.2809] < 0.40`).
+- **Offline margins & online collapse (`CP2–CP6` & `HB` FAIL):**
+  `carrier_hierarchy` beat the 3 faster single-carrier baselines (`+0.0515` to
+  `+0.0614`, `38–40/40`), but edged `single_slow_archive` (`0.2569`) by only
+  `+0.0106 [+0.0008, +0.0204]` (`24/40`, `< +0.03`), showed no significant gain
+  over identical-graph activation swap `carrier_inverted` (`+0.0078 [−0.0007,
+  +0.0164]`, `p_adj = 0.2891`, `CP3`) or `unseparated_mixed` (`+0.0075 [−0.0009,
+  +0.0158]`, `p_adj = 0.2891`, `CP4`), missed untuned `C3` (`0.2491 < 0.30`,
+  `CP5`), and collapsed online under `fixed_kalman` (`0.1521`, losing `0/40`
+  seeds to all 6 other arms by `−0.0494` to `−0.1269`, `CP6`; `G3` `cont_nlms =
+  0.0327` vs `single_slow_archive 0.2652`). All 6 non-archive arms landed
+  strictly interior on `G_GRID` and all 7 arms landed strictly interior on
+  `Q_ONLINE` (`single_slow_archive` hit lower `g_edge = 0.35`).
+
+## Reference architecture draft v19 — PF-J1..PF-J25 Ledger (2026-12-29)
+
+See [`reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md`](reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md).
+Updated through **PF-J1..PF-J25** + all 12 published Zenodo DOIs (Papers 1–12):
 keeps the `1×`/`O(N)` learning layer locked from v8, keeps all prior
-PF-J14/PF-J17–PF-J21/PF-J23 kill-switches closed and PF-J22 as `ASSAY INVALID /
-INCONCLUSIVE`, and records PF-J24's closeout (`PRIMARY FAILED 2/7`, kill-switch
-executed — equation-class heterogeneity beat matched-MAC homogeneous baselines
-subject to homogeneous grid-edge caveats, while cross-equation recurrent
-coupling hurt relative to the uncoupled heterogeneous direct sum across
-offline, untuned, and online Kalman tests). Honest line: serious testable
+PF-J14/PF-J17–PF-J21/PF-J23/PF-J24 kill-switches closed and PF-J22 as `ASSAY
+INVALID / INCONCLUSIVE`, and records PF-J25's closeout (`PRIMARY FAILED 0/8`,
+kill-switch executed — even after breaking PF-J21's zero-bias parity symmetry,
+the tested `4`-module `N = 80` discrete carrier-division spatial ring lifted
+`y_loc` only to `+0.0425`, failed `y_dist` in every arm, missed `CP2–CP5`/`HB`,
+and lost `0/40` online to all 6 other arms). Honest line: serious testable
 question, never proven.

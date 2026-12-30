@@ -2,7 +2,7 @@
 
 **Status:** **COMPLETE — `PRIMARY FAILED (0/8 passed) — KILL-SWITCH EXECUTED`** (`CP1–CP7` and `HB` all failed; **`0` leave-one-seed-out flips across all 8 gates `CP1–CP7` and `HB`**).  
 **Frozen Protocol Pin:** Commit `5b1e32b8db7fdbd4b6aeb4e1b0956104ce74b723` (`pf-j25-carrier-parity-break/PROTOCOL.md`, git blob `07c0f81df575db48f0a1d4585ce1c927e857deb3`, byte-identical — zero edits after freeze).  
-**Governance:** Clean first-pass Dove read-only pre-code **GO** at `5b1e32b` (`2026-12-29 22:56:43 PST` / `2026-12-30 01:56:43 EST`) + Jessica Fox explicit **yes** (`2026-12-29 22:57:40 PST` / `22:57:45 PST`; `2026-12-30 01:57:40 EST`) prior to code execution. `results/run_info.json` logs `"deviations": []`.  
+**Governance:** Clean first-pass Dove read-only pre-code **GO** at `5b1e32b` (`2026-12-29 22:56:43 PST` / `2026-12-30 01:56:43 EST`) + Jessica Fox explicit **yes** (`2026-12-29 22:57:40 PST` / `2026-12-30 01:57:40 EST`) prior to code execution; Dove read-only results audit of `13951b8` **CONFIRMED** (zero blockers, all 8 gates verified to `≥ 6` decimals, `0` LOSO flips across `CP1–CP7` + `HB`). `results/run_info.json` logs `"deviations": []`.  
 **Seeds & Streams:** Fresh calibration seeds `17101–17110` (`n = 10`, `83` evals/arm), fresh paired test seeds `17201–17240` (`n = 40`, evaluated once), `STREAM_BASE = 1910000`, `500` unique RNG IDs strictly in `2,542,738..2,548,504` (disjoint from PF-J1..PF-J24). Does **NOT** reopen PF-J14 or PF-J15–PF-J24.
 
 ---
@@ -103,6 +103,7 @@ Dove's 6 substantive non-blocking pre-code notes on `5b1e32b` (recorded without 
 4. `CP1` (`0.40 / 0.35`) and `CP6` (`0.25 / 0.20`) are stricter than PF-J21's `CS1` (`0.35 / 0.30`) and `CS6` (`0.20 / 0.15`).
 5. Grid-edge flags (`g_edge`, `q_edge`, `mu_edge`) are reported for all 7 arms in Section 3 (`G4`).
 6. Non-reopening covers the full prior series PF-J14 through PF-J24 (including PF-J15 and PF-J16, as stated at `PROTOCOL.md:118`).
+7. Pre-code Note 7 (`N1`, cosmetic): frozen `PROTOCOL.md:3` still states the pre-push status line and is left byte-identical by governance rule. Results-audit Note `N2`: exact MAC (`1,120` substrate / `14,160` `fixed_kalman` / `1,440` `cont_nlms`) and memory (`960` substrate floats) matching hold identically by construction across all 7 arms (`PROTOCOL.md` Section 2) rather than being emitted as separate numeric fields in `results/run_info.json`.
 
 ---
 
