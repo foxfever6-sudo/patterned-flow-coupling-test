@@ -1,0 +1,117 @@
+{
+  "study": "PF-J26",
+  "protocol_commit": "180bf82547ca609a33e2e0ab1674abcb01df8cba",
+  "protocol_blob": "662c06929af50c3b193cc2b7a565c2f6666277d4",
+  "stream_base": 2010000,
+  "rng_id_range": [
+    2679738,
+    2685242
+  ],
+  "cal_seeds": [
+    18101,
+    18110
+  ],
+  "test_seeds": [
+    18201,
+    18240
+  ],
+  "n_test_seeds": 40,
+  "n_workers": 4,
+  "wall_s": 176.66,
+  "row_counts": {
+    "trials": 720,
+    "n1_matched_knob_trials": 240
+  },
+  "arm_budgets": {
+    "hedge_spec_n48_nofreeze": {
+      "states": 96,
+      "feature_mac": 288,
+      "readout_mix_mac": 9520,
+      "total_mac_per_step": 9808,
+      "memory_floats": 4994,
+      "cal_evals_total": 72,
+      "cal_evals_distinct": 72
+    },
+    "two_n48_shared_kalman": {
+      "states": 96,
+      "feature_mac": 288,
+      "readout_mix_mac": 18720,
+      "total_mac_per_step": 19008,
+      "memory_floats": 9600,
+      "cal_evals_total": 72,
+      "cal_evals_distinct": 72
+    },
+    "two_n48_shared_2q_kalman": {
+      "states": 96,
+      "feature_mac": 288,
+      "readout_mix_mac": 18720,
+      "total_mac_per_step": 19008,
+      "memory_floats": 9600,
+      "cal_evals_total": 72,
+      "cal_evals_distinct": 72
+    },
+    "two_n32_shared_kalman": {
+      "states": 64,
+      "feature_mac": 192,
+      "readout_mix_mac": 8384,
+      "total_mac_per_step": 8576,
+      "memory_floats": 4352,
+      "cal_evals_total": 72,
+      "cal_evals_distinct": 72
+    },
+    "two_n48_mean_unfrozen": {
+      "states": 96,
+      "feature_mac": 288,
+      "readout_mix_mac": 9506,
+      "total_mac_per_step": 9794,
+      "memory_floats": 4992,
+      "cal_evals_total": 72,
+      "cal_evals_distinct": 72
+    },
+    "hedge_spec_n48_freeze": {
+      "states": 96,
+      "feature_mac": 288,
+      "readout_mix_mac": 9520,
+      "total_mac_per_step": 9808,
+      "memory_floats": 4994,
+      "cal_evals_total": 72,
+      "cal_evals_distinct": 72
+    }
+  },
+  "invariants_seed_18101": {
+    "seed": 18101,
+    "orthogonality_verified": true,
+    "spectral_radius_all_B": 1.0,
+    "cal_distinct_configs_all_6_arms": 72,
+    "schedules": {
+      "T1_tune_balanced": {
+        "n_blocks": 6,
+        "total_steps": 4000,
+        "s_harm_std": 0.9999999999999999,
+        "u_std": 1.0000000000000002
+      },
+      "T2_untuned_asymmetric": {
+        "n_blocks": 7,
+        "total_steps": 4000,
+        "s_harm_std": 1.0,
+        "u_std": 1.0
+      },
+      "T3_untuned_fast_uneven": {
+        "n_blocks": 9,
+        "total_steps": 4000,
+        "s_harm_std": 1.0,
+        "u_std": 1.0
+      }
+    }
+  },
+  "dove_nonblocking_notes_recorded": [
+    "Note 1 (PROTOCOL.md:8): tuning budget is matched in exact count (72 distinct configs/arm), not identical search geometry (shared controls get denser 8x9 g x q up to q=2.0; Hedge uses 6x8 + 24 eta x alpha).",
+    "Note 2 (Grid edges): all grid-edge flags (g_edge, q_edge, q0_edge, q1_edge, eta_edge, alpha_edge) are reported beside the verdict in README.md and summary.json.",
+    "Note 3 (N1): firewalled N1 (shared_coarse48 and shared_locked_to_nofreeze) is reported unconditionally regardless of primary pass/fail.",
+    "Note 4 (No positive control): there is no separate positive-control arm; H6 is a floor/balance guard on the primary.",
+    "Note 5 (Arm 5): two_n48_mean_unfrozen also uses the denser 8x9 (g, q) grid.",
+    "Note 6 (PROTOCOL.md:92): T1_tune_balanced is calibrated on seeds 18101-18110 and scored in the primary on test seeds 18201-18240 only.",
+    "Note 7 (PROTOCOL.md:3, cosmetic): frozen protocol status line remains unchanged by governance rule."
+  ],
+  "deviations": []
+}

@@ -1,0 +1,87 @@
+{
+  "protocol_commit": "180bf82547ca609a33e2e0ab1674abcb01df8cba",
+  "protocol_blob": "662c06929af50c3b193cc2b7a565c2f6666277d4",
+  "cal_seeds": [
+    18101,
+    18110
+  ],
+  "cal_bench": "T1_tune_balanced",
+  "arms": {
+    "hedge_spec_n48_nofreeze": {
+      "g_star": 0.995,
+      "q_star": 0.01,
+      "eta_star": 2.0,
+      "alpha_star": 0.005,
+      "stage1_t1_eq": 0.5208940942590693,
+      "cal_t1_eq": 0.5209353791099771,
+      "cal_evals_total": 72,
+      "cal_evals_distinct": 72,
+      "g_edge": true,
+      "q_edge": false,
+      "eta_edge": false,
+      "alpha_edge": false
+    },
+    "two_n48_shared_kalman": {
+      "g_star": 0.97,
+      "q_star": 0.0005,
+      "cal_t1_eq": 0.47304906056732837,
+      "cal_evals_total": 72,
+      "cal_evals_distinct": 72,
+      "g_edge": false,
+      "q_edge": false
+    },
+    "two_n48_shared_2q_kalman": {
+      "g_star": 0.96,
+      "q0_star": 0.01,
+      "q1_star": 0.001,
+      "stage1_q_star": 0.001,
+      "stage1_t1_eq": 0.4709347323512347,
+      "cal_t1_eq": 0.49584730974372365,
+      "cal_evals_total": 72,
+      "cal_evals_distinct": 72,
+      "g_edge": false,
+      "q0_edge": false,
+      "q1_edge": false
+    },
+    "two_n32_shared_kalman": {
+      "g_star": 0.995,
+      "q_star": 0.001,
+      "cal_t1_eq": 0.46056890163992936,
+      "cal_evals_total": 72,
+      "cal_evals_distinct": 72,
+      "g_edge": true,
+      "q_edge": false
+    },
+    "two_n48_mean_unfrozen": {
+      "g_star": 0.995,
+      "q_star": 0.001,
+      "cal_t1_eq": 0.45270713705969523,
+      "cal_evals_total": 72,
+      "cal_evals_distinct": 72,
+      "g_edge": true,
+      "q_edge": false
+    },
+    "hedge_spec_n48_freeze": {
+      "g_star": 0.96,
+      "q_star": 0.0001,
+      "eta_star": 2.0,
+      "alpha_star": 0.001,
+      "stage1_t1_eq": 0.5396574295764649,
+      "cal_t1_eq": 0.5459924361251043,
+      "cal_evals_total": 72,
+      "cal_evals_distinct": 72,
+      "g_edge": false,
+      "q_edge": false,
+      "eta_edge": false,
+      "alpha_edge": true
+    }
+  },
+  "n1_shared_coarse48": {
+    "g_star": 0.96,
+    "q_star": 0.001,
+    "cal_t1_eq": 0.4709347323512347,
+    "cal_evals_distinct": 48,
+    "g_edge": false,
+    "q_edge": false
+  }
+}
