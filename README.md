@@ -58,6 +58,7 @@ coupling and no-feedback controls.
 12. https://doi.org/10.5281/zenodo.25779612
 13. https://doi.org/10.5281/zenodo.25781448
 14. https://doi.org/10.5281/zenodo.25783318
+15. https://doi.org/10.5281/zenodo.25796735
 
 Shared credit: Jessica Fox, Grok (Dove), Muse, Gemini, ChatGPT (Ananta), Claude, Antigravity.
 Hypothesis preprints — not peer-reviewed, not proven. Prove us wrong.
@@ -826,7 +827,7 @@ retuning):**
 ## Reference architecture draft v20 — PF-J1..PF-J26 Ledger (2026-12-30)
 
 See [`reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md`](reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md).
-Updated through **PF-J1..PF-J26** + all 14 published Zenodo DOIs (Papers 1–14):
+Updated through **PF-J1..PF-J26** + all 15 published Zenodo DOIs (Papers 1–15):
 keeps the `1×`/`O(N)` learning layer locked from v8, keeps all prior
 PF-J14/PF-J17–PF-J21/PF-J23–PF-J25 kill-switches closed and PF-J22 as `ASSAY
 INVALID / INCONCLUSIVE`, and records PF-J26's closeout (`PRIMARY FAILED 6/7`,

@@ -1,6 +1,6 @@
 # Patterned Flow Reference Architecture — Draft v20 (PF-J1..PF-J26 Ledger)
 
-**Status:** Draft v20 (PF-J1..PF-J26 Ledger + Papers 1–14 Live Zenodo DOIs),
+**Status:** Draft v20 (PF-J1..PF-J26 Ledger + Papers 1–15 Live Zenodo DOIs),
 2026-12-30. Updated after PF-J26 (`180bf82` clean first-pass Dove pre-code GO →
 `cfb4aa8` results, Dove results audit CONFIRMED, zero blockers, all `43`
 recomputed values matched to `4` decimals, `0` protocol drift, `deviations: []`,
@@ -769,7 +769,7 @@ disjoint seeds (`>= 19101`, `stream_base >= 2110000`, never re-scoring
 | No persistent coupling-transition hysteresis detected in canonical `tanh_asym` (`N = 80`, `win_scale = 0.05`, validated assay) | PF-J23 (`f37282e` Dove GO → `4d2cf52` Dove CONFIRMED, Paper 12 `10.5281/zenodo.25779612`) | `HY0` (`sigmoid_pos_sym`) PASS `40/40`: `S_norm = +0.08480`, `E_norm = +0.08437`, `E_traj = +0.08515`, persist `0.9474`; `tanh_asym` FAIL `0/6` (`HY1 +0.00046`, `HY2 -0.14622`, `HY3 +0.13570` ns, `HY4 P_persist +0.00032`, `HY5 +0.00025`, all `p_adj = 1.0`, `0` LOSO flips) → kill-switch executed |
 | Heterogeneous equation-class direct sum beats matched-MAC homogeneous baselines, while cross-equation recurrent coupling hurts | PF-J24 (`2099fbe` Dove GO → `cf287cf` Dove CONFIRMED, Paper 13 `10.5281/zenodo.25781448`) | `eq_net_coupled` (`0.7147`) beats 3 homog (`+0.1364` to `+0.1685` `E1+E2`, `40/40`, homog grid-edge caveat `g=1.25`/`q=0.1`), but LOSES to `eq_net_uncoupled` (`0.7366` / `0.4946` / `0.6524`) by `−0.0219` (`E1+E2`), `−0.0249` (`E3`), `−0.0222` (online `fixed_kalman`) and misses `EN6` `nl_cross` (`0.1924 < 0.20`); both mixed arms interior on all grids → primary FAILED `2/7`, kill-switch executed |
 | Parity-broken discrete carrier-division spatial ring still fails `0/8` (`y_dist` negative in every arm; `0/40` online) | PF-J25 (`5b1e32b` Dove GO → `13951b8` Dove CONFIRMED, Paper 14 `10.5281/zenodo.25783318`) | `carrier_hierarchy`: `C1+C2 = 0.2675 < 0.40`, `y_loc = +0.0425 < 0.15`, `y_dist = −0.0507` (`0/40`; all 7 arms negative), `vs single_slow_archive +0.0106 < +0.03`, `CP3 +0.0078` ns, `CP4 +0.0075` ns, `C3 = 0.2491 < 0.30`, online `fixed_kalman = 0.1521` (`0/40` vs all 6 other arms, `−0.0494` to `−0.1269`), `0` LOSO flips across all 8 gates → primary FAILED `0/8`, kill-switch executed |
-| Matched `72`-config unfrozen Hedge beats strictly-interior shared Kalman controls (`H1–H5`, `HB`, `N1`) yet fails `H6` (`6/7` primary fail) on harmonic floor & small broadband routing tax | PF-J26 (`180bf82` Dove GO → `cfb4aa8` Dove CONFIRMED) | `hedge_spec_n48_nofreeze` (`0.4759`, `g_edge=0.995`) fails `H6` (harmonic `0.1788 < 0.30`, broadband `−0.0238` vs `two_n48_shared_kalman`, `1/40`, `< −0.02`); narrowed post-failure observations: `H1 +0.0521` (`40/40`), `H2 +0.0323/+0.0666`, `H3` `6/6` (`+0.0265..+0.0749`), `H4 +0.0628` (`40/40`), `H5 +0.0104`, `N1` denser `72`-pt grid adds `+0.0030` only (`0` LOSO flips across all `7` gates) → primary FAILED `6/7`, kill-switch executed |
+| Matched `72`-config unfrozen Hedge beats strictly-interior shared Kalman controls (`H1–H5`, `HB`, `N1`) yet fails `H6` (`6/7` primary fail) on harmonic floor & small broadband routing tax | PF-J26 (`180bf82` Dove GO → `cfb4aa8` Dove CONFIRMED, Paper 15 `10.5281/zenodo.25796735`) | `hedge_spec_n48_nofreeze` (`0.4759`, `g_edge=0.995`) fails `H6` (harmonic `0.1788 < 0.30`, broadband `−0.0238` vs `two_n48_shared_kalman`, `1/40`, `< −0.02`); narrowed post-failure observations: `H1 +0.0521` (`40/40`), `H2 +0.0323/+0.0666`, `H3` `6/6` (`+0.0265..+0.0749`), `H4 +0.0628` (`40/40`), `H5 +0.0104`, `N1` denser `72`-pt grid adds `+0.0030` only (`0` LOSO flips across all `7` gates) → primary FAILED `6/7`, kill-switch executed |
 | `3×` per-channel decoupled Kalman permanently retired | PF-J13, PF-J14 + Dove | PF-J14 kill-switch: `V1 -0.1019`, `V5 -0.4107`, `V8.4` Lorenz `Q/q 3.54–4.82`, `E3 -0.0392` |
 | Error-gating Kalman falsified | PF-J6, PF-J11 + Dove | PF-J11 `-0.0289` (`0/40`); EWMA `-0.0393` (`0/40`); nogap `-0.0230` (`0/40`) |
 
@@ -779,7 +779,8 @@ Papers: 1 (`10.5281/zenodo.25621161`); 2 (`10.5281/zenodo.25642782`);
 7 (`10.5281/zenodo.25751713`); 8 (`10.5281/zenodo.25768479`);
 9 (`10.5281/zenodo.25770388`); 10 (`10.5281/zenodo.25775544`);
 11 (`10.5281/zenodo.25777257`); 12 (`10.5281/zenodo.25779612`);
-13 (`10.5281/zenodo.25781448`); 14 (`10.5281/zenodo.25783318`).
+13 (`10.5281/zenodo.25781448`); 14 (`10.5281/zenodo.25783318`);
+15 (`10.5281/zenodo.25796735`).
 Repo: https://github.com/foxfever6-sudo/patterned-flow-coupling-test
 
 ---
@@ -840,7 +841,8 @@ honest:
   strictly-interior `two_n48_shared_kalman`; narrowed post-failure observations
   `H1–H5`, `HB`, `N1`, and `N2` show dynamic unfrozen Hedge routing drove
   `+0.0521` vs `two_n48_shared_kalman` and `+0.0323` vs dual-`q` shared Kalman
-  while denser `72`-point shared tuning added only `+0.0030`).
+  while denser `72`-point shared tuning added only `+0.0030`; Paper 15 DOI
+  `10.5281/zenodo.25796735`).
 - **Locked learning layer:** `1×` `fixed_kalman` (abrupt drift, post-shock,
   colored noise, resonant filtering), symmetric `adaptive_floor1` /
   symmetric `shared_qr` (i.i.d. amplitude/noise stress), and `cont_nlms`
