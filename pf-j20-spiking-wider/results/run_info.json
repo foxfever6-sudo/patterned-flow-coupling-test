@@ -1,0 +1,14 @@
+{
+  "protocol_commit": "9cad719643593a588921e3fdad04b5d0d55c36ab",
+  "cal_seeds": "12101..12110",
+  "test_seeds": "12201..12240",
+  "stream_base": 1410000,
+  "n_workers": 4,
+  "sweep_rows": 6240,
+  "online_rows": 640,
+  "f1_rows": 1800,
+  "f2_rows": 280,
+  "cal_s": 56.47,
+  "wall_s": 86.92,
+  "deviations": []
+}
