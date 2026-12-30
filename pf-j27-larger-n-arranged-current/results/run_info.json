@@ -1,0 +1,297 @@
+{
+  "study": "PF-J27",
+  "protocol_commit": "d0bcf880f2913b69ad6f220275a948ef73a457be",
+  "protocol_blob": "5560322a2c192bb7e5a805528a5fbd788adf1d93",
+  "stream_base": 2110000,
+  "rng_id_range": [
+    4020101,
+    4034024
+  ],
+  "rng_ids_unique": 750,
+  "cal_seeds": [
+    19101,
+    19102,
+    19103,
+    19104,
+    19105,
+    19106,
+    19107,
+    19108,
+    19109,
+    19110
+  ],
+  "test_seeds": [
+    19201,
+    19202,
+    19203,
+    19204,
+    19205,
+    19206,
+    19207,
+    19208,
+    19209,
+    19210,
+    19211,
+    19212,
+    19213,
+    19214,
+    19215,
+    19216,
+    19217,
+    19218,
+    19219,
+    19220,
+    19221,
+    19222,
+    19223,
+    19224,
+    19225,
+    19226,
+    19227,
+    19228,
+    19229,
+    19230,
+    19231,
+    19232,
+    19233,
+    19234,
+    19235,
+    19236,
+    19237,
+    19238,
+    19239,
+    19240
+  ],
+  "n_test_seeds": 40,
+  "n_workers": 4,
+  "cal_wall_s": 112.99,
+  "test_wall_s": 68.17,
+  "wall_s": 183.9,
+  "row_counts": {
+    "calibration_scores": 156,
+    "offline_trials": 720,
+    "component_trials": 720,
+    "d2_ridge_sensitivity": 2400,
+    "ac0_trials": 160,
+    "online_trials": 480
+  },
+  "arm_budgets": {
+    "arranged_current_n320": {
+      "N": 320,
+      "nnz_W": 2560,
+      "nnz_W_in": 16,
+      "sub_mac_per_step": 3216,
+      "online_nlms_mac_per_step": 4178,
+      "sub_memory_floats": 3216,
+      "online_memory_floats": 3536,
+      "cal_evals_total": 24,
+      "cal_evals_distinct": 24
+    },
+    "shuffled_current_n320": {
+      "N": 320,
+      "nnz_W": 2560,
+      "nnz_W_in": 16,
+      "sub_mac_per_step": 3216,
+      "online_nlms_mac_per_step": 4178,
+      "sub_memory_floats": 3216,
+      "online_memory_floats": 3536,
+      "cal_evals_total": 24,
+      "cal_evals_distinct": 24
+    },
+    "bidirectional_sym_n320": {
+      "N": 320,
+      "nnz_W": 2560,
+      "nnz_W_in": 16,
+      "sub_mac_per_step": 3216,
+      "online_nlms_mac_per_step": 4178,
+      "sub_memory_floats": 3216,
+      "online_memory_floats": 3536,
+      "cal_evals_total": 24,
+      "cal_evals_distinct": 24
+    },
+    "random_global_n320": {
+      "N": 320,
+      "nnz_W": 2560,
+      "nnz_W_in": 1280,
+      "sub_mac_per_step": 4480,
+      "online_nlms_mac_per_step": 5442,
+      "sub_memory_floats": 4480,
+      "online_memory_floats": 4800,
+      "cal_evals_total": 24,
+      "cal_evals_distinct": 24
+    },
+    "arranged_current_n80": {
+      "N": 80,
+      "nnz_W": 640,
+      "nnz_W_in": 4,
+      "sub_mac_per_step": 804,
+      "online_nlms_mac_per_step": 1046,
+      "sub_memory_floats": 804,
+      "online_memory_floats": 884,
+      "cal_evals_total": 24,
+      "cal_evals_distinct": 24
+    },
+    "shuffled_current_n80": {
+      "N": 80,
+      "nnz_W": 640,
+      "nnz_W_in": 4,
+      "sub_mac_per_step": 804,
+      "online_nlms_mac_per_step": 1046,
+      "sub_memory_floats": 804,
+      "online_memory_floats": 884,
+      "cal_evals_total": 24,
+      "cal_evals_distinct": 24
+    },
+    "linear_shift_pos_ctrl_n320": {
+      "N": 320,
+      "nnz_W": 1280,
+      "nnz_W_in": 16,
+      "sub_mac_per_step": 1936,
+      "online_nlms_mac_per_step": null,
+      "sub_memory_floats": 1936,
+      "online_memory_floats": null,
+      "cal_evals_total": 6,
+      "cal_evals_distinct": 6
+    },
+    "linear_shift_shuffled_n320": {
+      "N": 320,
+      "nnz_W": 1280,
+      "nnz_W_in": 16,
+      "sub_mac_per_step": 1936,
+      "online_nlms_mac_per_step": null,
+      "sub_memory_floats": 1936,
+      "online_memory_floats": null,
+      "cal_evals_total": 6,
+      "cal_evals_distinct": 6
+    }
+  },
+  "invariants_seed_19101": {
+    "seed": 19101,
+    "arms": {
+      "arranged_current_n320": {
+        "N": 320,
+        "nnz_W": 2560,
+        "k_in": 8,
+        "diag_zero": true,
+        "rho": 0.999999999999999,
+        "nnz_W_in": 16,
+        "op_norm_W": 1.7486357339907148,
+        "frob_per_sqrtN": 0.9856712370549501
+      },
+      "shuffled_current_n320": {
+        "N": 320,
+        "nnz_W": 2560,
+        "k_in": 8,
+        "diag_zero": true,
+        "rho": 1.0000000000000009,
+        "nnz_W_in": 16,
+        "op_norm_W": 1.984420761369864,
+        "frob_per_sqrtN": 0.9917956224999557
+      },
+      "bidirectional_sym_n320": {
+        "N": 320,
+        "nnz_W": 2560,
+        "k_in": 8,
+        "diag_zero": true,
+        "rho": 0.99999999999999,
+        "nnz_W_in": 16,
+        "op_norm_W": 1.7173951129654075,
+        "frob_per_sqrtN": 0.9393379772080546
+      },
+      "random_global_n320": {
+        "N": 320,
+        "nnz_W": 2560,
+        "k_in": 8,
+        "diag_zero": true,
+        "rho": 0.9999999999999796,
+        "nnz_W_in": 1280,
+        "op_norm_W": 2.0158816946602327,
+        "frob_per_sqrtN": 0.9619321866330993
+      },
+      "arranged_current_n80": {
+        "N": 80,
+        "nnz_W": 640,
+        "k_in": 8,
+        "diag_zero": true,
+        "rho": 0.999999999999999,
+        "nnz_W_in": 4,
+        "op_norm_W": 1.5908690137940757,
+        "frob_per_sqrtN": 0.9893556693811074
+      },
+      "shuffled_current_n80": {
+        "N": 80,
+        "nnz_W": 640,
+        "k_in": 8,
+        "diag_zero": true,
+        "rho": 1.000000000000001,
+        "nnz_W_in": 4,
+        "op_norm_W": 1.8736233888340046,
+        "frob_per_sqrtN": 0.9638430504922518
+      },
+      "linear_shift_pos_ctrl_n320": {
+        "N": 320,
+        "nnz_W": 1280,
+        "k_in": 4,
+        "diag_zero": true,
+        "rho": 1.0000000000000115,
+        "nnz_W_in": 16,
+        "op_norm_W": 1.0000000000000002,
+        "frob_per_sqrtN": 1.0,
+        "orth_err_WTW_minus_I": 0.0
+      },
+      "linear_shift_shuffled_n320": {
+        "N": 320,
+        "nnz_W": 1280,
+        "k_in": 4,
+        "diag_zero": true,
+        "rho": 0.9999999999999988,
+        "nnz_W_in": 16,
+        "op_norm_W": 1.9237835512179124,
+        "frob_per_sqrtN": 0.9452740558656075
+      }
+    },
+    "benchmarks": {
+      "A1_clean_multilag": {
+        "y_short_std": 0.9999999999999999,
+        "y_mid_std": 1.0,
+        "y_long_std": 1.0,
+        "y_lin_lag_std": 0.9999999999999999
+      },
+      "A2_noisy_transit": {
+        "y_short_std": 1.0,
+        "y_mid_std": 1.0,
+        "y_long_std": 1.0,
+        "y_lin_lag_std": 0.9999999999999999
+      },
+      "A3_untuned_mixed_stress": {
+        "y_short_std": 0.9999999999999999,
+        "y_mid_std": 1.0,
+        "y_long_std": 0.9999999999999999
+      },
+      "O1_online_clean": {
+        "len": 2000,
+        "std": 0.9971650269086639
+      },
+      "O2_online_noisy": {
+        "len": 2000,
+        "std": 1.0110733184218592
+      }
+    },
+    "rng_ids_unique": 750,
+    "rng_id_range": [
+      4020101,
+      4034024
+    ]
+  },
+  "dove_nonblocking_notes_recorded": [
+    "Note 1 (Two sizes / 0.25x compute): Only N=80 and N=320 are tested, and N=80 arms use 0.25x compute, so AC4's direct +0.05 gain includes size/compute scaling.",
+    "Note 2 (Input fan-in confound): Input fan-in is 4 units/channel at N=320 vs 1 unit/channel at N=80; disclosed beside AC4.",
+    "Note 3 (Bidirectional skip): bidirectional_sym_n320 removes directionality from transport edges only; the half-ring skip (s-10 mod 20) still runs one way.",
+    "Note 4 (AC0 scope): AC0 validates linear multi-lag transport only, not nonlinear tanh components (guarded separately by AC1 component bars).",
+    "Note 5 (Grid edges): g_edge and mu_edge flags are reported directly beside the verdict in README.md and summary.json.",
+    "Note 6 (Pos-ctrl edge telemetry): g_edge_telemetry (g* in {0.80, 0.99}) is logged for Arms 7 and 7s without altering frozen PROTOCOL.md.",
+    "Note 7 (Non-reopening completeness): PF-J1 through PF-J13 remain closed/untouched alongside PF-J14 through PF-J26.",
+    "Note 8 (AC4 wording): Both parts of AC4 (direct larger-N gain and 2x2 arrangement-by-scale interaction) are reported explicitly."
+  ],
+  "deviations": []
+}
