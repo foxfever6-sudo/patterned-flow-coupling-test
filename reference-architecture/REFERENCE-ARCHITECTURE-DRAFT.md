@@ -1,13 +1,16 @@
 # Patterned Flow Reference Architecture — Draft v14 (PF-J1..PF-J20 Series Closeout)
 
-**Status:** Draft v14 (PF-J1..PF-J20 Closeout + Paper 8 DOI `10.5281/zenodo.25768479`),
+**Status:** Draft v14 (PF-J1..PF-J20 Closeout + Paper 8 DOI `10.5281/zenodo.25768479` & Paper 10 DOI `10.5281/zenodo.25775544`),
 2026-12-29. Updated after PF-J20 (`8f82c33`, Dove static code audit GO — exact
 line-by-line fidelity to `9cad719:PROTOCOL.md`, zero code fixes, zero protocol
 drift, `deviations: []`; optional bit-for-bit scratch rerun pending Jessica yes);
 not published as a paper. Nothing pushes or publishes without Jessica Fox's
 explicit yes.
 
-**Changelog v14 (PF-J20 Wider Spiking LIF Grid vs Matched-MAC `tanh` & `linear_ssm` + Dove static code audit GO, 2026-12-29):**
+**Changelog v14 (PF-J20 Wider Spiking LIF Grid vs Matched-MAC `tanh` & `linear_ssm` + Paper 10 DOI `10.5281/zenodo.25775544`, 2026-12-29):**
+- **Paper 10 published:** *PF-J20 (Wider Spiking LIF Substrate Grid)* — Zenodo
+  DOI `10.5281/zenodo.25775544` (Version v1, Dec 29, 2026; Paper 9 PF-J19 is
+  also live on Zenodo, DOI entry pending).
 - **PF-J20 (`9cad719` pre-code GO protocol → `8f82c33` results; Dove static code
   audit GO, exact line-by-line match, zero code fixes, zero protocol drift,
   `deviations: []`; does NOT reopen PF-J14, PF-J17, PF-J18, or PF-J19):** Direct
@@ -28,19 +31,21 @@ explicit yes.
     PF-J5 extended-`g` control (`lif_pfj5_wide_g`, `0.1199`, `13`-eval treatment
     contrast) by `+0.0760 [+0.0631, +0.0889]` (`39/40`, `p_adj = 5.64e-14`,
     `P3` PASS).
-  - **Decisive failure on solving floor, online viability, and matched-MAC
-    competitiveness (`P1, P4, P5, P6, HB` FAIL):**
+  - **Three decisive failures (`P1, P5, P6`) plus single-seed `P4`/`HB`:**
     - `P1` FAIL: offline `D1 + D2` reached only **`0.1959 [0.1834, 0.2083]`**
-      (`< 0.30` bar; `D1_white_d5 = 0.0544`, `D2_ar2_d5 = 0.3373`), despite clean
+      (`< 0.30` bar; `D1_white_d5 = 0.0544`, `D2_ar2_d5 = 0.3373`; fixed offline
+      ridge `λ = 1.0` with no feature-scale sensitivity sweep), despite clean
       firing (`0.1981`) and low clipping (`0.009404 ≤ 0.01`).
-    - `P4` & `HB` FAIL: untuned `D3_narma_nl` (`0.5775`, `80%` linear / `20%`
-      nonlinear) cleared `≥ 0.20` and `Delta_low = +0.1963` (`40/40`), but
-      severe `g = 24.0` overdrive (`60.7%` clip; seed `12240` `-10.8206`)
-      widened `Delta_high`'s `t_39` CI across zero (`+0.4744 [-0.0976, +1.0465]`,
-      `38/40`, `p_adj = 0.1014`).
+    - `P4` & `HB` FAIL (single-seed outlier): untuned `D3_narma_nl` (`0.5775`,
+      `80%` linear / `20%` nonlinear) cleared `≥ 0.20` and `Delta_low = +0.1963`
+      (`40/40`), but severe `g = 24.0` overdrive (`60.7%` clip; seed `12240`
+      `-10.8206`) widened `Delta_high`'s `t_39` CI across zero (`+0.4744
+      [-0.0976, +1.0465]`, `38/40`, `p_adj = 0.1014`). Post-hoc non-rescuing
+      check excluding seed `12240`: `+0.1934 [+0.1267, +0.2602]` (`37/39`).
     - `P5` FAIL: online `fixed_kalman` on `O1 + O2` collapsed to **`0.0040
-      [-0.0032, +0.0113]`** (`< 0.20` bar; `q* = 1e-5` edge), beating
-      `lif_pfj5_wide_g` (`-0.0242`) by `+0.0283` (`39/40`, `< +0.05` bar).
+      [-0.0032, +0.0113]`** (`< 0.20` bar; conditional on lower online grid
+      edges `q* = 1e-5`, `mu* = 0.05`), beating `lif_pfj5_wide_g` (`-0.0242`)
+      by `+0.0283` (`39/40`, `< +0.05` bar).
     - `P6` FAIL (`0/40` wins in ALL 4 cells): `lif_wide_tuned` trailed
       `tanh_matched` by **`-0.6809`** offline (`0.1959` vs `0.8767`) and
       **`-0.4263`** online (`0.0040` vs `0.4303`), and trailed
@@ -55,10 +60,11 @@ explicit yes.
     `606.77` sub ops/step = `0.542×` clocked MAC, not measured joules); `F4`
     confirmed large interior inverted-U peaks in both continuous baselines at
     `g* = 0.95` (`40/40`).
-  - **Clean closeout:** Single-compartment discrete-time hard-reset LIF is
-    closed for offline/online matched-MAC competitiveness on these toy `N = 80`
-    benchmarks (no retuning); PF-J14/J17/J18/J19 kill-switches and v8 locked
-    learning layer remain unchanged.
+  - **Clean closeout:** **This tested hard-reset LIF grid** (`N = 80`, `10%`
+    density, hard reset, fixed `beta_z = 0.90`, clocked MAC proxy) is closed
+    for offline/online matched-MAC competitiveness on these toy benchmarks (no
+    retuning); PF-J14/J17/J18/J19 kill-switches and v8 locked learning layer
+    remain unchanged.
 
 **Changelog v13 (PF-J19 Retention-by-Freezing Ablation + Dove bit-for-bit closeout + Paper 8 DOI, 2026-12-29):**
 - **Paper 8 published:** *PF-J18 (`H6` Primary): Single-Episode Regime Switching
@@ -504,7 +510,8 @@ seeds (`>= 13101`, `stream_base >= 1510000`, never re-scoring `12201–12240`):
 Papers: 1 (`10.5281/zenodo.25621161`); 2 (`10.5281/zenodo.25642782`);
 3 (`10.5281/zenodo.25643573`); 4 (`10.5281/zenodo.25644307`);
 5 (`10.5281/zenodo.25670601`); 6 (`10.5281/zenodo.25734428`);
-7 (`10.5281/zenodo.25751713`); 8 (`10.5281/zenodo.25768479`).
+7 (`10.5281/zenodo.25751713`); 8 (`10.5281/zenodo.25768479`);
+9 (PF-J19, Zenodo DOI entry pending); 10 (`10.5281/zenodo.25775544`).
 Repo: https://github.com/foxfever6-sudo/patterned-flow-coupling-test
 
 ---
@@ -530,8 +537,9 @@ small-model empirical ledger is clean, honest, and closed:
   retention-by-freezing conjecture as the main driver on specialist pairs
   (`2/7` pass, kill-switch executed), and PF-J20 confirming a real interior
   coupling inverted-U in wider hard-reset spiking LIF (`g* = 3.0`, `P2/P3`)
-  while closing discrete-time hard-reset LIF for matched-MAC offline/online
-  competitiveness (`2/7` pass, kill-switch executed).
+  while closing this tested hard-reset LIF grid (`N = 80`, `10%` density,
+  fixed `beta_z = 0.90`) for matched-MAC offline/online competitiveness
+  (`2/7` pass, kill-switch executed; Paper 10 DOI `10.5281/zenodo.25775544`).
 - **Locked learning layer:** `1×` `fixed_kalman` (abrupt drift, post-shock,
   colored noise, resonant filtering), symmetric `adaptive_floor1` /
   symmetric `shared_qr` (i.i.d. amplitude/noise stress), and `cont_nlms`

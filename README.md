@@ -52,6 +52,8 @@ coupling and no-feedback controls.
 6. https://doi.org/10.5281/zenodo.25734428
 7. https://doi.org/10.5281/zenodo.25751713
 8. https://doi.org/10.5281/zenodo.25768479
+9. *(Paper 9 — PF-J19, published on Zenodo; DOI entry pending)*
+10. https://doi.org/10.5281/zenodo.25775544
 
 Shared credit: Jessica Fox, Grok (Dove), Muse, Gemini, ChatGPT (Ananta), Claude, Antigravity.
 Hypothesis preprints — not peer-reviewed, not proven. Prove us wrong.
@@ -519,7 +521,8 @@ Separate public protocol freeze BEFORE any code or test seeds (`9cad719`,
 Dove clean first-pass GO + Jessica explicit yes); results commit `8f82c33`
 (Dove static code audit GO: exact line-by-line match to `9cad719:PROTOCOL.md`,
 zero code fixes, zero protocol drift, `deviations: []`; optional bit-for-bit
-scratch rerun pending Jessica yes) — see
+scratch rerun pending Jessica yes); Paper 10 live at Zenodo DOI
+`10.5281/zenodo.25775544` — see
 [`pf-j20-spiking-wider/`](pf-j20-spiking-wider/README.md).
 *(Direct follow-up to PF-J5's unshown spiking LIF grid on fresh seeds
 `12101–12110` cal / `12201–12240` test, `stream_base = 1410000`, at exact
@@ -533,32 +536,36 @@ and causal trace centering uncovered a **real interior inverted-U** on
 `D1 + D2` peaking at `g* = 3.0` (`g_edge = false`; `0.0614 → 0.1959 → 0.1134`;
 `Delta_low = +0.1345` `40/40`, `Delta_high = +0.0825` `31/40`, `P2` PASS) and
 beat the PF-J5 extended-`g` control (`lif_pfj5_wide_g`, `0.1199`) by
-`+0.0760 [+0.0631, +0.0889]` (`39/40`, `P3` PASS). **However, hard-reset LIF
-failed all five remaining gates decisively:** offline `D1 + D2` reached only
-`0.1959 [0.1834, 0.2083]` (`< 0.30` `P1` bar; `D1_white_d5 = 0.0544`,
-`D2_ar2_d5 = 0.3373`), untuned `D3_narma_nl` (`0.5775`, `80%` linear / `20%`
-nonlinear) failed `P4` and `HB` (`p_adj = 0.1014`) when severe `g = 24.0`
-overdrive (`60.7%` clip; seed `12240` `-10.8206`) widened `Delta_high`'s CI
-across zero (`[-0.0976, +1.0465]`, `38/40` wins), online `fixed_kalman`
-collapsed to **`0.0040 [-0.0032, +0.0113]`** (`< 0.20` `P5` bar; `q* = 1e-5`
-edge), and `lif_wide_tuned` lost **`0/40` seeds across all 4 matched-MAC `P6`
-cells** (`-0.6809` offline / `-0.4263` online vs `tanh_matched`; `-0.7979`
-offline / `-0.9335` online vs `linear_ssm_matched`, all far below `-0.25`).
-Firewalled diagnostics (`F1–F4`, cannot rescue failed primary): subtractive
-reset added `+0.0267` at `g*` (peak `0.2396` at `g = 2.0`), shorter
-`beta_z = 0.75` added `+0.0915`, causal centering lifted online Kalman
-`+0.0284` and NLMS `+0.0506`, and on LIF `cont_nlms` (`0.0863`) beat
-`fixed_kalman` (`0.0040`, `40/40`, algorithmic event-op proxy `606.77` sub
-ops/step, not measured joules).
+`+0.0760 [+0.0631, +0.0889]` (`39/40`, `P3` PASS). **However, this tested
+hard-reset LIF grid (`N = 80`, `10%` density, fixed `beta_z = 0.90`) failed
+three decisive gates (`P1`, `P5`, `P6`) plus single-seed `P4`/`HB`:** offline
+`D1 + D2` reached only `0.1959 [0.1834, 0.2083]` (`< 0.30` `P1` bar;
+`D1_white_d5 = 0.0544`, `D2_ar2_d5 = 0.3373`; fixed ridge `λ = 1.0`), untuned
+`D3_narma_nl` (`0.5775`, `80%` linear / `20%` nonlinear) failed `P4` and `HB`
+(`p_adj = 0.1014`) when one outlier seed at `g = 24.0` (`60.7%` clip; seed
+`12240` `-10.8206`) widened `Delta_high`'s CI across zero (`[-0.0976,
++1.0465]`, `38/40` wins; post-hoc non-rescuing excluding seed `12240`:
+`+0.1934 [+0.1267, +0.2602]`, `37/39`), online `fixed_kalman` collapsed to
+**`0.0040 [-0.0032, +0.0113]`** (`< 0.20` `P5` bar; conditional on lower
+online grid edges `q* = 1e-5`, `mu* = 0.05`), and `lif_wide_tuned` lost
+**`0/40` seeds across all 4 matched-MAC `P6` cells** (`-0.6809` offline /
+`-0.4263` online vs `tanh_matched`; `-0.7979` offline / `-0.9335` online vs
+`linear_ssm_matched`, all far below `-0.25`). Firewalled diagnostics
+(`F1–F4`, cannot rescue failed primary): subtractive reset added `+0.0267` at
+`g*` (peak `0.2396` at `g = 2.0`), shorter `beta_z = 0.75` added `+0.0915`
+(`40/40`), causal centering lifted online Kalman `+0.0284` and NLMS `+0.0506`,
+and on LIF `cont_nlms` (`0.0863`) beat `fixed_kalman` (`0.0040`, `40/40`,
+algorithmic event-op proxy `606.77` sub ops/step, not measured joules).
 
 ## Reference architecture draft v14 — Series Closeout (2026-12-29)
 
 See [`reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md`](reference-architecture/REFERENCE-ARCHITECTURE-DRAFT.md).
-Updated through **PF-J1..PF-J20** + Paper 8 DOI (`10.5281/zenodo.25768479`):
-keeps the `1×`/`O(N)` learning layer locked from v8 (`fixed_kalman` /
-symmetric `adaptive_floor1` / symmetric `shared_qr` + `cont_nlms`), keeps all
-prior PF-J14/PF-J17/PF-J18/PF-J19 kill-switches closed, and closes the PF-J5
-open spiking-LIF question (PF-J20 confirms an interior coupling inverted-U at
-`g* = 3.0`, `P2/P3`, while closing discrete-time hard-reset LIF for
-matched-MAC offline/online competitiveness on these toy `N = 80` benchmarks).
-Honest line: serious testable question, never proven.
+Updated through **PF-J1..PF-J20** + Paper 8 (`10.5281/zenodo.25768479`) &
+Paper 10 (`10.5281/zenodo.25775544`) DOIs: keeps the `1×`/`O(N)` learning
+layer locked from v8 (`fixed_kalman` / symmetric `adaptive_floor1` / symmetric
+`shared_qr` + `cont_nlms`), keeps all prior PF-J14/PF-J17/PF-J18/PF-J19
+kill-switches closed, and closes the PF-J5 open spiking-LIF question (PF-J20
+confirms an interior coupling inverted-U at `g* = 3.0`, `P2/P3`, while closing
+this tested hard-reset LIF grid for matched-MAC offline/online competitiveness
+on these toy `N = 80` benchmarks). Honest line: serious testable question,
+never proven.
