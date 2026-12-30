@@ -1,0 +1,34 @@
+{
+  "study": "PF-J23",
+  "protocol_commit": "f37282e38ab400cf5eeee78417186c71c7e63ef4",
+  "protocol_blob": "d248fe197aaac2b9e032cb0b9c645157f944e8ed",
+  "stream_base": 1710000,
+  "invariant_seed": 15101,
+  "test_seeds": [
+    15201,
+    15240
+  ],
+  "n_seeds": 40,
+  "n_workers": 4,
+  "wall_s": 190.96,
+  "row_counts": {
+    "plateau_trials": 18240,
+    "loop_trials": 960,
+    "d2_sensitivity_trials": 960,
+    "d4_online_readout_trials": 3040
+  },
+  "invariants_seed_15101": {
+    "seed": 15101,
+    "nnz_W_asym": 640,
+    "nnz_W_sym": 640,
+    "nnz_W_pos_sym": 640,
+    "diag_max": 0.0,
+    "rho_W_asym": 1.0000000000000009,
+    "rho_W_sym": 1.0000000000000013,
+    "lambda_max_W_pos_sym": 0.9999999999999984,
+    "w_sym_asym_diff": 0.0,
+    "w_pos_min": 0.0,
+    "h_nl_odd_parity_max_err": 0.0
+  },
+  "deviations": []
+}
