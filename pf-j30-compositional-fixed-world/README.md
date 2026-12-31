@@ -1,6 +1,6 @@
 # PF-J30 — Compositional Fixed-World Sequential Reasoning
 
-**Status:** Code implemented against frozen `PROTOCOL.md` at `83da0f577a2693868ffa1abff735a5ad663bec44` (blob `df1f9b225faccbf324f67b18c9c708bf12ab290c`). Jessica Fox approved **learnability pilot only** (seeds `22001–22005`). The pilot has not yet been run. Calibration seeds `22101–22110` and test seeds `22201–22240` remain sealed and unused. Tag `20` is not instantiated. The calibration and test stages are hard-disabled.
+**Status:** Learnability pilot complete. Code implemented against frozen `PROTOCOL.md` at `83da0f577a2693868ffa1abff735a5ad663bec44` (blob `df1f9b225faccbf324f67b18c9c708bf12ab290c`), committed at `e9e334f21793e7e4e07b14f9569ab264bafba22c`. Jessica Fox approved **learnability pilot only** (seeds `22001–22005`). **PILOT PASS:** the smallest listed budget meeting Step 1 is `25,000` steps. Step 2 at that budget passed. Calibration seeds `22101–22110` and test seeds `22201–22240` remain sealed and unused. Tag `20` was not instantiated. The calibration and test stages remain hard-disabled pending a later explicit yes.
 
 `PROTOCOL.md` is unmodified.
 
@@ -8,6 +8,14 @@
 
 - `src/pf_j30.py` — fixed relational world (`E = 32`, `R = 4`), sequential encoding, arms `F/S/T/L/B`, matching checks, seed/tag firewall, firewalled diagnostics `D1–D6`, and the Section 3 pilot runner.
 - `src/analyze.py` — pools `val_d3_sys` and `train_d1` accuracy, applies the Step 1 bars, and writes summaries. It does not generate queries.
+- `results/pilot_scores.csv` — every pilot training run (`3` budgets × `5` arms × `5` seeds).
+- `results/pilot_pooled.csv` — pooled `val_d3_sys`, `train_d1`, and training-fit numbers.
+- `results/pilot_val_per_seed.csv` — per-seed `val_d3_sys` and `train_d1` accuracy.
+- `results/pilot_heldout_floor.csv` — Step 2 floor-check scores at the selected budget.
+- `results/pilot_diagnostics.json` — per-run `D2`/`D3` and per-seed `D5`/`D6`.
+- `results/pilot.json` / `results/summary.json` — bars, selected budget, floor-check status, diagnostics, RNG IDs.
+- `results/run_info.json` — run metadata; `"deviations": []`.
+- `results/seed22001_invariants.json` — pilot-seed structural self-check.
 
 ## How to run (pilot only)
 
@@ -50,8 +58,54 @@ These are the most literal readings used in code. They are flagged for audit. No
 25. **`D4` slope.** Ordinary least squares of `ln A(k)` against `k`. Depths with `A(k) = 0` are omitted. The slope is `N/A` if fewer than two depths remain. In the pilot, `A(4..6)` exist only at the selected budget.
 26. **`D5` order and fallback.** Tag `16` is consumed only for unseen queries, in `val_d3_sys` sorted start-major order, then `heldout_d4..d6` in drawn order when those queries exist. The unseen-query fallback draws a candidate slot uniformly via `rng.integers(0, 8)`. One tag-`16` stream per seed is replayed from the start for this diagnostic; `D5` does not depend on budget.
 27. **`D6` majority and fallback.** Majority ties take the lowest entity index (`argmax` of the `32` counts). If the preferred entity is absent from the `8` candidates, or the key never occurs, tag `17` draws a candidate slot uniformly via `rng.integers(0, 8)`. Tag `17` is consumed predictor `(a)`, then `(b)`, then `(c)`; within each predictor, `val_d3_sys` in sorted order, then held-out depths `4–6` in drawn order when generated. One tag-`17` stream per seed.
-28. **Diagnostic classification.** The pre-registered Compositional / Memorisation labels are descriptive only. `D2` intermediate probe accuracy at `t = 1, 2` is the pooled ridge-probe full-`32` accuracy over those two steps on `val_d3_sys`. Depth-`4` criteria are `N/A` unless Step 1 selects a budget.
+28. **Diagnostic classification.** The pre-registered Compositional / Memorisation labels are descriptive only. `D2` intermediate probe accuracy at `t = 1, 2` is the pooled ridge-probe full-`32` accuracy over those two steps on `val_d3_sys`. Depth-`4` criteria are `N/A` unless Step 1 selects a budget. At the selected budget, `L` meets the Memorisation pattern only through pooled held-out depths `4–6` `< 0.20` (`0.191`); this label does not alter Step 2.
 29. **`D5`/`D6` independence from budget.** These baselines do not use trained weights. They are computed once per seed (with held-out queries only if Step 1 selects a budget) and reported alongside every budget.
+
+## Learnability pilot (seeds 22001–22005 only)
+
+Fixed setting: `lr = 1e-3`, `wd = 1e-4`, batch `128`. Three separate trainings per arm per seed. Pooled `val_d3_sys` is over `5 × 512 = 2,560` queries. Pooled `train_d1` is over `5 × 128 = 640` queries. `B` is reported only.
+
+| Budget | `F` val | `S` val | `T` val | `L` val | `B` val (reported only) | `T` `train_d1` | bar (a) ≥0.50 any of F/S/T/L | bar (b) F,S,L each ≥0.175 | bar (c) T `train_d1` ≥0.175 | all bars |
+|---|---:|---:|---:|---:|---:|---:|---|---|---|---|
+| `10,000` | `0.495313` | `0.454688` | `0.121484` | `0.477344` | `0.155469` | `1.000000` | no | yes | yes | no |
+| `25,000` | `0.603516` | `0.554297` | `0.130078` | `0.587109` | `0.175391` | `1.000000` | yes | yes | yes | yes |
+| `50,000` | `0.691797` | `0.652734` | `0.132422` | `0.695703` | `0.174219` | `1.000000` | yes | yes | yes | yes |
+
+**Selected budget:** `25,000` (smallest listed budget meeting Step 1). No arm comparison was used.
+
+**Held-out floor check (tag `13`, budget `25,000`, `5,000` pooled queries):** `F 0.2112`, `S 0.2004`, `T 0.1206`, `L 0.1910` (reported), `B 0.0788` (reported only). Step 2 **PASS**, because it is not the case that `F`, `S` and `T` are all `< 0.20`.
+
+**Overall:** `PILOT PASS`.
+
+**Non-finite runs:** none (`0` of `75`).
+
+**Wall-clock:** `2,136.2` seconds of pilot training (`4` workers), plus `0.9` s floor check and `6.3` s diagnostics.
+
+### Training-fit and `train_d1` (reported; `train_d1` of `T` enters bar (c))
+
+Pooled `K = 8` accuracy:
+
+| Budget | split | `F` | `S` | `T` | `L` | `B` |
+|---|---|---:|---:|---:|---:|---:|
+| `10,000` | train fit (`2,176`) | `1.000000` | `1.000000` | `0.633824` | `1.000000` | `0.844485` |
+| `10,000` | `train_d1` | `1.000000` | `1.000000` | `1.000000` | `1.000000` | `0.793750` |
+| `25,000` | train fit (`2,176`) | `1.000000` | `1.000000` | `0.788051` | `1.000000` | `1.000000` |
+| `25,000` | `train_d1` | `1.000000` | `1.000000` | `1.000000` | `1.000000` | `1.000000` |
+| `50,000` | train fit (`2,176`) | `1.000000` | `1.000000` | `0.828401` | `1.000000` | `1.000000` |
+| `50,000` | `train_d1` | `1.000000` | `1.000000` | `1.000000` | `1.000000` | `1.000000` |
+
+### Firewalled diagnostics D1–D6 (transparency only; never alter the verdict)
+
+At the selected budget `25,000`, pooled:
+
+- **D1** `G_d3 = acc(train_d3) − acc(val_d3_sys)`: `F 0.3965`, `S 0.4457`, `T 0.5697`, `L 0.4129`, `B 0.8246`. Held-out depth-4: `F 0.3329`, `S 0.3216`, `T 0.1012`, `L 0.3108`, `B 0.0509`.
+- **D2** `val_d3_sys` intermediate full-`32` ridge accuracy: `F 0.9977`, `S 0.9996`, `T 0.9428`, `L 0.9986`. Zero-shot shared readout: `F 1.0000`, `S 1.0000`, `T 1.0000`, `L 1.0000`. Not applicable to `B`.
+- **D3** `SC_match` on `val_d3_sys`: `F 0.3539`, `S 0.3309`, `T 0.0453`, `L 0.3488`, `B 0.0891`. `n_err = 0` for every arm at this budget, so `SC_err_agree` is `N/A`.
+- **D4** log-accuracy slope vs depth: `F −0.461`, `S −0.470`, `T −0.469`, `L −0.500`, `B −0.573`.
+- **D5** lookup baseline: `val_d3_sys 0.1285`; held-out depths `4–6` `0.1290`.
+- **D6** shortcut predictors on `val_d3_sys`: start `0.1301`, last relation `0.1234`, `(start, last relation)` `0.1113`. Held-out: `0.1230`, `0.1326`, `0.1298`.
+
+Descriptive classification at `25,000`: `F/S/T` Inconclusive / mixed; `L` and `B` Memorisation. These labels do not change `PILOT PASS`.
 
 ## Seed firewall
 
@@ -60,8 +114,12 @@ These are the most literal readings used in code. They are flagged for audit. No
 - Test seeds: `22201–22240`, refused.
 - `STREAM_BASE = 2410000`; RNG ID = `2410000 + seed * 100 + tag`.
 - Tag `20` is never instantiated.
-- Tag `13` is instantiated only after Step 1 selects a budget, and only for the floor check at that budget.
+- Tag `13` was instantiated only after Step 1 selected budget `25,000`, and only for the floor check at that budget.
+
+## Pre-pilot implementation smoke checks
+
+Before the frozen pilot budgets, seed `22001` was used for implementation checks only: structural invariants, firewall refusals, `3`-step trainings of `F/T/B`, and `400`-step timing checks of `F` and `B`. Those checks were not `10,000`/`25,000`/`50,000`-step pilot trials, were not written to `results/pilot_scores.csv`, and were not used for budget selection.
 
 ## DEVIATIONS
 
-None recorded at code-commit time. Pilot numbers will be filled after the run.
+None.

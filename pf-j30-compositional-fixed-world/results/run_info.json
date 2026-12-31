@@ -1,0 +1,43 @@
+{
+  "protocol_commit": "83da0f577a2693868ffa1abff735a5ad663bec44",
+  "protocol_blob": "df1f9b225faccbf324f67b18c9c708bf12ab290c",
+  "code_commit": "e9e334f21793e7e4e07b14f9569ab264bafba22c",
+  "stage": "learnability_pilot",
+  "pilot_outcome": "PASS",
+  "selected_budget": 25000,
+  "stop_reason": null,
+  "floor_check_ran": true,
+  "floor_check_outcome": "PASS",
+  "tag13_generated": true,
+  "tag20_touched": false,
+  "calibration_seeds_touched": false,
+  "test_seeds_touched": false,
+  "pilot_seeds": [22001, 22002, 22003, 22004, 22005],
+  "calibration_seeds_status": "reserved/unused",
+  "test_seeds_status": "reserved/unused",
+  "lr": 0.001,
+  "wd": 0.0001,
+  "budgets": [10000, 25000, 50000],
+  "n_train_runs": 75,
+  "n_nonfinite_runs": 0,
+  "deviations": [],
+  "implementation_interpretations_documented_in_README": true,
+  "pre_pilot_smoke_checks": "seed 22001, invariants, firewall refusals, 3-step F/T/B and 400-step F/B implementation/timing checks only; not listed-budget pilot trials; not written to pilot_scores.csv; not used for budget selection",
+  "library_versions": {
+    "python": "3.12.3",
+    "platform": "Linux-6.12.120+-x86_64-with-glibc2.39",
+    "numpy": "1.26.4",
+    "torch": "2.16.0+cpu"
+  },
+  "code_sha256": {
+    "src/pf_j30.py": "64c92a617fd0bf9988f253e1fcaf2381d4f7466461d3aab1228b7085d2fc89c0",
+    "src/analyze.py": "373979ce44cbec6890a261b269e1e7cace067a3441b18306c434146e85c8cde6",
+    "PROTOCOL.md": "6ae572d34dc7743cfd63c0d21bc22e09e1808648ceed9bf582dc165196feec9d"
+  },
+  "protocol_blob_verified": "df1f9b225faccbf324f67b18c9c708bf12ab290c",
+  "wall_clock_training_s": 2136.2,
+  "wall_clock_floor_check_s": 0.9,
+  "wall_clock_diagnostics_s": 6.3,
+  "workers": 4,
+  "STREAM_BASE": 2410000
+}
