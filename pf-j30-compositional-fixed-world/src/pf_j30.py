@@ -1,0 +1,2356 @@
+"""PF-J30: Compositional fixed-world sequential reasoning — learnability pilot.
+
+Implements frozen PROTOCOL.md at commit 83da0f577a2693868ffa1abff735a5ad663bec44
+(blob df1f9b225faccbf324f67b18c9c708bf12ab290c).
+
+This module implements the world, sequential encoding, arms F/S/T/L/B, matching,
+firewalled diagnostics D1-D6, and the Section 3 learnability pilot.
+Calibration seeds 22101-22110 and test seeds 22201-22240 are refused.
+Tag 20 (confirmatory held-out) is refused. Pilot held-out queries (tag 13)
+are generated only after Step 1 selects a budget, and only at that budget.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+import math
+import os
+import sys
+import time
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from itertools import product
+
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+os.environ.setdefault("MKL_NUM_THREADS", "1")
+os.environ.setdefault("PYTHONHASHSEED", "0")
+
+import numpy as np
+
+BASE = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+RES = os.path.join(BASE, "results")
+CACHE = os.environ.get("PF_J30_CACHE", "/tmp/pf_j30_cache")
+CKPT = os.environ.get("PF_J30_CKPT", "/tmp/pf_j30_ckpts")
+
+PROTOCOL_COMMIT = "83da0f577a2693868ffa1abff735a5ad663bec44"
+PROTOCOL_BLOB = "df1f9b225faccbf324f67b18c9c708bf12ab290c"
+
+STREAM_BASE = 2_410_000
+PILOT_SEEDS = list(range(22001, 22006))
+CAL_SEEDS = list(range(22101, 22111))  # reserved / unused in this stage
+TEST_SEEDS = list(range(22201, 22241))  # reserved / unused
+INVARIANT_SEED = 22001  # pilot-only structural self-check; 22101 is sealed
+
+N_ENT = 32
+N_REL = 4
+K_ANS = 8
+N_UNITS = 256
+N_MOD = 8
+MOD_SIZE = 32
+ALPHA = 0.5
+RNN_INPUT_DIM = 36
+B_INPUT_DIM = 56
+N_REL_SLOTS = 6
+N_NNZ_W = 2944
+B_HIDDEN = 105
+S_SWAPS = 29_440
+
+N_SEQ_D3 = 64
+N_HOLD_SEQ = 16
+N_DEPTH3 = 2048
+N_VAL = 512
+N_TRAIN = 2176
+N_TRAIN_D1 = 128
+N_TRAIN_D2 = 512
+N_TRAIN_D3 = 1536
+TRAIN_DEPTHS = (1, 2, 3)
+PILOT_HELDOUT_COUNTS = {4: 334, 5: 333, 6: 333}
+N_PILOT_HELDOUT = 1000
+MAX_DEPTH = 6
+
+BATCH = 128
+PILOT_BUDGETS = (10_000, 25_000, 50_000)
+PILOT_LR = 1e-3
+PILOT_WD = 1e-4
+ADAM_BETA1 = 0.9
+ADAM_BETA2 = 0.999
+ADAM_EPS = 1e-8
+
+BAR_ANY = 0.50
+BAR_EACH = 0.175
+FLOOR = 0.20
+RIDGE_LAMBDA = 1e-2
+
+C_MAC = 4.6e-12
+C_READ = 5.0e-12
+C_WRITE = 5.0e-12
+
+ARMS = ("F", "S", "T", "L", "B")
+RECURRENT_ARMS = ("F", "S", "T", "L")
+FLOOR_ARMS = ("F", "S", "T")
+BAR_B_ARMS = ("F", "S", "L")
+INIT_TAG = {"F": 1, "S": 9, "T": 10, "L": 11, "B": 5}
+
+# Tags permitted during the learnability pilot. Tag 13 is gated separately.
+PILOT_TAGS_ALWAYS = {1, 2, 3, 5, 6, 7, 9, 10, 11, 12, 14, 16, 17}
+TAG_L_RESERVED = 4
+TAG_PILOT_HELDOUT = 13
+TAG_CONFIRMATORY_HELDOUT = 20
+TAG_D5 = 16
+TAG_D6 = 17
+
+FROZEN_PARAMS = {"F": 20_640, "S": 20_640, "T": 20_640, "L": 20_640, "B": 20_507}
+FROZEN_MACS = {
+    1: 82_944,
+    2: 157_696,
+    3: 232_448,
+    4: 307_200,
+    5: 381_952,
+    6: 456_704,
+}
+FROZEN_MACS_B = 20_265
+
+CALIBRATION_STAGE_ENABLED = False
+TEST_STAGE_ENABLED = False
+ALLOW_TAG13 = False  # set True only inside the floor-check path after budget selection
+
+
+class ForbiddenSeed(RuntimeError):
+    pass
+
+
+class ForbiddenStage(RuntimeError):
+    pass
+
+
+class ProtocolDrift(RuntimeError):
+    pass
+
+
+def rng_id(seed: int, tag: int) -> int:
+    if not (1 <= int(tag) <= 99):
+        raise ValueError(f"tag {tag} outside 1..99")
+    return STREAM_BASE + int(seed) * 100 + int(tag)
+
+
+def assert_seed_allowed(seed: int, tag: int) -> None:
+    seed = int(seed)
+    tag = int(tag)
+    if seed in CAL_SEEDS:
+        raise ForbiddenSeed(
+            f"refusing calibration seed {seed} (tag={tag}): "
+            "seeds 22101-22110 are sealed until a later explicit approval"
+        )
+    if seed in TEST_SEEDS:
+        raise ForbiddenSeed(
+            f"refusing test seed {seed} (tag={tag}): "
+            "seeds 22201-22240 are sealed until the final freeze"
+        )
+    if seed not in PILOT_SEEDS:
+        raise ForbiddenSeed(f"refusing undeclared seed {seed}")
+    if tag == TAG_CONFIRMATORY_HELDOUT:
+        raise ForbiddenSeed("refusing tag=20: confirmatory held-out queries are sealed")
+    if tag == 8:
+        raise ForbiddenSeed("refusing tag=8: held-back validity queries are confirmatory-only")
+    if tag == 15:
+        raise ForbiddenSeed("refusing tag=15: shortcut fallback is confirmatory-only")
+    if tag == 21:
+        raise ForbiddenSeed("refusing tag=21: bootstrap stream is confirmatory-only")
+    if tag == 22:
+        raise ForbiddenSeed("refusing tag=22: hardware interleaving is confirmatory-only")
+    if tag == TAG_L_RESERVED:
+        raise ForbiddenSeed(
+            "refusing tag=4: L construction is deterministic; tag 4 is reserved and not drawn"
+        )
+    if tag == TAG_PILOT_HELDOUT:
+        if not ALLOW_TAG13:
+            raise ForbiddenSeed(
+                "refusing tag=13: pilot held-out queries are generated only after "
+                "Step 1 selects a budget"
+            )
+        return
+    if tag not in PILOT_TAGS_ALWAYS:
+        raise ForbiddenSeed(f"refusing unused/reserved/undeclared tag {tag}")
+
+
+def make_rng(seed: int, tag: int) -> np.random.Generator:
+    assert_seed_allowed(seed, tag)
+    return np.random.default_rng(rng_id(seed, tag))
+
+
+def sha256_file(path: str) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 16), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def git_blob_sha1(path: str) -> str:
+    data = open(path, "rb").read()
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+
+
+def assert_protocol_unchanged() -> None:
+    path = os.path.join(BASE, "PROTOCOL.md")
+    blob = git_blob_sha1(path)
+    if blob != PROTOCOL_BLOB:
+        raise ProtocolDrift(f"PROTOCOL.md blob {blob} != frozen {PROTOCOL_BLOB}")
+
+
+def delivered_bits_per_item(error_rate: float, k: int = K_ANS) -> float:
+    e = float(error_rate)
+    if e >= 1.0 - 1.0 / k:
+        return 0.0
+    if e <= 0.0:
+        return math.log2(k)
+    hb = -e * math.log2(e) - (1.0 - e) * math.log2(1.0 - e)
+    b = math.log2(k) - hb - e * math.log2(k - 1)
+    return 0.0 if b < 0.0 else b
+
+
+def modelled_energy(n_mac: int) -> dict:
+    n_read = 2 * int(n_mac)
+    n_write = int(n_mac)
+    e = C_MAC * n_mac + C_READ * n_read + C_WRITE * n_write
+    return {
+        "n_mac": int(n_mac),
+        "n_read": n_read,
+        "n_write": n_write,
+        "E_primary_J": e,
+    }
+
+
+def count_macs_rnn(depth: int) -> int:
+    # Dense recurrent product 65,536 + U u 9,216 per step, plus readout 8,192.
+    return int(depth) * (N_UNITS * N_UNITS + N_UNITS * RNN_INPUT_DIM) + N_ENT * N_UNITS
+
+
+def count_macs_B() -> int:
+    return B_INPUT_DIM * B_HIDDEN + B_HIDDEN * B_HIDDEN + B_HIDDEN * N_ENT
+
+
+# ---------------------------------------------------------------------------
+# World, queries, candidates
+# ---------------------------------------------------------------------------
+
+def draw_world(seed: int) -> np.ndarray:
+    """Four uniformly random permutations; world[r, e] = image of e under r."""
+    rng = make_rng(seed, 12)
+    world = np.stack([rng.permutation(N_ENT) for _ in range(N_REL)], axis=0).astype(np.int16)
+    for r in range(N_REL):
+        if len(set(int(x) for x in world[r])) != N_ENT:
+            raise RuntimeError("relation is not a permutation")
+    return world
+
+
+def enumerate_queries(depth: int) -> list[tuple[int, tuple[int, ...]]]:
+    """Sorted list of distinct (start, relation sequence) queries at `depth`."""
+    out = []
+    for start in range(N_ENT):
+        for rels in product(range(N_REL), repeat=depth):
+            out.append((int(start), tuple(int(r) for r in rels)))
+    expected = N_ENT * (N_REL ** depth)
+    if len(out) != expected:
+        raise RuntimeError(f"query enumeration size {len(out)} != {expected}")
+    return out
+
+
+def enumerate_d3_sequences() -> list[tuple[int, int, int]]:
+    return [tuple(int(r) for r in rels) for rels in product(range(N_REL), repeat=3)]
+
+
+def follow(world: np.ndarray, start: int, rels: tuple[int, ...] | list[int]) -> int:
+    ent = int(start)
+    for r in rels:
+        ent = int(world[int(r), ent])
+    return ent
+
+
+def intermediates(world: np.ndarray, start: int, rels: tuple[int, ...]) -> list[int]:
+    ents = []
+    ent = int(start)
+    for r in rels:
+        ent = int(world[int(r), ent])
+        ents.append(ent)
+    return ents
+
+
+def query_key(start: int, rels: tuple[int, ...]) -> tuple:
+    return (len(rels), int(start), tuple(int(r) for r in rels))
+
+
+def preferential_entities(
+    world: np.ndarray, start: int, rels: tuple[int, ...], correct: int
+) -> list[int]:
+    """Preferential distractors from the query's own truncated and extended sequence."""
+    depth = len(rels)
+    truncated = int(start) if depth == 1 else follow(world, start, rels[:-1])
+    ordered: list[int] = []
+    if truncated != correct and truncated not in ordered:
+        ordered.append(truncated)
+    for r in range(N_REL):
+        ext = int(world[r, correct])
+        if ext != correct and ext not in ordered:
+            ordered.append(ext)
+    if len(ordered) > 5:
+        raise RuntimeError("preferential set exceeded 5 entities")
+    return ordered
+
+
+def draw_candidates(
+    rng: np.random.Generator,
+    world: np.ndarray,
+    start: int,
+    rels: tuple[int, ...],
+) -> tuple[np.ndarray, int, int]:
+    correct = follow(world, start, rels)
+    pref = preferential_entities(world, start, rels, correct)
+    need = 7 - len(pref)
+    if need < 2:
+        raise RuntimeError("fewer than 2 uniformly filled distractor slots")
+    pool = [e for e in range(N_ENT) if e != correct and e not in pref]
+    extra = [int(x) for x in rng.choice(pool, size=need, replace=False)]
+    distractors = pref + extra
+    if len(distractors) != 7 or len(set(distractors)) != 7:
+        raise RuntimeError("distractor set is not 7 unique entities")
+    if correct in distractors:
+        raise RuntimeError("correct entity leaked into distractors")
+    slot = int(rng.integers(0, K_ANS))
+    candidates = np.empty(K_ANS, dtype=np.int16)
+    di = 0
+    for s in range(K_ANS):
+        if s == slot:
+            candidates[s] = correct
+        else:
+            candidates[s] = distractors[di]
+            di += 1
+    if int(candidates[slot]) != correct:
+        raise RuntimeError("correct slot mismatch")
+    if len(set(int(c) for c in candidates)) != K_ANS:
+        raise RuntimeError("candidate set is not unique")
+    return candidates, slot, correct
+
+
+def encode_rnn_sequence(start: int, rels: tuple[int, ...]) -> np.ndarray:
+    depth = len(rels)
+    u = np.zeros((depth, RNN_INPUT_DIM), dtype=np.float32)
+    u[0, int(start)] = 1.0
+    u[0, N_ENT + int(rels[0])] = 1.0
+    for t in range(1, depth):
+        u[t, N_ENT + int(rels[t])] = 1.0
+    return u
+
+
+def encode_B(start: int, rels: tuple[int, ...]) -> np.ndarray:
+    x = np.zeros(B_INPUT_DIM, dtype=np.float32)
+    x[int(start)] = 1.0
+    if len(rels) > N_REL_SLOTS:
+        raise RuntimeError("B encoding supports at most 6 relation slots")
+    for t, r in enumerate(rels):
+        x[N_ENT + t * N_REL + int(r)] = 1.0
+    return x
+
+
+def pack_split(
+    world: np.ndarray,
+    queries: list[tuple[int, tuple[int, ...]]],
+    cand,
+    slot,
+    correct,
+) -> dict:
+    n = len(queries)
+    depths = np.array([len(rels) for _, rels in queries], dtype=np.int16)
+    starts = np.array([s for s, _ in queries], dtype=np.int16)
+    max_d = int(depths.max()) if n else 0
+    u = np.zeros((n, max_d, RNN_INPUT_DIM), dtype=np.float32)
+    xb = np.zeros((n, B_INPUT_DIM), dtype=np.float32)
+    rels_pad = np.full((n, max_d), -1, dtype=np.int16)
+    inter = np.full((n, max_d), -1, dtype=np.int16)
+    keys = []
+    for i, (start, rels) in enumerate(queries):
+        seq = encode_rnn_sequence(start, rels)
+        u[i, : seq.shape[0]] = seq
+        xb[i] = encode_B(start, rels)
+        rels_pad[i, : len(rels)] = np.asarray(rels, dtype=np.int16)
+        ents = intermediates(world, start, rels)
+        inter[i, : len(ents)] = np.asarray(ents, dtype=np.int16)
+        keys.append(query_key(start, rels))
+    packed_correct = np.asarray(correct, dtype=np.int16)
+    if n and not np.array_equal(packed_correct, inter[np.arange(n), depths - 1]):
+        raise RuntimeError("final intermediate entity does not match correct answer")
+    return {
+        "n": n,
+        "starts": starts,
+        "rels": rels_pad,
+        "depth": depths,
+        "u": u,
+        "xB": xb,
+        "cand": np.asarray(cand, dtype=np.int64),
+        "slot": np.asarray(slot, dtype=np.int64),
+        "correct": packed_correct,
+        "inter": inter,
+        "keys": keys,
+        "world": world,
+    }
+
+
+def select_heldback_depth3(
+    seed: int,
+) -> tuple[list[tuple[int, tuple[int, ...]]], list[tuple[int, tuple[int, ...]]], list[tuple[int, int, int]]]:
+    """Tag 14: hold back 16 of 64 lexicographic length-3 sequences for all 32 starts."""
+    sequences = enumerate_d3_sequences()
+    if len(sequences) != N_SEQ_D3:
+        raise RuntimeError("depth-3 sequence enumeration size mismatch")
+    rng = make_rng(seed, 14)
+    chosen = rng.choice(N_SEQ_D3, size=N_HOLD_SEQ, replace=False)
+    held_seq_idx = set(int(i) for i in chosen)
+    held_seqs = [sequences[i] for i in sorted(held_seq_idx)]
+    held_set = set(held_seqs)
+    held = []
+    remain = []
+    for start, rels in enumerate_queries(3):
+        if rels in held_set:
+            held.append((start, rels))
+        else:
+            remain.append((start, rels))
+    held = sorted(held, key=lambda q: (q[0], q[1]))
+    remain = sorted(remain, key=lambda q: (q[0], q[1]))
+    if len(held) != N_VAL or len(remain) != N_TRAIN_D3:
+        raise RuntimeError("held-back depth-3 split has the wrong size")
+    if len(held_seqs) != N_HOLD_SEQ:
+        raise RuntimeError("held-back sequence count mismatch")
+    return held, remain, held_seqs
+
+
+def training_queries(remain_d3: list[tuple[int, tuple[int, ...]]]) -> list[tuple[int, tuple[int, ...]]]:
+    qs = enumerate_queries(1) + enumerate_queries(2) + list(remain_d3)
+    qs = sorted(qs, key=lambda q: query_key(q[0], q[1]))
+    if len(qs) != N_TRAIN:
+        raise RuntimeError(f"training set size {len(qs)} != {N_TRAIN}")
+    return qs
+
+
+def generate_train_val(seed: int) -> dict:
+    if seed not in PILOT_SEEDS:
+        raise ForbiddenSeed(f"train/val generation refused for seed {seed}")
+    world = draw_world(seed)
+    held, remain_d3, held_seqs = select_heldback_depth3(seed)
+    train_q = training_queries(remain_d3)
+    val_q = sorted(held, key=lambda q: (q[0], q[1]))
+
+    rng6 = make_rng(seed, 6)
+    tr_cand, tr_slot, tr_correct = [], [], []
+    for start, rels in train_q:
+        cand, slot, correct = draw_candidates(rng6, world, start, rels)
+        tr_cand.append(cand)
+        tr_slot.append(slot)
+        tr_correct.append(correct)
+
+    rng7 = make_rng(seed, 7)
+    va_cand, va_slot, va_correct = [], [], []
+    for start, rels in val_q:
+        cand, slot, correct = draw_candidates(rng7, world, start, rels)
+        va_cand.append(cand)
+        va_slot.append(slot)
+        va_correct.append(correct)
+
+    train = pack_split(world, train_q, tr_cand, tr_slot, tr_correct)
+    val = pack_split(world, val_q, va_cand, va_slot, va_correct)
+    train_keys = set(train["keys"])
+    val_keys = set(val["keys"])
+    if train_keys & val_keys:
+        raise RuntimeError("training and held-back validation queries overlap")
+    if len(train_keys) != N_TRAIN or len(val_keys) != N_VAL:
+        raise RuntimeError("duplicate queries inside a split")
+    held_seq_set = set(tuple(s) for s in held_seqs)
+    for i in range(train["n"]):
+        if int(train["depth"][i]) == 3:
+            rels = tuple(int(r) for r in train["rels"][i] if r >= 0)
+            if rels in held_seq_set:
+                raise RuntimeError("held-back sequence leaked into training")
+    return {
+        "seed": seed,
+        "world": world,
+        "train": train,
+        "val": val,
+        "held_seqs": held_seqs,
+        "rng_ids": {
+            "world": rng_id(seed, 12),
+            "heldback_select": rng_id(seed, 14),
+            "train_candidates_and_order": rng_id(seed, 6),
+            "val_candidates": rng_id(seed, 7),
+        },
+        "tag6_after_candidates": rng6,
+    }
+
+
+def generate_pilot_heldout(seed: int, world: np.ndarray) -> dict:
+    """Tag 13. Caller must have set ALLOW_TAG13 after budget selection."""
+    if seed not in PILOT_SEEDS:
+        raise ForbiddenSeed(f"pilot held-out generation refused for seed {seed}")
+    rng = make_rng(seed, 13)
+    queries: list[tuple[int, tuple[int, ...]]] = []
+    cand_rows, slots, corrects = [], [], []
+    per_depth = {}
+    for depth in (4, 5, 6):
+        sorted_q = enumerate_queries(depth)
+        n_draw = PILOT_HELDOUT_COUNTS[depth]
+        drawn_idx = rng.choice(len(sorted_q), size=n_draw, replace=False)
+        drawn = [sorted_q[int(i)] for i in drawn_idx]
+        if len(set(drawn)) != n_draw:
+            raise RuntimeError("duplicate held-out queries")
+        depth_c, depth_s, depth_y = [], [], []
+        for start, rels in drawn:
+            cand, slot, correct = draw_candidates(rng, world, start, rels)
+            depth_c.append(cand)
+            depth_s.append(slot)
+            depth_y.append(correct)
+        queries.extend(drawn)
+        cand_rows.extend(depth_c)
+        slots.extend(depth_s)
+        corrects.extend(depth_y)
+        per_depth[depth] = n_draw
+    packed = pack_split(world, queries, cand_rows, slots, corrects)
+    packed["per_depth"] = per_depth
+    packed["rng_id"] = rng_id(seed, 13)
+    packed["queries"] = queries
+    return packed
+
+
+def precompute_batch_indices(seed: int, n_train: int, n_steps: int) -> np.ndarray:
+    """Replay tag 6 through candidate draws, then emit n_steps batches of 128 indices."""
+    data_world = draw_world(seed)
+    held, remain_d3, _held_seqs = select_heldback_depth3(seed)
+    train_q = training_queries(remain_d3)
+    if len(train_q) != n_train:
+        raise RuntimeError("training size mismatch while building batches")
+    rng = make_rng(seed, 6)
+    for start, rels in train_q:
+        draw_candidates(rng, data_world, start, rels)
+    batches = np.empty((n_steps, BATCH), dtype=np.int32)
+    order = rng.permutation(n_train).astype(np.int32)
+    pos = 0
+    for step in range(n_steps):
+        if pos + BATCH <= n_train:
+            batches[step] = order[pos : pos + BATCH]
+            pos += BATCH
+        else:
+            tail = n_train - pos
+            need = BATCH - tail
+            chunk = np.empty(BATCH, dtype=np.int32)
+            if tail:
+                chunk[:tail] = order[pos:]
+            order = rng.permutation(n_train).astype(np.int32)
+            chunk[tail:] = order[:need]
+            batches[step] = chunk
+            pos = need
+    return batches
+
+
+def cache_paths(seed: int) -> dict:
+    os.makedirs(CACHE, exist_ok=True)
+    return {
+        "data": os.path.join(CACHE, f"seed{seed}_trainval.npz"),
+        "batches": os.path.join(CACHE, f"seed{seed}_batches.npy"),
+        "heldout": os.path.join(CACHE, f"seed{seed}_heldout.npz"),
+    }
+
+
+def save_train_val_cache(seed: int, payload: dict) -> None:
+    paths = cache_paths(seed)
+    np.savez_compressed(
+        paths["data"],
+        world=payload["world"],
+        held_seqs=np.asarray(payload["held_seqs"], dtype=np.int16),
+        train_u=payload["train"]["u"],
+        train_xB=payload["train"]["xB"],
+        train_cand=payload["train"]["cand"],
+        train_slot=payload["train"]["slot"],
+        train_depth=payload["train"]["depth"],
+        train_correct=payload["train"]["correct"],
+        train_starts=payload["train"]["starts"],
+        train_rels=payload["train"]["rels"],
+        train_inter=payload["train"]["inter"],
+        val_u=payload["val"]["u"],
+        val_xB=payload["val"]["xB"],
+        val_cand=payload["val"]["cand"],
+        val_slot=payload["val"]["slot"],
+        val_depth=payload["val"]["depth"],
+        val_correct=payload["val"]["correct"],
+        val_starts=payload["val"]["starts"],
+        val_rels=payload["val"]["rels"],
+        val_inter=payload["val"]["inter"],
+    )
+
+
+def load_train_val_cache(seed: int) -> dict:
+    paths = cache_paths(seed)
+    z = np.load(paths["data"])
+    return {k: z[k] for k in z.files}
+
+
+def save_heldout_cache(seed: int, packed: dict) -> None:
+    paths = cache_paths(seed)
+    np.savez_compressed(
+        paths["heldout"],
+        u=packed["u"],
+        xB=packed["xB"],
+        cand=packed["cand"],
+        slot=packed["slot"],
+        depth=packed["depth"],
+        correct=packed["correct"],
+        starts=packed["starts"],
+        rels=packed["rels"],
+        inter=packed["inter"],
+    )
+
+
+def load_heldout_cache(seed: int) -> dict:
+    paths = cache_paths(seed)
+    z = np.load(paths["heldout"])
+    blob = {k: z[k] for k in z.files}
+    blob["n"] = int(blob["slot"].shape[0])
+    return blob
+
+
+def ensure_seed_cache(seed: int, max_steps: int = max(PILOT_BUDGETS)) -> None:
+    if seed not in PILOT_SEEDS:
+        raise ForbiddenSeed(f"cache refused for seed {seed}")
+    paths = cache_paths(seed)
+    if not os.path.exists(paths["data"]):
+        payload = generate_train_val(seed)
+        save_train_val_cache(seed, payload)
+    if (not os.path.exists(paths["batches"])) or np.load(paths["batches"], mmap_mode="r").shape[0] < max_steps:
+        batches = precompute_batch_indices(seed, N_TRAIN, max_steps)
+        np.save(paths["batches"], batches)
+
+
+def ensure_heldout_cache(seed: int) -> dict:
+    if not ALLOW_TAG13:
+        raise ForbiddenSeed("held-out cache refused: tag 13 is gated on Step 1 budget selection")
+    paths = cache_paths(seed)
+    if not os.path.exists(paths["heldout"]):
+        blob = load_train_val_cache(seed)
+        packed = generate_pilot_heldout(seed, blob["world"])
+        train_keys = set()
+        # Reconstruct keys from cached arrays for overlap checks.
+        for i in range(int(blob["train_depth"].shape[0])):
+            d = int(blob["train_depth"][i])
+            train_keys.add((d, int(blob["train_starts"][i]), tuple(int(r) for r in blob["train_rels"][i, :d])))
+        val_keys = set()
+        for i in range(int(blob["val_depth"].shape[0])):
+            d = int(blob["val_depth"][i])
+            val_keys.add((d, int(blob["val_starts"][i]), tuple(int(r) for r in blob["val_rels"][i, :d])))
+        held_keys = set(packed["keys"])
+        if train_keys & held_keys or val_keys & held_keys:
+            raise RuntimeError("held-out queries overlap train or val_d3_sys")
+        if len(held_keys) != N_PILOT_HELDOUT:
+            raise RuntimeError("held-out split has duplicates or wrong size")
+        save_heldout_cache(seed, packed)
+    return load_heldout_cache(seed)
+
+
+# ---------------------------------------------------------------------------
+# Masks and parameters
+# ---------------------------------------------------------------------------
+
+def build_F_mask(seed: int) -> np.ndarray:
+    rng = make_rng(seed, 2)
+    mask = np.zeros((N_UNITS, N_UNITS), dtype=np.uint8)
+    for m in range(N_MOD):
+        rows = np.arange(m * MOD_SIZE, (m + 1) * MOD_SIZE)
+        cols = rows
+        chosen = rng.choice(MOD_SIZE * MOD_SIZE, size=256, replace=False)
+        rr = rows[chosen // MOD_SIZE]
+        cc = cols[chosen % MOD_SIZE]
+        mask[rr, cc] = 1
+    for m in range(N_MOD - 1):
+        dst = np.arange((m + 1) * MOD_SIZE, (m + 2) * MOD_SIZE)
+        src = np.arange(m * MOD_SIZE, (m + 1) * MOD_SIZE)
+        chosen = rng.choice(MOD_SIZE * MOD_SIZE, size=128, replace=False)
+        rr = dst[chosen // MOD_SIZE]
+        cc = src[chosen % MOD_SIZE]
+        mask[rr, cc] = 1
+    if int(mask.sum()) != N_NNZ_W:
+        raise RuntimeError(f"F mask nnz {int(mask.sum())} != {N_NNZ_W}")
+    return mask
+
+
+def _edge_list(mask: np.ndarray) -> list[tuple[int, int]]:
+    dst, src = np.nonzero(mask)
+    return [(int(s), int(d)) for d, s in zip(dst, src)]
+
+
+def build_S_mask(seed: int, f_mask: np.ndarray) -> np.ndarray:
+    rng = make_rng(seed, 3)
+    mask = f_mask.copy()
+    edges = _edge_list(mask)
+    n_edges = len(edges)
+    if n_edges != N_NNZ_W:
+        raise RuntimeError("S rewiring started from wrong nnz")
+    success = 0
+    attempts = 0
+    max_attempts = S_SWAPS * 100
+    while success < S_SWAPS:
+        attempts += 1
+        if attempts > max_attempts:
+            raise RuntimeError("S rewiring exceeded attempt cap")
+        i = int(rng.integers(0, n_edges))
+        j = int(rng.integers(0, n_edges))
+        if i == j:
+            continue
+        a, b = edges[i]
+        c, d = edges[j]
+        if a == c or b == d:
+            continue
+        if mask[d, a] or mask[b, c]:
+            continue
+        mask[b, a] = 0
+        mask[d, c] = 0
+        mask[d, a] = 1
+        mask[b, c] = 1
+        edges[i] = (a, d)
+        edges[j] = (c, b)
+        success += 1
+    if int(mask.sum()) != N_NNZ_W:
+        raise RuntimeError("S rewiring changed nnz")
+    return mask
+
+
+def build_L_mask() -> np.ndarray:
+    mask = np.zeros((N_UNITS, N_UNITS), dtype=np.uint8)
+    for i in range(N_UNITS):
+        for dist in range(1, 6):
+            mask[(i + dist) % N_UNITS, i] = 1
+            mask[(i - dist) % N_UNITS, i] = 1
+    for i in range(192):
+        j = (i + 6) % N_UNITS
+        mask[j, i] = 1
+        mask[i, j] = 1
+    if int(mask.sum()) != N_NNZ_W:
+        raise RuntimeError(f"L mask nnz {int(mask.sum())} != {N_NNZ_W}")
+    return mask
+
+
+def degrees(mask: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    out_deg = mask.sum(axis=0)
+    in_deg = mask.sum(axis=1)
+    return in_deg.astype(np.int32), out_deg.astype(np.int32)
+
+
+def init_rnn_params(seed: int, arm: str, mask: np.ndarray) -> dict:
+    rng = make_rng(seed, INIT_TAG[arm])
+    u = rng.normal(0.0, 1.0 / RNN_INPUT_DIM, size=(N_UNITS, RNN_INPUT_DIM)).astype(np.float32)
+    w = np.zeros((N_UNITS, N_UNITS), dtype=np.float32)
+    in_deg = mask.sum(axis=1)
+    for i in range(N_UNITS):
+        fan_in = int(in_deg[i])
+        if fan_in <= 0:
+            raise RuntimeError(f"{arm} unit {i} has zero recurrent fan-in")
+        cols = np.flatnonzero(mask[i])
+        w[i, cols] = rng.normal(0.0, 1.0 / fan_in, size=fan_in).astype(np.float32)
+    b = np.zeros(N_UNITS, dtype=np.float32)
+    wr = rng.normal(0.0, 1.0 / N_UNITS, size=(N_ENT, N_UNITS)).astype(np.float32)
+    br = np.zeros(N_ENT, dtype=np.float32)
+    return {"U": u, "W": w, "b": b, "Wr": wr, "br": br, "mask": mask.astype(np.uint8)}
+
+
+def init_B_params(seed: int) -> dict:
+    rng = make_rng(seed, INIT_TAG["B"])
+    h = B_HIDDEN
+    w1 = rng.normal(0.0, 1.0 / B_INPUT_DIM, size=(h, B_INPUT_DIM)).astype(np.float32)
+    b1 = np.zeros(h, dtype=np.float32)
+    w2 = rng.normal(0.0, 1.0 / h, size=(h, h)).astype(np.float32)
+    b2 = np.zeros(h, dtype=np.float32)
+    w3 = rng.normal(0.0, 1.0 / h, size=(N_ENT, h)).astype(np.float32)
+    b3 = np.zeros(N_ENT, dtype=np.float32)
+    return {"W1": w1, "b1": b1, "W2": w2, "b2": b2, "W3": w3, "b3": b3}
+
+
+def count_params(arm: str, params: dict) -> int:
+    if arm == "B":
+        return int(
+            params["W1"].size
+            + params["b1"].size
+            + params["W2"].size
+            + params["b2"].size
+            + params["W3"].size
+            + params["b3"].size
+        )
+    nnz = int(params["mask"].sum())
+    return int(params["U"].size + nnz + params["b"].size + params["Wr"].size + params["br"].size)
+
+
+def masks_for_seed(seed: int) -> dict:
+    f_mask = build_F_mask(seed)
+    return {
+        "F": f_mask,
+        "S": build_S_mask(seed, f_mask),
+        "T": f_mask.copy(),
+        "L": build_L_mask(),
+    }
+
+
+def _f_has_organised_flow(mask: np.ndarray) -> bool:
+    for dst in range(N_UNITS):
+        md = dst // MOD_SIZE
+        for src in range(N_UNITS):
+            if not mask[dst, src]:
+                continue
+            ms = src // MOD_SIZE
+            if ms == md or ms + 1 == md:
+                continue
+            return False
+    return True
+
+
+# ---------------------------------------------------------------------------
+# Models
+# ---------------------------------------------------------------------------
+
+def _require_torch():
+    import torch
+
+    torch.set_num_threads(1)
+    return torch
+
+
+def rnn_states(torch, params, u_pad, arm: str):
+    """u_pad: (B, Tmax, 36). Returns stacked hidden states (Tmax, B, N)."""
+    U = params["U"]
+    W = params["W"]
+    b = params["b"]
+    batch, tmax, _ = u_pad.shape
+    h = torch.zeros(batch, N_UNITS, dtype=u_pad.dtype, device=u_pad.device)
+    h1 = None
+    states = []
+    for t in range(tmax):
+        u_t = u_pad[:, t, :]
+        Uu = u_t @ U.T
+        if arm == "T":
+            if t == 0:
+                pre = h @ W.T + Uu + b
+                h = (1.0 - ALPHA) * h + ALPHA * torch.tanh(pre)
+                h1 = h
+            else:
+                # Recurrence frozen to x_1; W x_1 recomputed every step t >= 1.
+                pre = h1 @ W.T + Uu + b
+                h = (1.0 - ALPHA) * h + ALPHA * torch.tanh(pre)
+        else:
+            pre = h @ W.T + Uu + b
+            h = (1.0 - ALPHA) * h + ALPHA * torch.tanh(pre)
+        states.append(h)
+    return torch.stack(states, dim=0)
+
+
+def rnn_forward_padded(torch, params, u_pad, depths, arm: str):
+    """Readout from each item's own step k. Returns 32-way logits."""
+    stacked = rnn_states(torch, params, u_pad, arm)
+    batch = u_pad.shape[0]
+    gather_t = (depths - 1).to(dtype=torch.int64)
+    idx = gather_t.view(1, batch, 1).expand(1, batch, N_UNITS)
+    h_k = stacked.gather(0, idx).squeeze(0)
+    return h_k @ params["Wr"].T + params["br"]
+
+
+def rnn_train_loss(torch, params, u_pad, depths, inter, arm: str):
+    """Per-step full 32-way CE; L_train = mean over t=1..k; batch = unweighted mean."""
+    stacked = rnn_states(torch, params, u_pad, arm)
+    tmax = stacked.shape[0]
+    batch = stacked.shape[1]
+    item_loss = torch.zeros(batch, dtype=stacked.dtype, device=stacked.device)
+    logits_all = []
+    for t in range(tmax):
+        logits = stacked[t] @ params["Wr"].T + params["br"]
+        logits_all.append(logits)
+        active = depths > t
+        if bool(active.any()):
+            ce = torch.nn.functional.cross_entropy(
+                logits[active], inter[active, t], reduction="none"
+            )
+            item_loss = item_loss.clone()
+            item_loss[active] = item_loss[active] + ce
+    item_loss = item_loss / depths.to(dtype=item_loss.dtype)
+    loss = item_loss.mean()
+    return loss, logits_all, stacked
+
+
+def mlp_forward(torch, params, x):
+    z = torch.relu(x @ params["W1"].T + params["b1"])
+    z = torch.relu(z @ params["W2"].T + params["b2"])
+    return z @ params["W3"].T + params["b3"]
+
+
+def gather_candidate_logits(torch, logits32, cand):
+    return torch.gather(logits32, 1, cand)
+
+
+def tensors_finite(torch, xs) -> bool:
+    for x in xs:
+        if x is None:
+            continue
+        if not torch.isfinite(x).all():
+            return False
+    return True
+
+
+def pad_u_batch(u_items: np.ndarray, depths: np.ndarray) -> np.ndarray:
+    """u_items is already padded to the split max depth; slice to batch max depth.
+
+    Steps after an item's own depth stay zero (padding token).
+    """
+    tmax = int(np.max(depths))
+    return np.asarray(u_items[:, :tmax, :], dtype=np.float32)
+
+
+def init_arm_params(seed: int, arm: str) -> tuple[dict, dict]:
+    if arm == "B":
+        raw = init_B_params(seed)
+        return raw, {}
+    masks = masks_for_seed(seed)
+    raw = init_rnn_params(seed, arm, masks[arm])
+    return raw, masks
+
+
+def torch_params_from_raw(torch, arm: str, raw: dict):
+    if arm == "B":
+        params = {k: torch.nn.Parameter(torch.from_numpy(v.copy())) for k, v in raw.items()}
+        return params, None, list(params.values())
+    params = {
+        "U": torch.nn.Parameter(torch.from_numpy(raw["U"].copy())),
+        "W": torch.nn.Parameter(torch.from_numpy(raw["W"].copy())),
+        "b": torch.nn.Parameter(torch.from_numpy(raw["b"].copy())),
+        "Wr": torch.nn.Parameter(torch.from_numpy(raw["Wr"].copy())),
+        "br": torch.nn.Parameter(torch.from_numpy(raw["br"].copy())),
+    }
+    mask_t = torch.from_numpy(raw["mask"].astype(np.float32))
+    return params, mask_t, list(params.values())
+
+
+def ckpt_path(arm: str, seed: int, budget: int) -> str:
+    os.makedirs(CKPT, exist_ok=True)
+    return os.path.join(CKPT, f"{arm}_seed{seed}_budget{budget}.pt")
+
+
+def train_one(arm: str, seed: int, budget: int, lr: float, wd: float) -> dict:
+    torch = _require_torch()
+    torch.manual_seed(0)
+    ensure_seed_cache(seed, max_steps=max(PILOT_BUDGETS))
+    blob = load_train_val_cache(seed)
+    batches = np.load(cache_paths(seed)["batches"])
+    if batches.shape[0] < budget:
+        raise RuntimeError("precomputed batches shorter than budget")
+
+    raw, _masks = init_arm_params(seed, arm)
+    params, mask_t, tensors = torch_params_from_raw(torch, arm, raw)
+    opt = torch.optim.Adam(
+        tensors, lr=lr, betas=(ADAM_BETA1, ADAM_BETA2), eps=ADAM_EPS, weight_decay=wd
+    )
+
+    train_u = blob["train_u"]
+    train_xB = blob["train_xB"]
+    train_depth = blob["train_depth"]
+    train_correct = blob["train_correct"]
+    train_inter = blob["train_inter"]
+
+    t0 = time.time()
+    last_loss = None
+    diverged = False
+    diverge_reason = None
+    diverge_step = None
+
+    for step in range(budget):
+        idx = batches[step]
+        depths_np = train_depth[idx]
+        if arm == "B":
+            xb = torch.from_numpy(np.asarray(train_xB[idx], dtype=np.float32))
+            y = torch.from_numpy(np.asarray(train_correct[idx], dtype=np.int64))
+            logits = mlp_forward(torch, params, xb)
+            if not tensors_finite(torch, [logits]):
+                diverged = True
+                diverge_reason = "nonfinite_logits"
+                diverge_step = step
+                break
+            loss = torch.nn.functional.cross_entropy(logits, y)
+        else:
+            params["W"].data.mul_(mask_t)
+            u_pad = torch.from_numpy(pad_u_batch(train_u[idx], depths_np))
+            depths_t = torch.from_numpy(np.asarray(depths_np, dtype=np.int64))
+            tmax = int(u_pad.shape[1])
+            inter_t = torch.from_numpy(np.asarray(train_inter[idx, :tmax], dtype=np.int64))
+            loss, logits_all, _stacked = rnn_train_loss(
+                torch, params, u_pad, depths_t, inter_t, arm
+            )
+            if not tensors_finite(torch, logits_all):
+                diverged = True
+                diverge_reason = "nonfinite_logits"
+                diverge_step = step
+                break
+        if not torch.isfinite(loss):
+            diverged = True
+            diverge_reason = "nonfinite_loss"
+            diverge_step = step
+            break
+        opt.zero_grad(set_to_none=True)
+        loss.backward()
+        grads = [p.grad for p in tensors]
+        if not tensors_finite(torch, grads):
+            diverged = True
+            diverge_reason = "nonfinite_gradient"
+            diverge_step = step
+            break
+        opt.step()
+        if arm != "B":
+            params["W"].data.mul_(mask_t)
+        if not tensors_finite(torch, tensors):
+            diverged = True
+            diverge_reason = "nonfinite_parameter"
+            diverge_step = step
+            break
+        last_loss = float(loss.detach())
+
+    result = {
+        "ok": (not diverged),
+        "diverged": bool(diverged),
+        "reason": diverge_reason,
+        "diverge_step": diverge_step,
+        "last_loss": last_loss,
+        "seconds": time.time() - t0,
+        "n_params": count_params(arm, raw),
+        "init_rng_id": rng_id(seed, INIT_TAG[arm]),
+        "train_rng_id": rng_id(seed, 6),
+        "val_rng_id": rng_id(seed, 7),
+        "world_rng_id": rng_id(seed, 12),
+        "heldback_rng_id": rng_id(seed, 14),
+        "mask_rng_id": (
+            rng_id(seed, 2)
+            if arm in ("F", "T")
+            else rng_id(seed, 3)
+            if arm == "S"
+            else None
+        ),
+        "budget": int(budget),
+        "lr": float(lr),
+        "wd": float(wd),
+        "arm": arm,
+        "seed": int(seed),
+    }
+
+    if diverged:
+        result.update(_zero_eval_block())
+        return result
+
+    path = ckpt_path(arm, seed, budget)
+    torch.save({k: v.detach().cpu() for k, v in params.items()}, path)
+    result["ckpt"] = path
+
+    val_metrics = evaluate_split(torch, arm, params, mask_t, blob, "val")
+    train_metrics = evaluate_split(torch, arm, params, mask_t, blob, "train")
+    if val_metrics["nonfinite"] or train_metrics["nonfinite"]:
+        result["ok"] = False
+        result["diverged"] = True
+        result["reason"] = "nonfinite_eval_logits"
+        result.update(_zero_eval_block())
+        return result
+    result.update(_flatten_eval("val", val_metrics))
+    result.update(_flatten_eval("trainfit", train_metrics))
+    return result
+
+
+def _zero_eval_block() -> dict:
+    out = {
+        "val_acc": 0.0,
+        "val_correct": 0,
+        "val_n": N_VAL,
+        "val_bits": 0.0,
+        "trainfit_acc": 0.0,
+        "trainfit_correct": 0,
+        "trainfit_n": N_TRAIN,
+    }
+    for d, n in ((1, N_TRAIN_D1), (2, N_TRAIN_D2), (3, N_TRAIN_D3)):
+        out[f"trainfit_d{d}_acc"] = 0.0
+        out[f"trainfit_d{d}_correct"] = 0
+        out[f"trainfit_d{d}_n"] = n
+    return out
+
+
+def _flatten_eval(prefix: str, metrics: dict) -> dict:
+    err = 1.0 - float(metrics["acc"])
+    out = {
+        f"{prefix}_acc": float(metrics["acc"]),
+        f"{prefix}_correct": int(metrics["correct"]),
+        f"{prefix}_n": int(metrics["n"]),
+    }
+    if prefix == "val":
+        out["val_bits"] = float(metrics["n"]) * delivered_bits_per_item(err)
+    if "per_depth" in metrics:
+        for d, row in metrics["per_depth"].items():
+            out[f"{prefix}_d{d}_acc"] = float(row["acc"])
+            out[f"{prefix}_d{d}_correct"] = int(row["correct"])
+            out[f"{prefix}_d{d}_n"] = int(row["n"])
+    return out
+
+
+def evaluate_split(torch, arm: str, params, mask_t, blob: dict, split: str) -> dict:
+    if split == "val":
+        u = blob["val_u"]
+        xB = blob["val_xB"]
+        cand = blob["val_cand"]
+        slot = blob["val_slot"]
+        depth = blob["val_depth"]
+    elif split == "train":
+        u = blob["train_u"]
+        xB = blob["train_xB"]
+        cand = blob["train_cand"]
+        slot = blob["train_slot"]
+        depth = blob["train_depth"]
+    else:
+        raise ValueError(split)
+    return evaluate_arrays(torch, arm, params, mask_t, u, xB, cand, slot, depth)
+
+
+def evaluate_arrays(torch, arm, params, mask_t, u, xB, cand, slot, depth) -> dict:
+    n = int(slot.shape[0])
+    correct = 0
+    per_depth = {}
+    nonfinite = False
+    with torch.no_grad():
+        if arm != "B" and mask_t is not None:
+            params["W"].data.mul_(mask_t)
+        for d in sorted(set(int(x) for x in depth.tolist())):
+            sel = np.flatnonzero(depth == d)
+            d_correct = 0
+            for i in range(0, len(sel), 256):
+                idx = sel[i : i + 256]
+                cand_b = torch.from_numpy(np.asarray(cand[idx], dtype=np.int64))
+                slot_b = torch.from_numpy(np.asarray(slot[idx], dtype=np.int64))
+                if arm == "B":
+                    xb = torch.from_numpy(np.asarray(xB[idx], dtype=np.float32))
+                    logits = mlp_forward(torch, params, xb)
+                else:
+                    depths_np = depth[idx]
+                    u_pad = torch.from_numpy(pad_u_batch(u[idx], depths_np))
+                    depths_t = torch.from_numpy(np.asarray(depths_np, dtype=np.int64))
+                    logits = rnn_forward_padded(torch, params, u_pad, depths_t, arm)
+                if not tensors_finite(torch, [logits]):
+                    nonfinite = True
+                    break
+                pred = gather_candidate_logits(torch, logits, cand_b).argmax(dim=1)
+                hit = int((pred == slot_b).sum().item())
+                d_correct += hit
+                correct += hit
+            if nonfinite:
+                break
+            per_depth[d] = {
+                "correct": d_correct,
+                "n": int(len(sel)),
+                "acc": d_correct / max(1, len(sel)),
+            }
+    if nonfinite:
+        return {"nonfinite": True, "acc": 0.0, "correct": 0, "n": n, "per_depth": {}}
+    return {
+        "nonfinite": False,
+        "acc": correct / n,
+        "correct": correct,
+        "n": n,
+        "per_depth": per_depth,
+    }
+
+
+def load_ckpt_params(torch, arm: str, seed: int, budget: int):
+    raw, _ = init_arm_params(seed, arm)
+    params, mask_t, _ = torch_params_from_raw(torch, arm, raw)
+    path = ckpt_path(arm, seed, budget)
+    state = torch.load(path, map_location="cpu", weights_only=True)
+    for k, v in params.items():
+        v.data.copy_(state[k])
+    if arm != "B":
+        params["W"].data.mul_(mask_t)
+    return params, mask_t, raw
+
+
+def extract_hidden_and_logits(torch, arm, params, mask_t, u, xB, depth):
+    """Return hidden states (n, k, 256) padded, 32-way final logits, and per-step logits."""
+    n = int(depth.shape[0])
+    max_d = int(depth.max()) if n else 0
+    hidden = np.zeros((n, max_d, N_UNITS), dtype=np.float32)
+    step_logits = np.zeros((n, max_d, N_ENT), dtype=np.float32)
+    final_logits = np.zeros((n, N_ENT), dtype=np.float32)
+    nonfinite = False
+    with torch.no_grad():
+        if arm != "B" and mask_t is not None:
+            params["W"].data.mul_(mask_t)
+        for d in sorted(set(int(x) for x in depth.tolist())):
+            sel = np.flatnonzero(depth == d)
+            for i in range(0, len(sel), 256):
+                idx = sel[i : i + 256]
+                if arm == "B":
+                    xb = torch.from_numpy(np.asarray(xB[idx], dtype=np.float32))
+                    logits = mlp_forward(torch, params, xb)
+                    if not tensors_finite(torch, [logits]):
+                        nonfinite = True
+                        break
+                    final_logits[idx] = logits.cpu().numpy()
+                    step_logits[idx, d - 1] = logits.cpu().numpy()
+                else:
+                    depths_np = depth[idx]
+                    u_pad = torch.from_numpy(pad_u_batch(u[idx], depths_np))
+                    stacked = rnn_states(torch, params, u_pad, arm)
+                    logits_k = stacked[d - 1] @ params["Wr"].T + params["br"]
+                    if not tensors_finite(torch, [stacked, logits_k]):
+                        nonfinite = True
+                        break
+                    h_np = stacked.cpu().numpy()  # (d, b, N)
+                    for t in range(d):
+                        hidden[idx, t] = h_np[t]
+                        step_logits[idx, t] = (
+                            stacked[t] @ params["Wr"].T + params["br"]
+                        ).cpu().numpy()
+                    final_logits[idx] = logits_k.cpu().numpy()
+            if nonfinite:
+                break
+    return {
+        "hidden": hidden,
+        "step_logits": step_logits,
+        "final_logits": final_logits,
+        "nonfinite": nonfinite,
+    }
+
+
+def argmax_lowest(scores: np.ndarray) -> np.ndarray:
+    """Argmax with ties broken by lowest index (numpy argmax already does this)."""
+    return np.argmax(scores, axis=-1)
+
+
+def fit_ridge_probe(hidden_rows: np.ndarray, targets: np.ndarray) -> np.ndarray:
+    """W = (X^T X + λI)^{-1} X^T Y; intercept unpenalised. Returns (257, 32)."""
+    x = np.asarray(hidden_rows, dtype=np.float64)
+    y_idx = np.asarray(targets, dtype=np.int64)
+    n = x.shape[0]
+    X = np.concatenate([x, np.ones((n, 1), dtype=np.float64)], axis=1)
+    Y = np.zeros((n, N_ENT), dtype=np.float64)
+    Y[np.arange(n), y_idx] = 1.0
+    xtx = X.T @ X
+    reg = RIDGE_LAMBDA * np.eye(N_UNITS + 1, dtype=np.float64)
+    reg[-1, -1] = 0.0
+    W = np.linalg.solve(xtx + reg, X.T @ Y)
+    return W
+
+
+def apply_ridge_probe(W: np.ndarray, hidden_rows: np.ndarray) -> np.ndarray:
+    x = np.asarray(hidden_rows, dtype=np.float64)
+    n = x.shape[0]
+    X = np.concatenate([x, np.ones((n, 1), dtype=np.float64)], axis=1)
+    scores = X @ W
+    return argmax_lowest(scores)
+
+
+def collect_train_probe_rows(hidden: np.ndarray, depth: np.ndarray, inter: np.ndarray):
+    xs = []
+    ys = []
+    n = int(depth.shape[0])
+    for i in range(n):
+        k = int(depth[i])
+        for t in range(k):
+            xs.append(hidden[i, t])
+            ys.append(int(inter[i, t]))
+    return np.stack(xs, axis=0), np.asarray(ys, dtype=np.int64)
+
+
+def probe_intermediate_accuracy(pred_steps, inter, depth, steps=None) -> dict:
+    """Full 32-way accuracy at intermediate steps t=1..k-1."""
+    n = int(depth.shape[0])
+    per_t = {}
+    correct = 0
+    total = 0
+    max_d = int(depth.max()) if n else 0
+    for t in range(max_d):
+        c = 0
+        m = 0
+        for i in range(n):
+            k = int(depth[i])
+            if t >= k - 1:
+                continue
+            if steps is not None and (t + 1) not in steps:
+                continue
+            m += 1
+            if int(pred_steps[i, t]) == int(inter[i, t]):
+                c += 1
+        if m:
+            per_t[str(t + 1)] = {"correct": c, "n": m, "acc": c / m}
+            correct += c
+            total += m
+    return {
+        "correct": correct,
+        "n": total,
+        "acc": (correct / total) if total else None,
+        "per_step": per_t,
+    }
+
+
+def onehop_logit_table(torch, arm, params, mask_t) -> np.ndarray:
+    """32-way logits for every depth-1 query (start, relation). Shape (32, 4, 32)."""
+    table = np.zeros((N_ENT, N_REL, N_ENT), dtype=np.float32)
+    starts = []
+    rels = []
+    us = []
+    xbs = []
+    for e in range(N_ENT):
+        for r in range(N_REL):
+            starts.append(e)
+            rels.append(r)
+            us.append(encode_rnn_sequence(e, (r,))[0])
+            xbs.append(encode_B(e, (r,)))
+    u = np.stack(us, axis=0)[:, None, :]
+    xB = np.stack(xbs, axis=0)
+    depth = np.ones(N_ENT * N_REL, dtype=np.int16)
+    extracted = extract_hidden_and_logits(torch, arm, params, mask_t, u, xB, depth)
+    if extracted["nonfinite"]:
+        raise RuntimeError("nonfinite one-hop logits")
+    logits = extracted["final_logits"]
+    k = 0
+    for e in range(N_ENT):
+        for r in range(N_REL):
+            table[e, r] = logits[k]
+            k += 1
+    return table
+
+
+def d3_self_consistency(final_logits, starts, rels, depth, world, table) -> dict:
+    n = int(depth.shape[0])
+    pred_k = argmax_lowest(final_logits)
+    match = 0
+    n_err = 0
+    agree = 0
+    for i in range(n):
+        k = int(depth[i])
+        e_hat = int(starts[i])
+        for t in range(k):
+            r = int(rels[i, t])
+            e_hat = int(argmax_lowest(table[e_hat, r]))
+        true = follow(world, int(starts[i]), tuple(int(rels[i, t]) for t in range(k)))
+        if int(pred_k[i]) == e_hat:
+            match += 1
+        if e_hat != true:
+            n_err += 1
+            if int(pred_k[i]) == e_hat:
+                agree += 1
+    return {
+        "SC_match": match / n,
+        "SC_match_correct": match,
+        "n": n,
+        "n_err": n_err,
+        "SC_err_agree": (agree / n_err) if n_err else None,
+        "SC_err_agree_correct": agree,
+    }
+
+
+def _query_list_from_blob(starts, rels, depth) -> list[tuple[int, tuple[int, ...]]]:
+    out = []
+    n = int(depth.shape[0])
+    for i in range(n):
+        d = int(depth[i])
+        out.append((int(starts[i]), tuple(int(r) for r in rels[i, :d])))
+    return out
+
+
+def d5_eval_split(rng, world, train_map, queries, cand, correct) -> dict:
+    n = len(queries)
+    hits = 0
+    for i, (start, rels) in enumerate(queries):
+        key = query_key(start, rels)
+        if key in train_map:
+            pred_ent = train_map[key]
+        else:
+            slot = int(rng.integers(0, K_ANS))
+            pred_ent = int(cand[i, slot])
+        if pred_ent == int(correct[i]):
+            hits += 1
+    return {"correct": hits, "n": n, "acc": hits / n}
+
+
+def _majority_map(train_starts, train_rels, train_depth, train_correct, key_fn) -> dict:
+    counts: dict = {}
+    n = int(train_depth.shape[0])
+    for i in range(n):
+        d = int(train_depth[i])
+        start = int(train_starts[i])
+        rels = tuple(int(r) for r in train_rels[i, :d])
+        key = key_fn(start, rels)
+        ans = int(train_correct[i])
+        bucket = counts.setdefault(key, np.zeros(N_ENT, dtype=np.int32))
+        bucket[ans] += 1
+    pref = {}
+    for key, bucket in counts.items():
+        # Ties go to the lowest entity index: first max in 0..31 order.
+        pref[key] = int(np.argmax(bucket))
+    return pref
+
+
+def d6_predict_one(rng, preferred, cand_row) -> int:
+    cand_list = [int(c) for c in cand_row]
+    if preferred is not None and preferred in cand_list:
+        return int(preferred)
+    slot = int(rng.integers(0, K_ANS))
+    return cand_list[slot]
+
+
+def d6_eval_queries(rng, pref_map, key_fn, queries, cand, correct) -> dict:
+    hits = 0
+    n = len(queries)
+    for i, (start, rels) in enumerate(queries):
+        key = key_fn(start, rels)
+        preferred = pref_map.get(key, None)
+        pred = d6_predict_one(rng, preferred, cand[i])
+        if pred == int(correct[i]):
+            hits += 1
+    return {"correct": hits, "n": n, "acc": hits / n}
+
+
+def key_start(start, rels):
+    return int(start)
+
+
+def key_last_rel(start, rels):
+    return int(rels[-1])
+
+
+def key_start_last(start, rels):
+    return (int(start), int(rels[-1]))
+
+
+def compute_d5_d6_for_seed(seed: int, include_heldout: bool) -> dict:
+    blob = load_train_val_cache(seed)
+    world = blob["world"]
+    train_q = _query_list_from_blob(blob["train_starts"], blob["train_rels"], blob["train_depth"])
+    val_q = _query_list_from_blob(blob["val_starts"], blob["val_rels"], blob["val_depth"])
+    train_map = {
+        query_key(s, r): int(blob["train_correct"][i]) for i, (s, r) in enumerate(train_q)
+    }
+    rng16 = make_rng(seed, TAG_D5)
+    d5_val = d5_eval_split(
+        rng16, world, train_map, val_q, blob["val_cand"], blob["val_correct"]
+    )
+    d5_held = None
+    held = None
+    held_q = None
+    if include_heldout:
+        held = ensure_heldout_cache(seed)
+        held_q = _query_list_from_blob(held["starts"], held["rels"], held["depth"])
+        d5_held = {"per_depth": {}, "pooled": None}
+        hits = 0
+        n = 0
+        for d in (4, 5, 6):
+            idx = np.flatnonzero(held["depth"] == d)
+            # Held-out cache is stored in drawn order: d4 then d5 then d6.
+            qs = [held_q[int(i)] for i in idx]
+            row = d5_eval_split(
+                rng16, world, train_map, qs, held["cand"][idx], held["correct"][idx]
+            )
+            d5_held["per_depth"][str(d)] = row
+            hits += row["correct"]
+            n += row["n"]
+        d5_held["pooled"] = {"correct": hits, "n": n, "acc": hits / n}
+
+    maps = {
+        "a_start": _majority_map(
+            blob["train_starts"], blob["train_rels"], blob["train_depth"], blob["train_correct"], key_start
+        ),
+        "b_last_relation": _majority_map(
+            blob["train_starts"], blob["train_rels"], blob["train_depth"], blob["train_correct"], key_last_rel
+        ),
+        "c_start_last_relation": _majority_map(
+            blob["train_starts"],
+            blob["train_rels"],
+            blob["train_depth"],
+            blob["train_correct"],
+            key_start_last,
+        ),
+    }
+    key_fns = {
+        "a_start": key_start,
+        "b_last_relation": key_last_rel,
+        "c_start_last_relation": key_start_last,
+    }
+    rng17 = make_rng(seed, TAG_D6)
+    d6 = {}
+    for name in ("a_start", "b_last_relation", "c_start_last_relation"):
+        row = {
+            "val_d3_sys": d6_eval_queries(
+                rng17, maps[name], key_fns[name], val_q, blob["val_cand"], blob["val_correct"]
+            )
+        }
+        if include_heldout:
+            per_depth = {}
+            hits = 0
+            n = 0
+            for d in (4, 5, 6):
+                idx = np.flatnonzero(held["depth"] == d)
+                qs = [held_q[int(i)] for i in idx]
+                hd = d6_eval_queries(
+                    rng17, maps[name], key_fns[name], qs, held["cand"][idx], held["correct"][idx]
+                )
+                per_depth[str(d)] = hd
+                hits += hd["correct"]
+                n += hd["n"]
+            row["heldout"] = {"per_depth": per_depth, "pooled": {"correct": hits, "n": n, "acc": hits / n}}
+        d6[name] = row
+    return {
+        "seed": seed,
+        "d5_rng_id": rng_id(seed, TAG_D5),
+        "d6_rng_id": rng_id(seed, TAG_D6),
+        "d5": {"val_d3_sys": d5_val, "heldout": d5_held, "train_acc": 1.0},
+        "d6": d6,
+        "include_heldout": bool(include_heldout),
+    }
+
+
+def ols_log_slope(acc_by_depth: dict) -> dict:
+    used = []
+    omitted = []
+    for k in sorted(acc_by_depth):
+        a = acc_by_depth[k]
+        if a is None:
+            omitted.append(k)
+            continue
+        if a == 0.0:
+            omitted.append(k)
+            continue
+        used.append((k, math.log(a)))
+    if len(used) < 2:
+        return {"slope": None, "used_depths": [k for k, _ in used], "omitted_zero_or_missing": omitted}
+    xs = np.array([k for k, _ in used], dtype=np.float64)
+    ys = np.array([y for _, y in used], dtype=np.float64)
+    xbar = xs.mean()
+    ybar = ys.mean()
+    denom = np.sum((xs - xbar) ** 2)
+    slope = float(np.sum((xs - xbar) * (ys - ybar)) / denom)
+    return {"slope": slope, "used_depths": [k for k, _ in used], "omitted_zero_or_missing": omitted}
+
+
+def diagnostics_one(arm: str, seed: int, budget: int, include_heldout: bool) -> dict:
+    torch = _require_torch()
+    ensure_seed_cache(seed)
+    blob = load_train_val_cache(seed)
+    path = ckpt_path(arm, seed, budget)
+    out = {
+        "arm": arm,
+        "seed": int(seed),
+        "budget": int(budget),
+        "include_heldout": bool(include_heldout),
+        "diverged": False,
+    }
+    if not os.path.exists(path):
+        out["diverged"] = True
+        out["reason"] = "missing_checkpoint_or_diverged_run"
+        return out
+    params, mask_t, raw = load_ckpt_params(torch, arm, seed, budget)
+
+    train_ex = extract_hidden_and_logits(
+        torch, arm, params, mask_t, blob["train_u"], blob["train_xB"], blob["train_depth"]
+    )
+    val_ex = extract_hidden_and_logits(
+        torch, arm, params, mask_t, blob["val_u"], blob["val_xB"], blob["val_depth"]
+    )
+    if train_ex["nonfinite"] or val_ex["nonfinite"]:
+        out["diverged"] = True
+        out["reason"] = "nonfinite_eval_logits"
+        return out
+
+    # D2
+    d2 = {"applicable": arm != "B"}
+    if arm != "B":
+        Xtr, ytr = collect_train_probe_rows(train_ex["hidden"], blob["train_depth"], blob["train_inter"])
+        W = fit_ridge_probe(Xtr, ytr)
+        n_val = int(blob["val_depth"].shape[0])
+        ridge_pred = np.full((n_val, int(blob["val_depth"].max())), -1, dtype=np.int16)
+        zero_pred = np.full((n_val, int(blob["val_depth"].max())), -1, dtype=np.int16)
+        for i in range(n_val):
+            k = int(blob["val_depth"][i])
+            for t in range(k):
+                ridge_pred[i, t] = int(apply_ridge_probe(W, val_ex["hidden"][i, t][None, :])[0])
+                zero_pred[i, t] = int(argmax_lowest(val_ex["step_logits"][i, t]))
+        d2["val_d3_sys_zero_shot"] = probe_intermediate_accuracy(
+            zero_pred, blob["val_inter"], blob["val_depth"]
+        )
+        d2["val_d3_sys_ridge"] = probe_intermediate_accuracy(
+            ridge_pred, blob["val_inter"], blob["val_depth"]
+        )
+        d2["n_train_probe_rows"] = int(Xtr.shape[0])
+        if include_heldout:
+            held = ensure_heldout_cache(seed)
+            held_ex = extract_hidden_and_logits(
+                torch, arm, params, mask_t, held["u"], held["xB"], held["depth"]
+            )
+            if held_ex["nonfinite"]:
+                out["diverged"] = True
+                out["reason"] = "nonfinite_eval_logits"
+                return out
+            n_h = int(held["depth"].shape[0])
+            max_h = int(held["depth"].max())
+            ridge_h = np.full((n_h, max_h), -1, dtype=np.int16)
+            zero_h = np.full((n_h, max_h), -1, dtype=np.int16)
+            for i in range(n_h):
+                k = int(held["depth"][i])
+                for t in range(k):
+                    ridge_h[i, t] = int(apply_ridge_probe(W, held_ex["hidden"][i, t][None, :])[0])
+                    zero_h[i, t] = int(argmax_lowest(held_ex["step_logits"][i, t]))
+            d2["heldout_zero_shot"] = probe_intermediate_accuracy(zero_h, held["inter"], held["depth"])
+            d2["heldout_ridge"] = probe_intermediate_accuracy(ridge_h, held["inter"], held["depth"])
+            d2["heldout_zero_shot_per_depth"] = {}
+            d2["heldout_ridge_per_depth"] = {}
+            for d in (4, 5, 6):
+                sel = held["depth"] == d
+                d2["heldout_zero_shot_per_depth"][str(d)] = probe_intermediate_accuracy(
+                    zero_h[sel], held["inter"][sel], held["depth"][sel]
+                )
+                d2["heldout_ridge_per_depth"][str(d)] = probe_intermediate_accuracy(
+                    ridge_h[sel], held["inter"][sel], held["depth"][sel]
+                )
+    out["D2"] = d2
+
+    # D3
+    table = onehop_logit_table(torch, arm, params, mask_t)
+    d3 = {
+        "val_d3_sys": d3_self_consistency(
+            val_ex["final_logits"],
+            blob["val_starts"],
+            blob["val_rels"],
+            blob["val_depth"],
+            blob["world"],
+            table,
+        )
+    }
+    if include_heldout:
+        held = ensure_heldout_cache(seed)
+        held_ex = extract_hidden_and_logits(
+            torch, arm, params, mask_t, held["u"], held["xB"], held["depth"]
+        )
+        d3["heldout"] = d3_self_consistency(
+            held_ex["final_logits"],
+            held["starts"],
+            held["rels"],
+            held["depth"],
+            blob["world"],
+            table,
+        )
+        d3["heldout_per_depth"] = {}
+        for d in (4, 5, 6):
+            sel = held["depth"] == d
+            d3["heldout_per_depth"][str(d)] = d3_self_consistency(
+                held_ex["final_logits"][sel],
+                held["starts"][sel],
+                held["rels"][sel],
+                held["depth"][sel],
+                blob["world"],
+                table,
+            )
+    out["D3"] = d3
+    out["n_params"] = count_params(arm, raw)
+    return out
+
+
+def evaluate_heldout_one(arm: str, seed: int, budget: int) -> dict:
+    torch = _require_torch()
+    ensure_seed_cache(seed)
+    held = ensure_heldout_cache(seed)
+    path = ckpt_path(arm, seed, budget)
+    out = {
+        "arm": arm,
+        "seed": int(seed),
+        "budget": int(budget),
+        "heldout_rng_id": rng_id(seed, 13),
+        "nonfinite": False,
+    }
+    if not os.path.exists(path):
+        out["nonfinite"] = True
+        out.update(_zero_heldout_block())
+        return out
+    params, mask_t, raw = load_ckpt_params(torch, arm, seed, budget)
+    metrics = evaluate_arrays(
+        torch, arm, params, mask_t, held["u"], held["xB"], held["cand"], held["slot"], held["depth"]
+    )
+    out["n_params"] = count_params(arm, raw)
+    if metrics["nonfinite"]:
+        out["nonfinite"] = True
+        out.update(_zero_heldout_block())
+        return out
+    out["heldout_acc"] = float(metrics["acc"])
+    out["heldout_correct"] = int(metrics["correct"])
+    out["heldout_n"] = int(metrics["n"])
+    err = 1.0 - float(metrics["acc"])
+    out["heldout_bits"] = float(metrics["n"]) * delivered_bits_per_item(err)
+    n_mac = 0
+    for d in (4, 5, 6):
+        row = metrics["per_depth"][d]
+        out[f"heldout_d{d}_acc"] = float(row["acc"])
+        out[f"heldout_d{d}_correct"] = int(row["correct"])
+        out[f"heldout_d{d}_n"] = int(row["n"])
+        n_mac += int(row["n"]) * (count_macs_B() if arm == "B" else count_macs_rnn(d))
+    energy = modelled_energy(n_mac)
+    out["heldout_n_mac"] = energy["n_mac"]
+    out["heldout_E_J"] = energy["E_primary_J"]
+    return out
+
+
+def _zero_heldout_block() -> dict:
+    return {
+        "heldout_acc": 0.0,
+        "heldout_correct": 0,
+        "heldout_n": N_PILOT_HELDOUT,
+        "heldout_bits": 0.0,
+        "heldout_d4_acc": 0.0,
+        "heldout_d4_correct": 0,
+        "heldout_d4_n": 334,
+        "heldout_d5_acc": 0.0,
+        "heldout_d5_correct": 0,
+        "heldout_d5_n": 333,
+        "heldout_d6_acc": 0.0,
+        "heldout_d6_correct": 0,
+        "heldout_d6_n": 333,
+        "heldout_n_mac": 0,
+        "heldout_E_J": 0.0,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Invariants (pilot seed 22001 only; calibration seed 22101 is sealed)
+# ---------------------------------------------------------------------------
+
+def run_invariants(seed: int = INVARIANT_SEED) -> dict:
+    if seed != INVARIANT_SEED:
+        raise RuntimeError("pilot structural self-check is defined on seed 22001 only")
+    assert_protocol_unchanged()
+    report = {"seed": seed, "checks": {}, "pass": True, "tag13_generated": False}
+
+    def record(name, ok, detail=None):
+        report["checks"][name] = {"ok": bool(ok), "detail": detail}
+        if not ok:
+            report["pass"] = False
+
+    ids = []
+    for s in PILOT_SEEDS:
+        for tag in sorted(PILOT_TAGS_ALWAYS):
+            ids.append(rng_id(s, tag))
+    record("rng_ids_unique", len(ids) == len(set(ids)), {"n": len(ids)})
+    record(
+        "rng_envelope_pilot",
+        min(ids) >= 4_610_101 and max(ids) <= 4_634_099,
+        {"min": min(ids), "max": max(ids)},
+    )
+
+    refused = []
+    for s in CAL_SEEDS[:1] + TEST_SEEDS[:1] + [22101, 22201]:
+        try:
+            make_rng(s, 6)
+            refused.append(False)
+        except ForbiddenSeed:
+            refused.append(True)
+    for tag in (4, 8, 13, 15, 18, 19, 20, 21, 22, 23, 99):
+        try:
+            make_rng(22001, tag)
+            refused.append(False)
+        except ForbiddenSeed:
+            refused.append(True)
+    record("forbidden_seeds_and_tags_refused", all(refused), {"n": len(refused)})
+
+    masks = masks_for_seed(seed)
+    f_in, f_out = degrees(masks["F"])
+    s_in, s_out = degrees(masks["S"])
+    record("S_in_degree_preserved", np.array_equal(f_in, s_in), None)
+    record("S_out_degree_preserved", np.array_equal(f_out, s_out), None)
+    record("S_nnz", int(masks["S"].sum()) == N_NNZ_W, int(masks["S"].sum()))
+    record("F_nnz", int(masks["F"].sum()) == N_NNZ_W, int(masks["F"].sum()))
+    record("T_mask_equals_F", np.array_equal(masks["T"], masks["F"]), None)
+    record("L_nnz", int(masks["L"].sum()) == N_NNZ_W, int(masks["L"].sum()))
+    record("F_organised_flow_mask", _f_has_organised_flow(masks["F"]), None)
+    record("L_not_organised_flow", not _f_has_organised_flow(masks["L"]), None)
+    record("L_symmetric", np.array_equal(masks["L"], masks["L"].T), None)
+    record("S_mask_differs_from_F", not np.array_equal(masks["S"], masks["F"]), None)
+
+    params = {}
+    counts = {}
+    for arm in ("F", "S", "T", "L"):
+        params[arm] = init_rnn_params(seed, arm, masks[arm])
+        counts[arm] = count_params(arm, params[arm])
+        off = params[arm]["W"][masks[arm] == 0]
+        record(f"{arm}_offmask_zero", bool(np.all(off == 0.0)), None)
+    params["B"] = init_B_params(seed)
+    counts["B"] = count_params("B", params["B"])
+    f_count = counts["F"]
+    for arm in ARMS:
+        rel = (counts[arm] - f_count) / f_count
+        record(f"params_{arm}_within_1pct", abs(rel) <= 0.01, {"count": counts[arm], "rel": rel})
+        record(f"params_{arm}_equals_frozen", counts[arm] == FROZEN_PARAMS[arm], counts[arm])
+
+    for depth, frozen in FROZEN_MACS.items():
+        n_mac = count_macs_rnn(depth)
+        record(f"rnn_macs_depth_{depth}", n_mac == frozen, n_mac)
+        for arm in RECURRENT_ARMS:
+            rel = (n_mac - frozen) / frozen
+            record(f"ops_{arm}_depth_{depth}_within_5pct", abs(rel) <= 0.05, rel)
+    record("ops_B", count_macs_B() == FROZEN_MACS_B, count_macs_B())
+
+    world = draw_world(seed)
+    record(
+        "world_permutations",
+        all(len(set(int(x) for x in world[r])) == N_ENT for r in range(N_REL)),
+        None,
+    )
+
+    payload = generate_train_val(seed)
+    train, val = payload["train"], payload["val"]
+    record("train_n", train["n"] == N_TRAIN, train["n"])
+    record("val_n", val["n"] == N_VAL, val["n"])
+    record("train_depths", set(int(d) for d in train["depth"]) <= {1, 2, 3}, None)
+    record("val_depth_3_only", set(int(d) for d in val["depth"]) == {3}, None)
+    dcount = {d: int(np.sum(train["depth"] == d)) for d in (1, 2, 3)}
+    record("train_depth_counts", dcount == {1: 128, 2: 512, 3: 1536}, dcount)
+    record("held_seq_count", len(payload["held_seqs"]) == N_HOLD_SEQ, len(payload["held_seqs"]))
+    record("no_train_val_overlap", len(set(train["keys"]) & set(val["keys"])) == 0, None)
+    record("no_duplicate_train", len(set(train["keys"])) == N_TRAIN, None)
+    record("no_duplicate_val", len(set(val["keys"])) == N_VAL, None)
+    record("rnn_input_step_dim", train["u"].shape[-1] == RNN_INPUT_DIM, None)
+    record("B_input_dim", train["xB"].shape[-1] == B_INPUT_DIM, None)
+    record("all_depth1_trained", int(np.sum(train["depth"] == 1)) == 128, None)
+    record("all_depth2_trained", int(np.sum(train["depth"] == 2)) == 512, None)
+
+    held_set = set(tuple(s) for s in payload["held_seqs"])
+    val_seqs = set(tuple(int(r) for r in val["rels"][i]) for i in range(val["n"]))
+    record("val_sequences_are_held", val_seqs == held_set, None)
+    starts_per_seq_ok = True
+    for seq in held_set:
+        starts = [int(val["starts"][i]) for i in range(val["n"]) if tuple(int(r) for r in val["rels"][i]) == seq]
+        if sorted(starts) != list(range(N_ENT)):
+            starts_per_seq_ok = False
+            break
+    record("held_seq_all_starts", starts_per_seq_ok, None)
+
+    u0 = train["u"][0]
+    d0 = int(train["depth"][0])
+    record("step1_start_onehot", abs(float(u0[0, :N_ENT].sum()) - 1.0) < 1e-6, None)
+    if d0 >= 2:
+        record("later_steps_zero_start_block", bool(np.all(u0[1:d0, :N_ENT] == 0.0)), None)
+
+    unique_ok = True
+    for split in (train, val):
+        for i in range(split["n"]):
+            row = split["cand"][i]
+            if len(set(int(v) for v in row)) != K_ANS:
+                unique_ok = False
+                break
+            if int(row[int(split["slot"][i])]) != int(split["correct"][i]):
+                unique_ok = False
+                break
+        if not unique_ok:
+            break
+    record("unique_answers_among_K", unique_ok, None)
+
+    pref_ok = True
+    max_pref = 0
+    for start, rels in [
+        (int(train["starts"][i]), tuple(int(r) for r in train["rels"][i] if r >= 0))
+        for i in range(train["n"])
+    ]:
+        correct = follow(world, start, rels)
+        pref = preferential_entities(world, start, rels, correct)
+        max_pref = max(max_pref, len(pref))
+        if len(pref) > 5:
+            pref_ok = False
+            break
+    record("preferential_at_most_5", pref_ok, {"max_pref": max_pref})
+
+    torch = _require_torch()
+    raw = params["T"]
+    tparams = {k: torch.from_numpy(raw[k]) for k in ("U", "W", "b", "Wr", "br")}
+    u = torch.zeros(1, 3, RNN_INPUT_DIM)
+    u[0, 0, 0] = 1.0
+    u[0, 0, N_ENT + 0] = 1.0
+    u[0, 1, N_ENT + 1] = 1.0
+    u[0, 2, N_ENT + 2] = 1.0
+    depths = torch.tensor([3], dtype=torch.int64)
+    with torch.no_grad():
+        logits_T = rnn_forward_padded(torch, tparams, u, depths, "T")
+        fparams = {k: torch.from_numpy(params["F"][k]) for k in ("U", "W", "b", "Wr", "br")}
+        logits_F = rnn_forward_padded(torch, fparams, u, depths, "F")
+        u1 = u[:, :1, :]
+        d1 = torch.tensor([1], dtype=torch.int64)
+        logits_T1 = rnn_forward_padded(torch, tparams, u1, d1, "T")
+        logits_F_same = rnn_forward_padded(torch, tparams, u1, d1, "F")
+    record("T_forward_finite", bool(torch.isfinite(logits_T).all()), None)
+    record("F_forward_finite", bool(torch.isfinite(logits_F).all()), None)
+    record("T_equals_F_at_depth_1_same_weights", bool(torch.allclose(logits_T1, logits_F_same)), None)
+
+    u_pad = torch.zeros(1, 3, RNN_INPUT_DIM)
+    u_pad[:, :1, :] = u1
+    with torch.no_grad():
+        logits_pad = rnn_forward_padded(torch, fparams, u_pad, d1, "F")
+        logits_unpad = rnn_forward_padded(torch, fparams, u1, d1, "F")
+    record("padded_readout_matches_own_step", bool(torch.allclose(logits_pad, logits_unpad)), None)
+
+    # Per-step training loss is finite on a dummy depth-3 item.
+    inter = torch.tensor([[1, 2, 3]], dtype=torch.int64)
+    tparams_req = {k: torch.nn.Parameter(v.clone()) for k, v in tparams.items()}
+    loss, logits_all, stacked = rnn_train_loss(torch, tparams_req, u, depths, inter, "T")
+    record("per_step_loss_finite", bool(torch.isfinite(loss)), float(loss.detach()))
+    record("per_step_states_depth3", stacked.shape[0] == 3, list(stacked.shape))
+
+    b_chance = delivered_bits_per_item(0.875)
+    record("bits_zero_at_chance", b_chance == 0.0, b_chance)
+
+    try:
+        make_rng(seed, 13)
+        record("tag13_refused_before_budget", False, None)
+    except ForbiddenSeed:
+        record("tag13_refused_before_budget", True, None)
+
+    report["param_counts"] = counts
+    report["ops"] = {str(k): count_macs_rnn(k) for k in FROZEN_MACS}
+    report["ops_B"] = count_macs_B()
+    report["rng_ids_checked"] = sorted(set(ids))
+    report["held_seqs"] = [list(s) for s in payload["held_seqs"]]
+    return report
+
+
+# ---------------------------------------------------------------------------
+# Pilot
+# ---------------------------------------------------------------------------
+
+SCORE_FIELDS = [
+    "arm",
+    "seed",
+    "budget",
+    "lr",
+    "wd",
+    "ok",
+    "diverged",
+    "reason",
+    "diverge_step",
+    "val_acc",
+    "val_correct",
+    "val_n",
+    "val_bits",
+    "trainfit_acc",
+    "trainfit_correct",
+    "trainfit_n",
+    "trainfit_d1_acc",
+    "trainfit_d1_correct",
+    "trainfit_d1_n",
+    "trainfit_d2_acc",
+    "trainfit_d2_correct",
+    "trainfit_d2_n",
+    "trainfit_d3_acc",
+    "trainfit_d3_correct",
+    "trainfit_d3_n",
+    "last_loss",
+    "seconds",
+    "n_params",
+    "init_rng_id",
+    "train_rng_id",
+    "val_rng_id",
+    "world_rng_id",
+    "heldback_rng_id",
+    "mask_rng_id",
+]
+
+
+def scores_csv_path() -> str:
+    os.makedirs(RES, exist_ok=True)
+    return os.path.join(RES, "pilot_scores.csv")
+
+
+def load_done_keys() -> set[tuple]:
+    path = scores_csv_path()
+    done = set()
+    if not os.path.exists(path):
+        return done
+    with open(path, newline="") as f:
+        for row in csv.DictReader(f):
+            done.add((row["arm"], int(row["seed"]), int(row["budget"])))
+    return done
+
+
+def append_score(row: dict) -> None:
+    path = scores_csv_path()
+    new = not os.path.exists(path)
+    with open(path, "a", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=SCORE_FIELDS)
+        if new:
+            w.writeheader()
+        w.writerow({k: row.get(k, "") for k in SCORE_FIELDS})
+
+
+def _train_worker(job: dict) -> dict:
+    os.environ["OMP_NUM_THREADS"] = "1"
+    os.environ["OPENBLAS_NUM_THREADS"] = "1"
+    os.environ["MKL_NUM_THREADS"] = "1"
+    return train_one(job["arm"], job["seed"], job["budget"], job["lr"], job["wd"])
+
+
+def _heldout_worker(job: dict) -> dict:
+    global ALLOW_TAG13
+    os.environ["OMP_NUM_THREADS"] = "1"
+    os.environ["OPENBLAS_NUM_THREADS"] = "1"
+    os.environ["MKL_NUM_THREADS"] = "1"
+    ALLOW_TAG13 = True
+    return evaluate_heldout_one(job["arm"], job["seed"], job["budget"])
+
+
+def _diag_worker(job: dict) -> dict:
+    global ALLOW_TAG13
+    os.environ["OMP_NUM_THREADS"] = "1"
+    os.environ["OPENBLAS_NUM_THREADS"] = "1"
+    os.environ["MKL_NUM_THREADS"] = "1"
+    if job.get("include_heldout"):
+        ALLOW_TAG13 = True
+    return diagnostics_one(job["arm"], job["seed"], job["budget"], job["include_heldout"])
+
+
+def load_score_rows() -> list[dict]:
+    path = scores_csv_path()
+    if not os.path.exists(path):
+        return []
+    with open(path, newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def pooled_val(rows: list[dict], budget: int) -> dict:
+    out = {}
+    for arm in ARMS:
+        sel = [r for r in rows if r["arm"] == arm and int(r["budget"]) == int(budget)]
+        if len(sel) != len(PILOT_SEEDS):
+            raise RuntimeError(f"expected 5 pilot seeds for {arm} budget {budget}, got {len(sel)}")
+        correct = sum(int(r["val_correct"]) for r in sel)
+        n = sum(int(r["val_n"]) for r in sel)
+        out[arm] = {"correct": correct, "n": n, "acc": correct / n}
+    return out
+
+
+def pooled_train_d1(rows: list[dict], budget: int) -> dict:
+    out = {}
+    for arm in ARMS:
+        sel = [r for r in rows if r["arm"] == arm and int(r["budget"]) == int(budget)]
+        correct = sum(int(r["trainfit_d1_correct"]) for r in sel)
+        n = sum(int(r["trainfit_d1_n"]) for r in sel)
+        out[arm] = {"correct": correct, "n": n, "acc": correct / n}
+    return out
+
+
+def bars_for_budget(pooled: dict, pooled_d1: dict) -> dict:
+    rec = {arm: pooled[arm]["acc"] for arm in RECURRENT_ARMS}
+    bar_a = any(rec[arm] >= BAR_ANY for arm in RECURRENT_ARMS)
+    bar_b = all(pooled[arm]["acc"] >= BAR_EACH for arm in BAR_B_ARMS)
+    bar_c = pooled_d1["T"]["acc"] >= BAR_EACH
+    return {
+        "bar_a_0_50_at_least_one_FSTL_val_d3_sys": bool(bar_a),
+        "bar_b_0_175_each_FSL_val_d3_sys": bool(bar_b),
+        "bar_c_0_175_T_train_d1": bool(bar_c),
+        "all_bars_met": bool(bar_a and bar_b and bar_c),
+        "B_reported_only": pooled["B"]["acc"],
+        "T_val_d3_sys_reported": pooled["T"]["acc"],
+        "accuracies_val_d3_sys": {arm: pooled[arm]["acc"] for arm in ARMS},
+        "accuracies_train_d1": {arm: pooled_d1[arm]["acc"] for arm in ARMS},
+    }
+
+
+def select_budget(rows: list[dict]) -> dict:
+    per_budget = {}
+    selected = None
+    for budget in PILOT_BUDGETS:
+        pooled = pooled_val(rows, budget)
+        pooled_d1 = pooled_train_d1(rows, budget)
+        bars = bars_for_budget(pooled, pooled_d1)
+        per_budget[str(budget)] = {
+            "pooled_val_d3_sys": pooled,
+            "pooled_train_d1": pooled_d1,
+            "bars": bars,
+        }
+        if selected is None and bars["all_bars_met"]:
+            selected = int(budget)
+    return {"per_budget": per_budget, "selected_budget": selected}
+
+
+def _jsonable(obj):
+    if isinstance(obj, dict):
+        return {str(k): _jsonable(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [_jsonable(v) for v in obj]
+    if isinstance(obj, (np.floating,)):
+        return float(obj)
+    if isinstance(obj, (np.integer,)):
+        return int(obj)
+    if obj is None or isinstance(obj, (str, int, float, bool)):
+        return obj
+    return obj
+
+
+def run_pilot(workers: int = 4) -> dict:
+    assert_protocol_unchanged()
+    os.makedirs(RES, exist_ok=True)
+    inv = run_invariants(INVARIANT_SEED)
+    inv_path = os.path.join(RES, "seed22001_invariants.json")
+    with open(inv_path, "w") as f:
+        json.dump(_jsonable(inv), f, indent=2)
+    if not inv["pass"]:
+        raise RuntimeError(f"seed-22001 invariants failed: {inv_path}")
+
+    for seed in PILOT_SEEDS:
+        print(f"preparing pilot train/val data seed={seed} (no tag 13)", flush=True)
+        ensure_seed_cache(seed, max_steps=max(PILOT_BUDGETS))
+
+    done = load_done_keys()
+    jobs = []
+    for budget in PILOT_BUDGETS:
+        for arm in ARMS:
+            for seed in PILOT_SEEDS:
+                key = (arm, seed, int(budget))
+                if key in done:
+                    continue
+                jobs.append(
+                    {
+                        "arm": arm,
+                        "seed": seed,
+                        "budget": int(budget),
+                        "lr": float(PILOT_LR),
+                        "wd": float(PILOT_WD),
+                    }
+                )
+    print(f"pilot jobs remaining: {len(jobs)} (already done {len(done)})", flush=True)
+    t0 = time.time()
+    n_done = 0
+    if workers <= 1:
+        for job in jobs:
+            result = _train_worker(job)
+            append_score(result)
+            n_done += 1
+            print(
+                f"[{n_done}/{len(jobs)}] {result['arm']} seed={result['seed']} "
+                f"budget={result['budget']} val={result.get('val_acc')} "
+                f"d1={result.get('trainfit_d1_acc')} ok={result.get('ok')} "
+                f"{result.get('seconds', 0):.1f}s",
+                flush=True,
+            )
+    else:
+        with ProcessPoolExecutor(max_workers=workers) as ex:
+            futs = {ex.submit(_train_worker, job): job for job in jobs}
+            for fut in as_completed(futs):
+                result = fut.result()
+                append_score(result)
+                n_done += 1
+                print(
+                    f"[{n_done}/{len(jobs)}] {result['arm']} seed={result['seed']} "
+                    f"budget={result['budget']} val={result.get('val_acc')} "
+                    f"d1={result.get('trainfit_d1_acc')} ok={result.get('ok')} "
+                    f"{result.get('seconds', 0):.1f}s elapsed={time.time()-t0:.0f}s",
+                    flush=True,
+                )
+    train_seconds = time.time() - t0
+    print(f"pilot training finished in {train_seconds:.1f}s", flush=True)
+
+    rows = load_score_rows()
+    selection = select_budget(rows)
+    selected = selection["selected_budget"]
+    floor = {
+        "ran": False,
+        "reason": "no budget met the Step 1 bars; held-out pilot queries were not generated",
+        "outcome": None,
+        "per_arm": None,
+    }
+    heldout_rows = []
+    if selected is not None:
+        print(f"budget {selected} selected; generating tag-13 held-out floor check", flush=True)
+        global ALLOW_TAG13
+        ALLOW_TAG13 = True
+        for seed in PILOT_SEEDS:
+            ensure_heldout_cache(seed)
+        jobs_h = [
+            {"arm": arm, "seed": seed, "budget": int(selected)}
+            for arm in ARMS
+            for seed in PILOT_SEEDS
+        ]
+        t1 = time.time()
+        if workers <= 1:
+            for job in jobs_h:
+                heldout_rows.append(_heldout_worker(job))
+        else:
+            with ProcessPoolExecutor(max_workers=workers) as ex:
+                futs = {ex.submit(_heldout_worker, job): job for job in jobs_h}
+                for fut in as_completed(futs):
+                    heldout_rows.append(fut.result())
+        print(f"floor-check evaluation finished in {time.time()-t1:.1f}s", flush=True)
+        per_arm = {}
+        for arm in ARMS:
+            sel = [r for r in heldout_rows if r["arm"] == arm]
+            correct = sum(int(r["heldout_correct"]) for r in sel)
+            n = sum(int(r["heldout_n"]) for r in sel)
+            per_arm[arm] = {"correct": correct, "n": n, "acc": correct / n}
+        floor_fail = all(per_arm[arm]["acc"] < FLOOR for arm in FLOOR_ARMS)
+        floor = {
+            "ran": True,
+            "budget": int(selected),
+            "n_queries": 5 * N_PILOT_HELDOUT,
+            "per_arm": per_arm,
+            "outcome": "FAIL" if floor_fail else "PASS",
+            "rule": "FAIL iff every one of F, S and T is < 0.20 pooled over pilot seeds and depths 4-6",
+        }
+        hpath = os.path.join(RES, "pilot_heldout_floor.csv")
+        fields = [
+            "arm",
+            "seed",
+            "budget",
+            "heldout_acc",
+            "heldout_correct",
+            "heldout_n",
+            "heldout_bits",
+            "heldout_d4_acc",
+            "heldout_d4_correct",
+            "heldout_d4_n",
+            "heldout_d5_acc",
+            "heldout_d5_correct",
+            "heldout_d5_n",
+            "heldout_d6_acc",
+            "heldout_d6_correct",
+            "heldout_d6_n",
+            "heldout_n_mac",
+            "heldout_E_J",
+            "nonfinite",
+            "heldout_rng_id",
+            "n_params",
+        ]
+        with open(hpath, "w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=fields)
+            w.writeheader()
+            for r in sorted(heldout_rows, key=lambda x: (x["arm"], x["seed"])):
+                w.writerow({k: r.get(k, "") for k in fields})
+
+    # Diagnostics D1-D6: every budget on val_d3_sys; depths 4-6 only at selected budget.
+    print("computing firewalled diagnostics D1-D6", flush=True)
+    t2 = time.time()
+    diag_rows = []
+    diag_jobs = []
+    for budget in PILOT_BUDGETS:
+        include_h = selected is not None and int(budget) == int(selected)
+        for arm in ARMS:
+            for seed in PILOT_SEEDS:
+                diag_jobs.append(
+                    {
+                        "arm": arm,
+                        "seed": seed,
+                        "budget": int(budget),
+                        "include_heldout": include_h,
+                    }
+                )
+    if workers <= 1:
+        for job in diag_jobs:
+            diag_rows.append(_diag_worker(job))
+    else:
+        with ProcessPoolExecutor(max_workers=workers) as ex:
+            futs = {ex.submit(_diag_worker, job): job for job in diag_jobs}
+            for fut in as_completed(futs):
+                diag_rows.append(fut.result())
+    d5d6 = []
+    for seed in PILOT_SEEDS:
+        d5d6.append(compute_d5_d6_for_seed(seed, include_heldout=selected is not None))
+    print(f"diagnostics finished in {time.time()-t2:.1f}s", flush=True)
+    with open(os.path.join(RES, "pilot_diagnostics.json"), "w") as f:
+        json.dump(
+            _jsonable({"per_run": diag_rows, "d5_d6_per_seed": d5d6}),
+            f,
+            indent=2,
+        )
+
+    bars_pass = selected is not None
+    floor_pass = bool(floor["ran"] and floor["outcome"] == "PASS")
+    if not bars_pass:
+        overall = "FAIL"
+        stop_reason = "no listed budget met the Step 1 bars; redesign required"
+    elif not floor_pass:
+        overall = "FAIL"
+        stop_reason = "held-out floor check failed at the selected budget; redesign required"
+    else:
+        overall = "PASS"
+        stop_reason = None
+
+    nonfinite = [
+        {"arm": r["arm"], "seed": int(r["seed"]), "budget": int(r["budget"]), "reason": r["reason"]}
+        for r in rows
+        if str(r["diverged"]).lower() in ("true", "1")
+    ]
+    summary = {
+        "stage": "learnability_pilot",
+        "protocol_commit": PROTOCOL_COMMIT,
+        "protocol_blob": PROTOCOL_BLOB,
+        "pilot_seeds": PILOT_SEEDS,
+        "calibration_seeds_touched": False,
+        "test_seeds_touched": False,
+        "tag20_touched": False,
+        "tag13_generated": bool(floor["ran"]),
+        "lr": PILOT_LR,
+        "wd": PILOT_WD,
+        "budgets": list(PILOT_BUDGETS),
+        "selection": selection,
+        "selected_budget": selected,
+        "floor_check": floor,
+        "pilot_outcome": overall,
+        "stop_reason": stop_reason,
+        "nonfinite_runs": nonfinite,
+        "wall_clock_training_s": train_seconds,
+        "n_train_runs": len(rows),
+    }
+    with open(os.path.join(RES, "pilot.json"), "w") as f:
+        json.dump(_jsonable(summary), f, indent=2)
+    return summary
+
+
+def run_calibration_stage(*_a, **_k):
+    raise ForbiddenStage(
+        "PF-J30 calibration is hard-disabled in this pilot-only stage. "
+        "Seeds 22101-22110 must not be generated or evaluated."
+    )
+
+
+def run_test_stage(*_a, **_k):
+    raise ForbiddenStage(
+        "PF-J30 confirmatory test is hard-disabled. "
+        "Seeds 22201-22240 and tag 20 must not be generated or evaluated."
+    )
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description="PF-J30 learnability-pilot implementation")
+    p.add_argument(
+        "--stage",
+        choices=("invariants", "pilot", "calibrate", "test"),
+        default="pilot",
+    )
+    p.add_argument("--workers", type=int, default=4)
+    args = p.parse_args(argv)
+    if args.stage == "calibrate":
+        run_calibration_stage()
+    if args.stage == "test":
+        run_test_stage()
+    if args.stage == "invariants":
+        inv = run_invariants()
+        os.makedirs(RES, exist_ok=True)
+        path = os.path.join(RES, "seed22001_invariants.json")
+        with open(path, "w") as f:
+            json.dump(_jsonable(inv), f, indent=2)
+        print(json.dumps({"pass": inv["pass"], "path": path}, indent=2))
+        if not inv["pass"]:
+            sys.exit(1)
+        return
+    summary = run_pilot(workers=max(1, args.workers))
+    print(
+        json.dumps(
+            {k: summary[k] for k in ("pilot_outcome", "selected_budget", "stop_reason")},
+            indent=2,
+        )
+    )
+    return
+
+
+if __name__ == "__main__":
+    main()
