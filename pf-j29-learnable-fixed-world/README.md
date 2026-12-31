@@ -1,15 +1,19 @@
 # PF-J29 — Learnable Fixed-World Sequential Composition
 
-**Status:** Code implemented against frozen `PROTOCOL.md` at `bd6655ce9f136b26b5bfc59edf3c02005b4d11b5` (blob `0426870986ed7b222c7953d21f1447b25a9b3451`). Jessica Fox approved **learnability pilot only** (seeds `21001–21005`). Calibration seeds `21101–21110` and test seeds `21201–21240` are sealed. Tag `20` is refused. The calibration and test stages exist in code and are hard-disabled.
+**Status:** Learnability pilot complete. Code implemented against frozen `PROTOCOL.md` at `bd6655ce9f136b26b5bfc59edf3c02005b4d11b5` (blob `0426870986ed7b222c7953d21f1447b25a9b3451`), committed at `d37008eeb057022b138e6ec948227ae0bb966b59`. Jessica Fox approved **learnability pilot only** (seeds `21001–21005`). **PILOT FAIL:** no listed budget met the training-depth bars. Held-out pilot queries (tag `13`) were not generated. Calibration seeds `21101–21110` and test seeds `21201–21240` remain sealed and unused. Tag `20` was not instantiated. PF-J29 stops for redesign. The calibration and test stages remain hard-disabled.
 
 `PROTOCOL.md` is unmodified.
 
-## What this commit contains
+## What this study contains
 
 - `src/pf_j29.py` — fixed relational world, sequential encoding, arms `F/S/T/L/B`, matching checks, seed/tag firewall, and the Section 3 pilot runner.
 - `src/analyze.py` — pools held-back depth-3 validation accuracy, applies the two pilot bars, and writes summaries. It does not generate queries.
-
-Pilot results are **not** in this commit. They are committed separately after the pilot runs.
+- `results/pilot_scores.csv` — every pilot training run (`3` budgets × `5` arms × `5` seeds).
+- `results/pilot_pooled.csv` — pooled held-back depth-3 accuracy and training-fit diagnostic.
+- `results/pilot_val_per_seed.csv` — per-seed held-back depth-3 accuracy.
+- `results/pilot.json` / `results/summary.json` — bars, selected budget, floor-check status, RNG IDs.
+- `results/run_info.json` — run metadata; `"deviations": []`.
+- `results/seed21001_invariants.json` — pilot-seed structural self-check.
 
 ## How to run (pilot only)
 
@@ -45,6 +49,38 @@ These are the most literal readings used in code. They are flagged for audit. No
 18. **Evaluation batching.** Evaluation groups items by their own depth so each item runs exactly `k` steps. This matches padded mixed-depth readout at step `k`.
 19. **Held-out sampling.** Tag `13` draws depths `4`, then `5`, then `6`. At each depth, queries are drawn without replacement from the sorted list (`rng.choice`), then candidate sets are drawn in that drawn order.
 20. **Pilot setting.** Fixed `lr=1e-3`, `wd=0`, batch `128`. No tuning.
+
+## Learnability pilot (seeds 21001–21005 only)
+
+Fixed setting: `lr = 1e-3`, `wd = 0`, batch `128`. Three separate trainings per arm per seed. Pooled accuracy is over `5 × 205 = 1,025` held-back depth-3 validation queries. `B` is reported only and counts toward neither bar.
+
+| Budget | `F` | `S` | `T` | `L` | `B` (reported only) | bar `>= 0.50` for at least one of `F,S,T,L` | bar each of `F,S,T,L` `>= 0.175` | both bars |
+|---|---:|---:|---:|---:|---:|---|---|---|
+| `20,000` | `0.259512` | `0.262439` | `0.116098` | `0.261463` | `0.149268` | no | no | no |
+| `50,000` | `0.293659` | `0.307317` | `0.117073` | `0.283902` | `0.161951` | no | no | no |
+| `100,000` | `0.332683` | `0.291707` | `0.114146` | `0.308293` | `0.168780` | no | no | no |
+
+**Selected budget:** none. No listed budget met the training-depth bars.
+
+**Held-out floor check:** not run. Tag `13` was not instantiated. Depths `4–6` were not generated.
+
+**Overall:** `PILOT FAIL`. PF-J29 stops for redesign. No other budget was tried. Calibration and test seeds remain untouched.
+
+**Non-finite runs:** none (`0` of `75`).
+
+**Wall-clock:** `3,669.7` seconds of pilot training (`4` workers), plus data preparation.
+
+### Training-fit diagnostic (reported only; not used for bars or budget selection)
+
+Pooled accuracy on the `1,139` training queries, with training candidate sets:
+
+| Budget | `F` | `S` | `T` | `L` | `B` |
+|---|---:|---:|---:|---:|---:|
+| `20,000` | `1.000000` | `1.000000` | `0.886040` | `1.000000` | `1.000000` |
+| `50,000` | `1.000000` | `1.000000` | `0.951888` | `1.000000` | `1.000000` |
+| `100,000` | `1.000000` | `1.000000` | `0.951010` | `1.000000` | `1.000000` |
+
+The gap between training-fit accuracy and held-back depth-3 validation accuracy is a memorisation diagnostic only.
 
 ## Seed firewall
 

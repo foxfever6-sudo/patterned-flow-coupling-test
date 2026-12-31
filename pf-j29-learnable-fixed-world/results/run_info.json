@@ -1,0 +1,50 @@
+{
+  "protocol_commit": "bd6655ce9f136b26b5bfc59edf3c02005b4d11b5",
+  "protocol_blob": "0426870986ed7b222c7953d21f1447b25a9b3451",
+  "code_commit": "d37008eeb057022b138e6ec948227ae0bb966b59",
+  "stage": "learnability_pilot",
+  "pilot_outcome": "FAIL",
+  "selected_budget": null,
+  "stop_reason": "no listed budget met the training-depth bars; redesign required",
+  "floor_check_ran": false,
+  "tag13_generated": false,
+  "tag20_touched": false,
+  "calibration_seeds_touched": false,
+  "test_seeds_touched": false,
+  "pilot_seeds": [
+    21001,
+    21002,
+    21003,
+    21004,
+    21005
+  ],
+  "calibration_seeds_status": "reserved/unused",
+  "test_seeds_status": "reserved/unused",
+  "lr": 0.001,
+  "wd": 0.0,
+  "budgets": [
+    20000,
+    50000,
+    100000
+  ],
+  "n_train_runs": 75,
+  "n_nonfinite_runs": 0,
+  "deviations": [],
+  "implementation_interpretations_documented_in_README": true,
+  "pre_pilot_smoke_checks": "seed 21001, invariants, firewall refusals, 200-step and 2000-step implementation checks only; not listed-budget pilot trials; not written to pilot_scores.csv; not used for budget selection",
+  "library_versions": {
+    "python": "3.12.3",
+    "platform": "Linux-6.12.120+-x86_64-with-glibc2.39",
+    "numpy": "1.26.4",
+    "torch": "2.16.0+cpu"
+  },
+  "code_sha256": {
+    "src/pf_j29.py": "ba3a5e33e771f98468a29ba6c3219aa86f39a344b4cc4939148848801c5e6f4c",
+    "src/analyze.py": "58296100c6b8374ef57d65eeeffb44604bf0204907303c63ea505bb72096eeba",
+    "PROTOCOL.md": "4306d7300e2f3aec9c0ad3e2c651e162f3d842a9af86b51afb73e59aae06cf83"
+  },
+  "protocol_blob_verified": "0426870986ed7b222c7953d21f1447b25a9b3451",
+  "wall_clock_training_s": 3669.7,
+  "workers": 4,
+  "STREAM_BASE": 2310000
+}
