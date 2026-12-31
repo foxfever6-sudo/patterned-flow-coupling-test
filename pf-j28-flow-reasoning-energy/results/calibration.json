@@ -1,0 +1,1721 @@
+{
+  "protocol_commit": "404ed233b982c2303933efb9c27e0dbb9ffcbe1a",
+  "protocol_blob": "9f787577f389e934da953b7e48d2d7f351d7dfea",
+  "stage": "calibration_freeze",
+  "test_stage_ran": false,
+  "heldout_test_items_generated": false,
+  "cal_seeds": [
+    20101,
+    20102,
+    20103,
+    20104,
+    20105,
+    20106,
+    20107,
+    20108,
+    20109,
+    20110
+  ],
+  "test_seeds": [
+    20201,
+    20202,
+    20203,
+    20204,
+    20205,
+    20206,
+    20207,
+    20208,
+    20209,
+    20210,
+    20211,
+    20212,
+    20213,
+    20214,
+    20215,
+    20216,
+    20217,
+    20218,
+    20219,
+    20220,
+    20221,
+    20222,
+    20223,
+    20224,
+    20225,
+    20226,
+    20227,
+    20228,
+    20229,
+    20230,
+    20231,
+    20232,
+    20233,
+    20234,
+    20235,
+    20236,
+    20237,
+    20238,
+    20239,
+    20240
+  ],
+  "test_seeds_status": "reserved/unused",
+  "cal_evals_total": 300,
+  "cal_evals_distinct": 30,
+  "cal_evals_distinct_per_arm": {
+    "F": 6,
+    "S": 6,
+    "T": 6,
+    "L": 6,
+    "B": 6
+  },
+  "cal_evals_total_per_arm": {
+    "F": 60,
+    "S": 60,
+    "T": 60,
+    "L": 60,
+    "B": 60
+  },
+  "selected": {
+    "F": {
+      "lr_star": 0.001,
+      "wd_star": 0.0,
+      "mean_val_acc": 0.1506,
+      "sd_val_acc": 0.0079714769299324,
+      "lr_edge": true,
+      "wd_edge": true,
+      "per_seed_val_acc": {
+        "20101": 0.155,
+        "20102": 0.1655,
+        "20103": 0.1535,
+        "20104": 0.1435,
+        "20105": 0.146,
+        "20106": 0.154,
+        "20107": 0.1495,
+        "20108": 0.1375,
+        "20109": 0.145,
+        "20110": 0.1565
+      },
+      "grid": [
+        {
+          "trial_index": 0,
+          "lr": 0.001,
+          "wd": 0.0,
+          "mean_val_acc": 0.1506,
+          "per_seed_val_acc": {
+            "20101": 0.155,
+            "20102": 0.1655,
+            "20103": 0.1535,
+            "20104": 0.1435,
+            "20105": 0.146,
+            "20106": 0.154,
+            "20107": 0.1495,
+            "20108": 0.1375,
+            "20109": 0.145,
+            "20110": 0.1565
+          },
+          "sd_val_acc": 0.0079714769299324
+        },
+        {
+          "trial_index": 1,
+          "lr": 0.001,
+          "wd": 0.0001,
+          "mean_val_acc": 0.14989999999999998,
+          "per_seed_val_acc": {
+            "20101": 0.154,
+            "20102": 0.1615,
+            "20103": 0.1565,
+            "20104": 0.1355,
+            "20105": 0.1425,
+            "20106": 0.137,
+            "20107": 0.1545,
+            "20108": 0.1535,
+            "20109": 0.1505,
+            "20110": 0.1535
+          },
+          "sd_val_acc": 0.008633912464488183
+        },
+        {
+          "trial_index": 2,
+          "lr": 0.003,
+          "wd": 0.0,
+          "mean_val_acc": 0.14475,
+          "per_seed_val_acc": {
+            "20101": 0.142,
+            "20102": 0.137,
+            "20103": 0.145,
+            "20104": 0.155,
+            "20105": 0.1455,
+            "20106": 0.142,
+            "20107": 0.1505,
+            "20108": 0.141,
+            "20109": 0.139,
+            "20110": 0.1505
+          },
+          "sd_val_acc": 0.005716690962047496
+        },
+        {
+          "trial_index": 3,
+          "lr": 0.003,
+          "wd": 0.0001,
+          "mean_val_acc": 0.14435,
+          "per_seed_val_acc": {
+            "20101": 0.1395,
+            "20102": 0.1415,
+            "20103": 0.132,
+            "20104": 0.1495,
+            "20105": 0.1465,
+            "20106": 0.161,
+            "20107": 0.148,
+            "20108": 0.133,
+            "20109": 0.137,
+            "20110": 0.1555
+          },
+          "sd_val_acc": 0.00950453108317875
+        },
+        {
+          "trial_index": 4,
+          "lr": 0.01,
+          "wd": 0.0,
+          "mean_val_acc": 0.1461,
+          "per_seed_val_acc": {
+            "20101": 0.154,
+            "20102": 0.1475,
+            "20103": 0.16,
+            "20104": 0.1505,
+            "20105": 0.138,
+            "20106": 0.119,
+            "20107": 0.1495,
+            "20108": 0.147,
+            "20109": 0.1425,
+            "20110": 0.153
+          },
+          "sd_val_acc": 0.011303391821336934
+        },
+        {
+          "trial_index": 5,
+          "lr": 0.01,
+          "wd": 0.0001,
+          "mean_val_acc": 0.14245000000000002,
+          "per_seed_val_acc": {
+            "20101": 0.145,
+            "20102": 0.1315,
+            "20103": 0.1315,
+            "20104": 0.145,
+            "20105": 0.1445,
+            "20106": 0.1365,
+            "20107": 0.152,
+            "20108": 0.1455,
+            "20109": 0.1445,
+            "20110": 0.1485
+          },
+          "sd_val_acc": 0.00694202179963925
+        }
+      ]
+    },
+    "S": {
+      "lr_star": 0.001,
+      "wd_star": 0.0,
+      "mean_val_acc": 0.15214999999999998,
+      "sd_val_acc": 0.006980329505116508,
+      "lr_edge": true,
+      "wd_edge": true,
+      "per_seed_val_acc": {
+        "20101": 0.15,
+        "20102": 0.16,
+        "20103": 0.151,
+        "20104": 0.152,
+        "20105": 0.144,
+        "20106": 0.149,
+        "20107": 0.164,
+        "20108": 0.1425,
+        "20109": 0.1495,
+        "20110": 0.1595
+      },
+      "grid": [
+        {
+          "trial_index": 0,
+          "lr": 0.001,
+          "wd": 0.0,
+          "mean_val_acc": 0.15214999999999998,
+          "per_seed_val_acc": {
+            "20101": 0.15,
+            "20102": 0.16,
+            "20103": 0.151,
+            "20104": 0.152,
+            "20105": 0.144,
+            "20106": 0.149,
+            "20107": 0.164,
+            "20108": 0.1425,
+            "20109": 0.1495,
+            "20110": 0.1595
+          },
+          "sd_val_acc": 0.006980329505116508
+        },
+        {
+          "trial_index": 1,
+          "lr": 0.001,
+          "wd": 0.0001,
+          "mean_val_acc": 0.14859999999999998,
+          "per_seed_val_acc": {
+            "20101": 0.1445,
+            "20102": 0.1435,
+            "20103": 0.141,
+            "20104": 0.141,
+            "20105": 0.1505,
+            "20106": 0.1545,
+            "20107": 0.172,
+            "20108": 0.1425,
+            "20109": 0.1475,
+            "20110": 0.149
+          },
+          "sd_val_acc": 0.009326783415995512
+        },
+        {
+          "trial_index": 2,
+          "lr": 0.003,
+          "wd": 0.0,
+          "mean_val_acc": 0.15089999999999998,
+          "per_seed_val_acc": {
+            "20101": 0.1415,
+            "20102": 0.1545,
+            "20103": 0.151,
+            "20104": 0.1505,
+            "20105": 0.1375,
+            "20106": 0.148,
+            "20107": 0.165,
+            "20108": 0.151,
+            "20109": 0.1525,
+            "20110": 0.1575
+          },
+          "sd_val_acc": 0.007705697747626609
+        },
+        {
+          "trial_index": 3,
+          "lr": 0.003,
+          "wd": 0.0001,
+          "mean_val_acc": 0.14795000000000003,
+          "per_seed_val_acc": {
+            "20101": 0.1515,
+            "20102": 0.1475,
+            "20103": 0.142,
+            "20104": 0.1515,
+            "20105": 0.139,
+            "20106": 0.1465,
+            "20107": 0.147,
+            "20108": 0.1375,
+            "20109": 0.1565,
+            "20110": 0.1605
+          },
+          "sd_val_acc": 0.007331249703987867
+        },
+        {
+          "trial_index": 4,
+          "lr": 0.01,
+          "wd": 0.0,
+          "mean_val_acc": 0.14855000000000002,
+          "per_seed_val_acc": {
+            "20101": 0.145,
+            "20102": 0.1425,
+            "20103": 0.1485,
+            "20104": 0.154,
+            "20105": 0.148,
+            "20106": 0.1455,
+            "20107": 0.1515,
+            "20108": 0.141,
+            "20109": 0.1605,
+            "20110": 0.149
+          },
+          "sd_val_acc": 0.005746738205277848
+        },
+        {
+          "trial_index": 5,
+          "lr": 0.01,
+          "wd": 0.0001,
+          "mean_val_acc": 0.14595,
+          "per_seed_val_acc": {
+            "20101": 0.155,
+            "20102": 0.154,
+            "20103": 0.139,
+            "20104": 0.145,
+            "20105": 0.1425,
+            "20106": 0.1445,
+            "20107": 0.1585,
+            "20108": 0.1415,
+            "20109": 0.1345,
+            "20110": 0.145
+          },
+          "sd_val_acc": 0.007595503055536654
+        }
+      ]
+    },
+    "T": {
+      "lr_star": 0.001,
+      "wd_star": 0.0,
+      "mean_val_acc": 0.1506,
+      "sd_val_acc": 0.007823753006780775,
+      "lr_edge": true,
+      "wd_edge": true,
+      "per_seed_val_acc": {
+        "20101": 0.161,
+        "20102": 0.1585,
+        "20103": 0.1465,
+        "20104": 0.145,
+        "20105": 0.1465,
+        "20106": 0.144,
+        "20107": 0.1565,
+        "20108": 0.1455,
+        "20109": 0.141,
+        "20110": 0.1615
+      },
+      "grid": [
+        {
+          "trial_index": 0,
+          "lr": 0.001,
+          "wd": 0.0,
+          "mean_val_acc": 0.1506,
+          "per_seed_val_acc": {
+            "20101": 0.161,
+            "20102": 0.1585,
+            "20103": 0.1465,
+            "20104": 0.145,
+            "20105": 0.1465,
+            "20106": 0.144,
+            "20107": 0.1565,
+            "20108": 0.1455,
+            "20109": 0.141,
+            "20110": 0.1615
+          },
+          "sd_val_acc": 0.007823753006780775
+        },
+        {
+          "trial_index": 1,
+          "lr": 0.001,
+          "wd": 0.0001,
+          "mean_val_acc": 0.14625,
+          "per_seed_val_acc": {
+            "20101": 0.1465,
+            "20102": 0.1425,
+            "20103": 0.1405,
+            "20104": 0.143,
+            "20105": 0.1435,
+            "20106": 0.1455,
+            "20107": 0.15,
+            "20108": 0.1425,
+            "20109": 0.1465,
+            "20110": 0.162
+          },
+          "sd_val_acc": 0.006165540437697974
+        },
+        {
+          "trial_index": 2,
+          "lr": 0.003,
+          "wd": 0.0,
+          "mean_val_acc": 0.14504999999999998,
+          "per_seed_val_acc": {
+            "20101": 0.1615,
+            "20102": 0.133,
+            "20103": 0.1425,
+            "20104": 0.138,
+            "20105": 0.1395,
+            "20106": 0.142,
+            "20107": 0.1455,
+            "20108": 0.1485,
+            "20109": 0.1525,
+            "20110": 0.1475
+          },
+          "sd_val_acc": 0.00806725204487597
+        },
+        {
+          "trial_index": 3,
+          "lr": 0.003,
+          "wd": 0.0001,
+          "mean_val_acc": 0.14989999999999998,
+          "per_seed_val_acc": {
+            "20101": 0.1495,
+            "20102": 0.1415,
+            "20103": 0.15,
+            "20104": 0.157,
+            "20105": 0.1365,
+            "20106": 0.151,
+            "20107": 0.149,
+            "20108": 0.1415,
+            "20109": 0.1655,
+            "20110": 0.1575
+          },
+          "sd_val_acc": 0.0086564041803357
+        },
+        {
+          "trial_index": 4,
+          "lr": 0.01,
+          "wd": 0.0,
+          "mean_val_acc": 0.14665,
+          "per_seed_val_acc": {
+            "20101": 0.1555,
+            "20102": 0.149,
+            "20103": 0.1415,
+            "20104": 0.1525,
+            "20105": 0.144,
+            "20106": 0.1525,
+            "20107": 0.143,
+            "20108": 0.137,
+            "20109": 0.143,
+            "20110": 0.1485
+          },
+          "sd_val_acc": 0.005859702305673139
+        },
+        {
+          "trial_index": 5,
+          "lr": 0.01,
+          "wd": 0.0001,
+          "mean_val_acc": 0.1461,
+          "per_seed_val_acc": {
+            "20101": 0.134,
+            "20102": 0.1535,
+            "20103": 0.1545,
+            "20104": 0.1525,
+            "20105": 0.1485,
+            "20106": 0.1395,
+            "20107": 0.139,
+            "20108": 0.1325,
+            "20109": 0.15,
+            "20110": 0.157
+          },
+          "sd_val_acc": 0.0090148026415816
+        }
+      ]
+    },
+    "L": {
+      "lr_star": 0.001,
+      "wd_star": 0.0,
+      "mean_val_acc": 0.15265,
+      "sd_val_acc": 0.007601352218885509,
+      "lr_edge": true,
+      "wd_edge": true,
+      "per_seed_val_acc": {
+        "20101": 0.1445,
+        "20102": 0.1555,
+        "20103": 0.148,
+        "20104": 0.1655,
+        "20105": 0.142,
+        "20106": 0.1595,
+        "20107": 0.148,
+        "20108": 0.149,
+        "20109": 0.154,
+        "20110": 0.1605
+      },
+      "grid": [
+        {
+          "trial_index": 0,
+          "lr": 0.001,
+          "wd": 0.0,
+          "mean_val_acc": 0.15265,
+          "per_seed_val_acc": {
+            "20101": 0.1445,
+            "20102": 0.1555,
+            "20103": 0.148,
+            "20104": 0.1655,
+            "20105": 0.142,
+            "20106": 0.1595,
+            "20107": 0.148,
+            "20108": 0.149,
+            "20109": 0.154,
+            "20110": 0.1605
+          },
+          "sd_val_acc": 0.007601352218885509
+        },
+        {
+          "trial_index": 1,
+          "lr": 0.001,
+          "wd": 0.0001,
+          "mean_val_acc": 0.1474,
+          "per_seed_val_acc": {
+            "20101": 0.1355,
+            "20102": 0.156,
+            "20103": 0.1495,
+            "20104": 0.1515,
+            "20105": 0.156,
+            "20106": 0.1305,
+            "20107": 0.1465,
+            "20108": 0.141,
+            "20109": 0.1555,
+            "20110": 0.152
+          },
+          "sd_val_acc": 0.00897465567275115
+        },
+        {
+          "trial_index": 2,
+          "lr": 0.003,
+          "wd": 0.0,
+          "mean_val_acc": 0.14620000000000002,
+          "per_seed_val_acc": {
+            "20101": 0.144,
+            "20102": 0.136,
+            "20103": 0.14,
+            "20104": 0.149,
+            "20105": 0.1375,
+            "20106": 0.1325,
+            "20107": 0.1685,
+            "20108": 0.149,
+            "20109": 0.1465,
+            "20110": 0.159
+          },
+          "sd_val_acc": 0.010992927018971992
+        },
+        {
+          "trial_index": 3,
+          "lr": 0.003,
+          "wd": 0.0001,
+          "mean_val_acc": 0.14605,
+          "per_seed_val_acc": {
+            "20101": 0.1485,
+            "20102": 0.1455,
+            "20103": 0.153,
+            "20104": 0.1475,
+            "20105": 0.1395,
+            "20106": 0.1435,
+            "20107": 0.161,
+            "20108": 0.1325,
+            "20109": 0.1445,
+            "20110": 0.145
+          },
+          "sd_val_acc": 0.0075771953181166495
+        },
+        {
+          "trial_index": 4,
+          "lr": 0.01,
+          "wd": 0.0,
+          "mean_val_acc": 0.14435,
+          "per_seed_val_acc": {
+            "20101": 0.145,
+            "20102": 0.14,
+            "20103": 0.141,
+            "20104": 0.1445,
+            "20105": 0.134,
+            "20106": 0.144,
+            "20107": 0.1515,
+            "20108": 0.1485,
+            "20109": 0.142,
+            "20110": 0.153
+          },
+          "sd_val_acc": 0.0056423497863134185
+        },
+        {
+          "trial_index": 5,
+          "lr": 0.01,
+          "wd": 0.0001,
+          "mean_val_acc": 0.14809999999999998,
+          "per_seed_val_acc": {
+            "20101": 0.1545,
+            "20102": 0.1395,
+            "20103": 0.135,
+            "20104": 0.1555,
+            "20105": 0.1535,
+            "20106": 0.1495,
+            "20107": 0.142,
+            "20108": 0.1365,
+            "20109": 0.159,
+            "20110": 0.156
+          },
+          "sd_val_acc": 0.008977750274985373
+        }
+      ]
+    },
+    "B": {
+      "lr_star": 0.001,
+      "wd_star": 0.0,
+      "mean_val_acc": 0.14265,
+      "sd_val_acc": 0.007498333148106978,
+      "lr_edge": true,
+      "wd_edge": true,
+      "per_seed_val_acc": {
+        "20101": 0.146,
+        "20102": 0.1475,
+        "20103": 0.15,
+        "20104": 0.1335,
+        "20105": 0.143,
+        "20106": 0.1455,
+        "20107": 0.144,
+        "20108": 0.1345,
+        "20109": 0.13,
+        "20110": 0.1525
+      },
+      "grid": [
+        {
+          "trial_index": 0,
+          "lr": 0.001,
+          "wd": 0.0,
+          "mean_val_acc": 0.14265,
+          "per_seed_val_acc": {
+            "20101": 0.146,
+            "20102": 0.1475,
+            "20103": 0.15,
+            "20104": 0.1335,
+            "20105": 0.143,
+            "20106": 0.1455,
+            "20107": 0.144,
+            "20108": 0.1345,
+            "20109": 0.13,
+            "20110": 0.1525
+          },
+          "sd_val_acc": 0.007498333148106978
+        },
+        {
+          "trial_index": 1,
+          "lr": 0.001,
+          "wd": 0.0001,
+          "mean_val_acc": 0.1423,
+          "per_seed_val_acc": {
+            "20101": 0.1325,
+            "20102": 0.142,
+            "20103": 0.1455,
+            "20104": 0.1455,
+            "20105": 0.1325,
+            "20106": 0.139,
+            "20107": 0.1505,
+            "20108": 0.1445,
+            "20109": 0.1405,
+            "20110": 0.1505
+          },
+          "sd_val_acc": 0.006377913277693395
+        },
+        {
+          "trial_index": 2,
+          "lr": 0.003,
+          "wd": 0.0,
+          "mean_val_acc": 0.1339,
+          "per_seed_val_acc": {
+            "20101": 0.1495,
+            "20102": 0.135,
+            "20103": 0.131,
+            "20104": 0.134,
+            "20105": 0.1335,
+            "20106": 0.1285,
+            "20107": 0.131,
+            "20108": 0.126,
+            "20109": 0.1305,
+            "20110": 0.14
+          },
+          "sd_val_acc": 0.006682481242439483
+        },
+        {
+          "trial_index": 3,
+          "lr": 0.003,
+          "wd": 0.0001,
+          "mean_val_acc": 0.13574999999999998,
+          "per_seed_val_acc": {
+            "20101": 0.1325,
+            "20102": 0.1475,
+            "20103": 0.13,
+            "20104": 0.139,
+            "20105": 0.1455,
+            "20106": 0.1285,
+            "20107": 0.1385,
+            "20108": 0.142,
+            "20109": 0.118,
+            "20110": 0.136
+          },
+          "sd_val_acc": 0.008829401640730436
+        },
+        {
+          "trial_index": 4,
+          "lr": 0.01,
+          "wd": 0.0,
+          "mean_val_acc": 0.12389999999999998,
+          "per_seed_val_acc": {
+            "20101": 0.134,
+            "20102": 0.1185,
+            "20103": 0.1255,
+            "20104": 0.117,
+            "20105": 0.132,
+            "20106": 0.1265,
+            "20107": 0.121,
+            "20108": 0.1185,
+            "20109": 0.1185,
+            "20110": 0.1275
+          },
+          "sd_val_acc": 0.006086414744695311
+        },
+        {
+          "trial_index": 5,
+          "lr": 0.01,
+          "wd": 0.0001,
+          "mean_val_acc": 0.1236,
+          "per_seed_val_acc": {
+            "20101": 0.1335,
+            "20102": 0.1185,
+            "20103": 0.1255,
+            "20104": 0.116,
+            "20105": 0.132,
+            "20106": 0.1275,
+            "20107": 0.121,
+            "20108": 0.119,
+            "20109": 0.1185,
+            "20110": 0.1245
+          },
+          "sd_val_acc": 0.006017566876330595
+        }
+      ]
+    }
+  },
+  "between_seed_sd": {
+    "F": {
+      "sd_val_acc": 0.0079714769299324,
+      "mean_val_acc": 0.1506,
+      "sd_bits_cal_val": 5.136930803017166,
+      "sd_eta_cal_val": 48.11007736805136,
+      "limitation": "estimated on training-depth validation (2,000 items), not held-out depths 6-8"
+    },
+    "S": {
+      "sd_val_acc": 0.006980329505116508,
+      "mean_val_acc": 0.15214999999999998,
+      "sd_bits_cal_val": 4.79288493952604,
+      "sd_eta_cal_val": 44.887905657855406,
+      "limitation": "estimated on training-depth validation (2,000 items), not held-out depths 6-8"
+    },
+    "T": {
+      "sd_val_acc": 0.007823753006780775,
+      "mean_val_acc": 0.1506,
+      "sd_bits_cal_val": 5.116593886065805,
+      "sd_eta_cal_val": 47.91961137084872,
+      "limitation": "estimated on training-depth validation (2,000 items), not held-out depths 6-8"
+    },
+    "L": {
+      "sd_val_acc": 0.007601352218885509,
+      "mean_val_acc": 0.15265,
+      "sd_bits_cal_val": 5.257705327764188,
+      "sd_eta_cal_val": 49.24119475165639,
+      "limitation": "estimated on training-depth validation (2,000 items), not held-out depths 6-8"
+    },
+    "B": {
+      "sd_val_acc": 0.007498333148106978,
+      "mean_val_acc": 0.14265,
+      "sd_bits_cal_val": 3.0133736105429074,
+      "sd_eta_cal_val": 272.9201310041603,
+      "limitation": "estimated on training-depth validation (2,000 items), not held-out depths 6-8"
+    }
+  },
+  "paired_sd_and_sensitivity": {
+    "protocol_design": {
+      "n": 40,
+      "d_z": 0.55,
+      "alpha_onesided": 0.025,
+      "stated_power": 0.9,
+      "recomputed_normal_approx_power": 0.9355610195141423
+    },
+    "from_calibration_sds": {
+      "F_minus_S": {
+        "sd_paired_val_acc": 0.006693487714023074,
+        "mean_paired_val_acc": -0.0015499999999999986,
+        "d_z_if_delta_0_05": 7.469947228744199,
+        "power_n40_alpha025_onesided_for_delta_0_05": 1.0,
+        "mde_accuracy_at_protocol_dz_0_55": 0.0036814182427126908,
+        "protocol_n_unchanged": 40,
+        "protocol_thresholds_unchanged": true
+      },
+      "F_minus_T": {
+        "sd_paired_val_acc": 0.006587024281789837,
+        "mean_paired_val_acc": 2.7755575615628915e-18,
+        "d_z_if_delta_0_05": 7.590680990538861,
+        "power_n40_alpha025_onesided_for_delta_0_05": 1.0,
+        "mde_accuracy_at_protocol_dz_0_55": 0.0036228633549844104,
+        "protocol_n_unchanged": 40,
+        "protocol_thresholds_unchanged": true
+      },
+      "F_minus_L": {
+        "sd_paired_val_acc": 0.010329165826274007,
+        "mean_paired_val_acc": -0.002049999999999999,
+        "d_z_if_delta_0_05": 4.840661950921188,
+        "power_n40_alpha025_onesided_for_delta_0_05": 1.0,
+        "mde_accuracy_at_protocol_dz_0_55": 0.005681041204450704,
+        "protocol_n_unchanged": 40,
+        "protocol_thresholds_unchanged": true
+      },
+      "F_minus_B": {
+        "sd_paired_val_acc": 0.0052358274311601295,
+        "mean_paired_val_acc": 0.007950000000000002,
+        "d_z_if_delta_0_05": 9.549588991881889,
+        "power_n40_alpha025_onesided_for_delta_0_05": 1.0,
+        "mde_accuracy_at_protocol_dz_0_55": 0.0028797050871380713,
+        "protocol_n_unchanged": 40,
+        "protocol_thresholds_unchanged": true
+      }
+    },
+    "cannot_change_n_or_thresholds": true,
+    "limitation": "SDs and this sensitivity check use training-depth validation accuracy on calibration seeds 20101-20110. Held-out depths 6-8 remain sealed, so these SDs are not held-out test SDs.",
+    "inadequate_sample_would_require_amendment": true
+  },
+  "matching_checks": {
+    "reference_seed_for_structure": 20101,
+    "parameters": {
+      "F": {
+        "count": 281744,
+        "rel_to_F": 0.0,
+        "within_1pct": true
+      },
+      "S": {
+        "count": 281744,
+        "rel_to_F": 0.0,
+        "within_1pct": true
+      },
+      "T": {
+        "count": 281744,
+        "rel_to_F": 0.0,
+        "within_1pct": true
+      },
+      "L": {
+        "count": 281744,
+        "rel_to_F": 0.0,
+        "within_1pct": true
+      },
+      "B": {
+        "count": 282112,
+        "rel_to_F": 0.0013061502640695098,
+        "within_1pct": true
+      }
+    },
+    "operations": {
+      "F": {
+        "n_mac": 2723840,
+        "n_read": 5447680,
+        "n_write": 2723840,
+        "E_primary_per_item_J": 5.3387264e-05,
+        "rel_to_F": 0.0,
+        "gated": true,
+        "within_5pct": true,
+        "exempt_from_ops_rule": false
+      },
+      "S": {
+        "n_mac": 2723840,
+        "n_read": 5447680,
+        "n_write": 2723840,
+        "E_primary_per_item_J": 5.3387264e-05,
+        "rel_to_F": 0.0,
+        "gated": true,
+        "within_5pct": true,
+        "exempt_from_ops_rule": false
+      },
+      "T": {
+        "n_mac": 2723840,
+        "n_read": 5447680,
+        "n_write": 2723840,
+        "E_primary_per_item_J": 5.3387264e-05,
+        "rel_to_F": 0.0,
+        "gated": true,
+        "within_5pct": true,
+        "exempt_from_ops_rule": false
+      },
+      "L": {
+        "n_mac": 2723840,
+        "n_read": 5447680,
+        "n_write": 2723840,
+        "E_primary_per_item_J": 5.3387264e-05,
+        "rel_to_F": 0.0,
+        "gated": true,
+        "within_5pct": true,
+        "exempt_from_ops_rule": false
+      },
+      "B": {
+        "n_mac": 281664,
+        "n_read": 563328,
+        "n_write": 281664,
+        "E_primary_per_item_J": 5.520614399999999e-06,
+        "rel_to_F": -0.8965930451127819,
+        "gated": false,
+        "within_5pct": null,
+        "exempt_from_ops_rule": true
+      }
+    },
+    "parameter_matching_pass": true,
+    "operations_matching_FSTL_pass": true,
+    "B_ops_exempt": true,
+    "tuning_trials_per_arm": 6,
+    "training_steps": 20000,
+    "identical_data_order": true
+  },
+  "energy_constants": {
+    "c_MAC_J": 4.6e-12,
+    "c_read_J": 5e-12,
+    "c_write_J": 5e-12,
+    "memory_rule": "each counted MAC charged two 32-bit reads and one 32-bit write"
+  },
+  "hardware_secondary": {
+    "status": "NOT RUN",
+    "reason": "protocol places interleaved hardware measurement after the confirmatory test sweep; not required for calibration"
+  },
+  "rng": {
+    "STREAM_BASE": 2210000,
+    "formula": "np.random.default_rng(2210000 + seed * 100 + tag)",
+    "cal_streams": [
+      {
+        "seed": 20101,
+        "tag": 1,
+        "rng_id": 4220101,
+        "purpose": "F_init",
+        "instantiated": true
+      },
+      {
+        "seed": 20101,
+        "tag": 2,
+        "rng_id": 4220102,
+        "purpose": "F_mask",
+        "instantiated": true
+      },
+      {
+        "seed": 20101,
+        "tag": 3,
+        "rng_id": 4220103,
+        "purpose": "S_rewire",
+        "instantiated": true
+      },
+      {
+        "seed": 20101,
+        "tag": 4,
+        "rng_id": 4220104,
+        "purpose": "L_construction_reserved_unused_deterministic",
+        "instantiated": false
+      },
+      {
+        "seed": 20101,
+        "tag": 5,
+        "rng_id": 4220105,
+        "purpose": "B_init",
+        "instantiated": true
+      },
+      {
+        "seed": 20101,
+        "tag": 6,
+        "rng_id": 4220106,
+        "purpose": "train_data_and_order",
+        "instantiated": true
+      },
+      {
+        "seed": 20101,
+        "tag": 7,
+        "rng_id": 4220107,
+        "purpose": "cal_val_data",
+        "instantiated": true
+      },
+      {
+        "seed": 20101,
+        "tag": 9,
+        "rng_id": 4220109,
+        "purpose": "S_init",
+        "instantiated": true
+      },
+      {
+        "seed": 20101,
+        "tag": 10,
+        "rng_id": 4220110,
+        "purpose": "T_init",
+        "instantiated": true
+      },
+      {
+        "seed": 20101,
+        "tag": 11,
+        "rng_id": 4220111,
+        "purpose": "L_init",
+        "instantiated": true
+      },
+      {
+        "seed": 20102,
+        "tag": 1,
+        "rng_id": 4220201,
+        "purpose": "F_init",
+        "instantiated": true
+      },
+      {
+        "seed": 20102,
+        "tag": 2,
+        "rng_id": 4220202,
+        "purpose": "F_mask",
+        "instantiated": true
+      },
+      {
+        "seed": 20102,
+        "tag": 3,
+        "rng_id": 4220203,
+        "purpose": "S_rewire",
+        "instantiated": true
+      },
+      {
+        "seed": 20102,
+        "tag": 4,
+        "rng_id": 4220204,
+        "purpose": "L_construction_reserved_unused_deterministic",
+        "instantiated": false
+      },
+      {
+        "seed": 20102,
+        "tag": 5,
+        "rng_id": 4220205,
+        "purpose": "B_init",
+        "instantiated": true
+      },
+      {
+        "seed": 20102,
+        "tag": 6,
+        "rng_id": 4220206,
+        "purpose": "train_data_and_order",
+        "instantiated": true
+      },
+      {
+        "seed": 20102,
+        "tag": 7,
+        "rng_id": 4220207,
+        "purpose": "cal_val_data",
+        "instantiated": true
+      },
+      {
+        "seed": 20102,
+        "tag": 9,
+        "rng_id": 4220209,
+        "purpose": "S_init",
+        "instantiated": true
+      },
+      {
+        "seed": 20102,
+        "tag": 10,
+        "rng_id": 4220210,
+        "purpose": "T_init",
+        "instantiated": true
+      },
+      {
+        "seed": 20102,
+        "tag": 11,
+        "rng_id": 4220211,
+        "purpose": "L_init",
+        "instantiated": true
+      },
+      {
+        "seed": 20103,
+        "tag": 1,
+        "rng_id": 4220301,
+        "purpose": "F_init",
+        "instantiated": true
+      },
+      {
+        "seed": 20103,
+        "tag": 2,
+        "rng_id": 4220302,
+        "purpose": "F_mask",
+        "instantiated": true
+      },
+      {
+        "seed": 20103,
+        "tag": 3,
+        "rng_id": 4220303,
+        "purpose": "S_rewire",
+        "instantiated": true
+      },
+      {
+        "seed": 20103,
+        "tag": 4,
+        "rng_id": 4220304,
+        "purpose": "L_construction_reserved_unused_deterministic",
+        "instantiated": false
+      },
+      {
+        "seed": 20103,
+        "tag": 5,
+        "rng_id": 4220305,
+        "purpose": "B_init",
+        "instantiated": true
+      },
+      {
+        "seed": 20103,
+        "tag": 6,
+        "rng_id": 4220306,
+        "purpose": "train_data_and_order",
+        "instantiated": true
+      },
+      {
+        "seed": 20103,
+        "tag": 7,
+        "rng_id": 4220307,
+        "purpose": "cal_val_data",
+        "instantiated": true
+      },
+      {
+        "seed": 20103,
+        "tag": 9,
+        "rng_id": 4220309,
+        "purpose": "S_init",
+        "instantiated": true
+      },
+      {
+        "seed": 20103,
+        "tag": 10,
+        "rng_id": 4220310,
+        "purpose": "T_init",
+        "instantiated": true
+      },
+      {
+        "seed": 20103,
+        "tag": 11,
+        "rng_id": 4220311,
+        "purpose": "L_init",
+        "instantiated": true
+      },
+      {
+        "seed": 20104,
+        "tag": 1,
+        "rng_id": 4220401,
+        "purpose": "F_init",
+        "instantiated": true
+      },
+      {
+        "seed": 20104,
+        "tag": 2,
+        "rng_id": 4220402,
+        "purpose": "F_mask",
+        "instantiated": true
+      },
+      {
+        "seed": 20104,
+        "tag": 3,
+        "rng_id": 4220403,
+        "purpose": "S_rewire",
+        "instantiated": true
+      },
+      {
+        "seed": 20104,
+        "tag": 4,
+        "rng_id": 4220404,
+        "purpose": "L_construction_reserved_unused_deterministic",
+        "instantiated": false
+      },
+      {
+        "seed": 20104,
+        "tag": 5,
+        "rng_id": 4220405,
+        "purpose": "B_init",
+        "instantiated": true
+      },
+      {
+        "seed": 20104,
+        "tag": 6,
+        "rng_id": 4220406,
+        "purpose": "train_data_and_order",
+        "instantiated": true
+      },
+      {
+        "seed": 20104,
+        "tag": 7,
+        "rng_id": 4220407,
+        "purpose": "cal_val_data",
+        "instantiated": true
+      },
+      {
+        "seed": 20104,
+        "tag": 9,
+        "rng_id": 4220409,
+        "purpose": "S_init",
+        "instantiated": true
+      },
+      {
+        "seed": 20104,
+        "tag": 10,
+        "rng_id": 4220410,
+        "purpose": "T_init",
+        "instantiated": true
+      },
+      {
+        "seed": 20104,
+        "tag": 11,
+        "rng_id": 4220411,
+        "purpose": "L_init",
+        "instantiated": true
+      },
+      {
+        "seed": 20105,
+        "tag": 1,
+        "rng_id": 4220501,
+        "purpose": "F_init",
+        "instantiated": true
+      },
+      {
+        "seed": 20105,
+        "tag": 2,
+        "rng_id": 4220502,
+        "purpose": "F_mask",
+        "instantiated": true
+      },
+      {
+        "seed": 20105,
+        "tag": 3,
+        "rng_id": 4220503,
+        "purpose": "S_rewire",
+        "instantiated": true
+      },
+      {
+        "seed": 20105,
+        "tag": 4,
+        "rng_id": 4220504,
+        "purpose": "L_construction_reserved_unused_deterministic",
+        "instantiated": false
+      },
+      {
+        "seed": 20105,
+        "tag": 5,
+        "rng_id": 4220505,
+        "purpose": "B_init",
+        "instantiated": true
+      },
+      {
+        "seed": 20105,
+        "tag": 6,
+        "rng_id": 4220506,
+        "purpose": "train_data_and_order",
+        "instantiated": true
+      },
+      {
+        "seed": 20105,
+        "tag": 7,
+        "rng_id": 4220507,
+        "purpose": "cal_val_data",
+        "instantiated": true
+      },
+      {
+        "seed": 20105,
+        "tag": 9,
+        "rng_id": 4220509,
+        "purpose": "S_init",
+        "instantiated": true
+      },
+      {
+        "seed": 20105,
+        "tag": 10,
+        "rng_id": 4220510,
+        "purpose": "T_init",
+        "instantiated": true
+      },
+      {
+        "seed": 20105,
+        "tag": 11,
+        "rng_id": 4220511,
+        "purpose": "L_init",
+        "instantiated": true
+      },
+      {
+        "seed": 20106,
+        "tag": 1,
+        "rng_id": 4220601,
+        "purpose": "F_init",
+        "instantiated": true
+      },
+      {
+        "seed": 20106,
+        "tag": 2,
+        "rng_id": 4220602,
+        "purpose": "F_mask",
+        "instantiated": true
+      },
+      {
+        "seed": 20106,
+        "tag": 3,
+        "rng_id": 4220603,
+        "purpose": "S_rewire",
+        "instantiated": true
+      },
+      {
+        "seed": 20106,
+        "tag": 4,
+        "rng_id": 4220604,
+        "purpose": "L_construction_reserved_unused_deterministic",
+        "instantiated": false
+      },
+      {
+        "seed": 20106,
+        "tag": 5,
+        "rng_id": 4220605,
+        "purpose": "B_init",
+        "instantiated": true
+      },
+      {
+        "seed": 20106,
+        "tag": 6,
+        "rng_id": 4220606,
+        "purpose": "train_data_and_order",
+        "instantiated": true
+      },
+      {
+        "seed": 20106,
+        "tag": 7,
+        "rng_id": 4220607,
+        "purpose": "cal_val_data",
+        "instantiated": true
+      },
+      {
+        "seed": 20106,
+        "tag": 9,
+        "rng_id": 4220609,
+        "purpose": "S_init",
+        "instantiated": true
+      },
+      {
+        "seed": 20106,
+        "tag": 10,
+        "rng_id": 4220610,
+        "purpose": "T_init",
+        "instantiated": true
+      },
+      {
+        "seed": 20106,
+        "tag": 11,
+        "rng_id": 4220611,
+        "purpose": "L_init",
+        "instantiated": true
+      },
+      {
+        "seed": 20107,
+        "tag": 1,
+        "rng_id": 4220701,
+        "purpose": "F_init",
+        "instantiated": true
+      },
+      {
+        "seed": 20107,
+        "tag": 2,
+        "rng_id": 4220702,
+        "purpose": "F_mask",
+        "instantiated": true
+      },
+      {
+        "seed": 20107,
+        "tag": 3,
+        "rng_id": 4220703,
+        "purpose": "S_rewire",
+        "instantiated": true
+      },
+      {
+        "seed": 20107,
+        "tag": 4,
+        "rng_id": 4220704,
+        "purpose": "L_construction_reserved_unused_deterministic",
+        "instantiated": false
+      },
+      {
+        "seed": 20107,
+        "tag": 5,
+        "rng_id": 4220705,
+        "purpose": "B_init",
+        "instantiated": true
+      },
+      {
+        "seed": 20107,
+        "tag": 6,
+        "rng_id": 4220706,
+        "purpose": "train_data_and_order",
+        "instantiated": true
+      },
+      {
+        "seed": 20107,
+        "tag": 7,
+        "rng_id": 4220707,
+        "purpose": "cal_val_data",
+        "instantiated": true
+      },
+      {
+        "seed": 20107,
+        "tag": 9,
+        "rng_id": 4220709,
+        "purpose": "S_init",
+        "instantiated": true
+      },
+      {
+        "seed": 20107,
+        "tag": 10,
+        "rng_id": 4220710,
+        "purpose": "T_init",
+        "instantiated": true
+      },
+      {
+        "seed": 20107,
+        "tag": 11,
+        "rng_id": 4220711,
+        "purpose": "L_init",
+        "instantiated": true
+      },
+      {
+        "seed": 20108,
+        "tag": 1,
+        "rng_id": 4220801,
+        "purpose": "F_init",
+        "instantiated": true
+      },
+      {
+        "seed": 20108,
+        "tag": 2,
+        "rng_id": 4220802,
+        "purpose": "F_mask",
+        "instantiated": true
+      },
+      {
+        "seed": 20108,
+        "tag": 3,
+        "rng_id": 4220803,
+        "purpose": "S_rewire",
+        "instantiated": true
+      },
+      {
+        "seed": 20108,
+        "tag": 4,
+        "rng_id": 4220804,
+        "purpose": "L_construction_reserved_unused_deterministic",
+        "instantiated": false
+      },
+      {
+        "seed": 20108,
+        "tag": 5,
+        "rng_id": 4220805,
+        "purpose": "B_init",
+        "instantiated": true
+      },
+      {
+        "seed": 20108,
+        "tag": 6,
+        "rng_id": 4220806,
+        "purpose": "train_data_and_order",
+        "instantiated": true
+      },
+      {
+        "seed": 20108,
+        "tag": 7,
+        "rng_id": 4220807,
+        "purpose": "cal_val_data",
+        "instantiated": true
+      },
+      {
+        "seed": 20108,
+        "tag": 9,
+        "rng_id": 4220809,
+        "purpose": "S_init",
+        "instantiated": true
+      },
+      {
+        "seed": 20108,
+        "tag": 10,
+        "rng_id": 4220810,
+        "purpose": "T_init",
+        "instantiated": true
+      },
+      {
+        "seed": 20108,
+        "tag": 11,
+        "rng_id": 4220811,
+        "purpose": "L_init",
+        "instantiated": true
+      },
+      {
+        "seed": 20109,
+        "tag": 1,
+        "rng_id": 4220901,
+        "purpose": "F_init",
+        "instantiated": true
+      },
+      {
+        "seed": 20109,
+        "tag": 2,
+        "rng_id": 4220902,
+        "purpose": "F_mask",
+        "instantiated": true
+      },
+      {
+        "seed": 20109,
+        "tag": 3,
+        "rng_id": 4220903,
+        "purpose": "S_rewire",
+        "instantiated": true
+      },
+      {
+        "seed": 20109,
+        "tag": 4,
+        "rng_id": 4220904,
+        "purpose": "L_construction_reserved_unused_deterministic",
+        "instantiated": false
+      },
+      {
+        "seed": 20109,
+        "tag": 5,
+        "rng_id": 4220905,
+        "purpose": "B_init",
+        "instantiated": true
+      },
+      {
+        "seed": 20109,
+        "tag": 6,
+        "rng_id": 4220906,
+        "purpose": "train_data_and_order",
+        "instantiated": true
+      },
+      {
+        "seed": 20109,
+        "tag": 7,
+        "rng_id": 4220907,
+        "purpose": "cal_val_data",
+        "instantiated": true
+      },
+      {
+        "seed": 20109,
+        "tag": 9,
+        "rng_id": 4220909,
+        "purpose": "S_init",
+        "instantiated": true
+      },
+      {
+        "seed": 20109,
+        "tag": 10,
+        "rng_id": 4220910,
+        "purpose": "T_init",
+        "instantiated": true
+      },
+      {
+        "seed": 20109,
+        "tag": 11,
+        "rng_id": 4220911,
+        "purpose": "L_init",
+        "instantiated": true
+      },
+      {
+        "seed": 20110,
+        "tag": 1,
+        "rng_id": 4221001,
+        "purpose": "F_init",
+        "instantiated": true
+      },
+      {
+        "seed": 20110,
+        "tag": 2,
+        "rng_id": 4221002,
+        "purpose": "F_mask",
+        "instantiated": true
+      },
+      {
+        "seed": 20110,
+        "tag": 3,
+        "rng_id": 4221003,
+        "purpose": "S_rewire",
+        "instantiated": true
+      },
+      {
+        "seed": 20110,
+        "tag": 4,
+        "rng_id": 4221004,
+        "purpose": "L_construction_reserved_unused_deterministic",
+        "instantiated": false
+      },
+      {
+        "seed": 20110,
+        "tag": 5,
+        "rng_id": 4221005,
+        "purpose": "B_init",
+        "instantiated": true
+      },
+      {
+        "seed": 20110,
+        "tag": 6,
+        "rng_id": 4221006,
+        "purpose": "train_data_and_order",
+        "instantiated": true
+      },
+      {
+        "seed": 20110,
+        "tag": 7,
+        "rng_id": 4221007,
+        "purpose": "cal_val_data",
+        "instantiated": true
+      },
+      {
+        "seed": 20110,
+        "tag": 9,
+        "rng_id": 4221009,
+        "purpose": "S_init",
+        "instantiated": true
+      },
+      {
+        "seed": 20110,
+        "tag": 10,
+        "rng_id": 4221010,
+        "purpose": "T_init",
+        "instantiated": true
+      },
+      {
+        "seed": 20110,
+        "tag": 11,
+        "rng_id": 4221011,
+        "purpose": "L_init",
+        "instantiated": true
+      }
+    ],
+    "bootstrap_declared_unused_in_calibration": {
+      "seed": 20101,
+      "tag": 21,
+      "rng_id": 4220121,
+      "note": "declared; not used during calibration"
+    },
+    "test_seeds_reserved_unused": [
+      20201,
+      20202,
+      20203,
+      20204,
+      20205,
+      20206,
+      20207,
+      20208,
+      20209,
+      20210,
+      20211,
+      20212,
+      20213,
+      20214,
+      20215,
+      20216,
+      20217,
+      20218,
+      20219,
+      20220,
+      20221,
+      20222,
+      20223,
+      20224,
+      20225,
+      20226,
+      20227,
+      20228,
+      20229,
+      20230,
+      20231,
+      20232,
+      20233,
+      20234,
+      20235,
+      20236,
+      20237,
+      20238,
+      20239,
+      20240
+    ],
+    "heldout_tag_20_never_instantiated": true,
+    "confirmatory_tag_8_never_instantiated": true,
+    "hardware_tag_22_never_instantiated": true
+  },
+  "library_versions": {
+    "python": "3.12.3 (main, Dec 15 2026, 18:28:39) [GCC 13.3.0]",
+    "platform": "Linux-6.12.120+-x86_64-with-glibc2.39",
+    "numpy": "1.26.4",
+    "torch": "2.16.0+cpu"
+  },
+  "code_sha256": {
+    "src/pf_j28.py": "7921db1c45e06264c60ac252583fca0cd162b97e87f29c933b0fe404d5e41706",
+    "src/analyze.py": "d4dd1eaef7850668c760bfc4262a61c2137bae0d165d6a2163b69f2a4a253358",
+    "PROTOCOL.md": "eaf41e175f07d21614a1fc995286ac7d6390a20f98bed24071512c0faa161be6"
+  },
+  "wall_clock_calibration_s": 23579.3,
+  "limitations": [
+    "Between-seed SDs use training-depth validation, because held-out depths remain sealed.",
+    "Power/sensitivity is reported only and cannot change n=40 or any threshold."
+  ],
+  "code_commit": "dad4f88924aed56b1b658bf10a7059838e5a5ba8",
+  "wall_clock_start_utc": "2026-12-31T04:14:06Z",
+  "wall_clock_end_utc": "2026-12-31T10:48:00Z"
+}

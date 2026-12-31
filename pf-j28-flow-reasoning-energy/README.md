@@ -1,6 +1,6 @@
 # PF-J28 — Organised Flow vs Shuffled, Static & Local Controls (Joules per Bit)
 
-**Status:** Calibration freeze only. Code implemented against frozen `PROTOCOL.md` at `404ed233b982c2303933efb9c27e0dbb9ffcbe1a` (blob `9f787577f389e934da953b7e48d2d7f351d7dfea`). Jessica Fox approved **code/calibration only, freeze, no test run yet**. Confirmatory seeds `20201–20240` and held-out depths `6–8` are reserved and unused. The test stage exists in code and is hard-disabled.
+**Status:** Calibration freeze complete. Code implemented against frozen `PROTOCOL.md` at `404ed233b982c2303933efb9c27e0dbb9ffcbe1a` (blob `9f787577f389e934da953b7e48d2d7f351d7dfea`). Jessica Fox approved **code/calibration only, freeze, no test run yet**. Confirmatory seeds `20201–20240` and held-out depths `6–8` are reserved and unused. The test stage exists in code and is hard-disabled. No test seed was touched and no held-out test item was generated.
 
 `PROTOCOL.md` is unmodified.
 
@@ -49,6 +49,24 @@ These are the most literal readings used in code. They are flagged for audit. No
 21. **FR0 chance/trainability gates.** The operational tests in Section 10.8 are defined on the `40` test seeds / held-out items. Calibration reports training-depth diagnostics only and does not issue an FR0 verdict.
 22. **Answer-frequency shortcut.** Fitted on training entity-answer frequencies; if the modal entity is absent from a validation candidate set, slot `0` is used. Diagnostic only.
 23. **Pre-grid implementation smoke checks.** Before the frozen `20,000`-step grid, seed `20101` was used for `2`-step and `40`-step implementation smoke checks of arms `F/S/T/L/B`. Those checks were not `20,000`-step trials, were not written to `calibration_scores.csv`, and were not used for hyperparameter selection.
+
+## Calibration freeze (seeds 20101–20110 only)
+
+Selected hyperparameters (mean training-depth validation accuracy; ties broken by lower `lr`, then lower `wd`):
+
+| Arm | `lr*` | `wd*` | mean val acc | between-seed SD | grid edge |
+|---|---:|---:|---:|---:|---|
+| `F` | `1e-3` | `0` | `0.1506` | `0.007971` | `lr` lower edge, `wd` lower edge |
+| `S` | `1e-3` | `0` | `0.15215` | `0.006980` | `lr` lower edge, `wd` lower edge |
+| `T` | `1e-3` | `0` | `0.1506` | `0.007824` | `lr` lower edge, `wd` lower edge |
+| `L` | `1e-3` | `0` | `0.15265` | `0.007601` | `lr` lower edge, `wd` lower edge |
+| `B` | `1e-3` | `0` | `0.14265` | `0.007498` | `lr` lower edge, `wd` lower edge |
+
+Matching: parameters `F/S/T/L = 281,744` (`0%`); `B = 282,112` (`+0.1306%`). Counted MACs `F/S/T/L = 2,723,840` (`0%`); `B = 281,664` (`−89.659%`, reported, exempt). `cal_evals_total = 300`, `cal_evals_distinct = 30`.
+
+Paired calibration SDs of training-depth validation accuracy: `F−S = 0.006693`, `F−T = 0.006587`, `F−L = 0.010329`. The protocol design figure (`n=40`, `d_z=0.55`, one-sided `α=0.025`) recomputes to normal-approx power `0.936`. Using these calibration SDs, a `+0.05` accuracy difference would have `d_z > 4` and power `≈ 1`. This check is reported only; it cannot change `n = 40` or any threshold. The SDs are **not** held-out SDs: depths `6–8` remain sealed.
+
+Hardware secondary measurement: `NOT RUN` (not required for calibration).
 
 ## Seed firewall
 
