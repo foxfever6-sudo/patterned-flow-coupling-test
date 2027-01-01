@@ -1,13 +1,13 @@
 # PF-J30 — Compositional Fixed-World Sequential Reasoning
 
-**Status:** Calibration freeze complete. Code implemented against frozen `PROTOCOL.md` at `83da0f577a2693868ffa1abff735a5ad663bec44` (blob `df1f9b225faccbf324f67b18c9c708bf12ab290c`). Pilot code was committed at `e9e334f21793e7e4e07b14f9569ab264bafba22c`; calibration-stage code was committed at `4c3e98127a83b020bfc93cdd69f65ba77e16b83b`. Jessica Fox approved **calibration only** after the learnability pilot. **PILOT PASS** selected budget `25,000`. Calibration used seeds `22101–22110` only. Test seeds `22201–22240` remain sealed and unused. Tag `13` was not instantiated on calibration seeds. Tag `20` was not instantiated. The test stage remains hard-disabled pending a later explicit yes.
+**Status:** Calibration freeze complete. Code implemented against frozen `PROTOCOL.md` at `83da0f577a2693868ffa1abff735a5ad663bec44` (blob `df1f9b225faccbf324f67b18c9c708bf12ab290c`). Pilot code was committed at `e9e334f21793e7e4e07b14f9569ab264bafba22c`; calibration-stage code was committed at `4c3e98127a83b020bfc93cdd69f65ba77e16b83b`. Jessica Fox approved **calibration only** after the learnability pilot. **PILOT PASS** selected budget `25,000`. Calibration used seeds `22101–22110` only. Test-stage **code** is now present for the held-out confirmatory test on seeds `22201–22240` at the frozen calibration settings, contingent on independent audit. The confirmatory test itself has **not** been run. Test seeds `22201–22240` remain unused. Tag `13` was not instantiated on calibration seeds. Tags `8`, `15`, `20`, `21` and `22` have not been instantiated.
 
 `PROTOCOL.md` is unmodified.
 
 ## What this study contains
 
-- `src/pf_j30.py` — fixed relational world (`E = 32`, `R = 4`), sequential encoding, arms `F/S/T/L/B`, matching checks, seed/tag firewall, firewalled diagnostics `D1–D6`, the Section 3 pilot runner, and the Section 6 calibration grid.
-- `src/analyze.py` — pools `val_d3_sys` and `train_d1` accuracy, applies the Step 1 bars, and writes summaries. It does not generate queries.
+- `src/pf_j30.py` — fixed relational world (`E = 32`, `R = 4`), sequential encoding, arms `F/S/T/L/B`, matching checks, seed/tag firewall, firewalled diagnostics `D1–D6`, the Section 3 pilot runner, the Section 6 calibration grid, and the Section 7–8 confirmatory test runner.
+- `src/analyze.py` — pools `val_d3_sys` and `train_d1` accuracy, applies the Step 1 bars, and writes summaries. `--stage test` computes `FR0–FR3`, bootstrap, Wilcoxon/Holm, LOSO and the verdict from saved test scores. It does not generate queries.
 - `results/pilot_scores.csv` — every pilot training run (`3` budgets × `5` arms × `5` seeds).
 - `results/pilot_pooled.csv` — pooled `val_d3_sys`, `train_d1`, and training-fit numbers.
 - `results/pilot_val_per_seed.csv` — per-seed `val_d3_sys` and `train_d1` accuracy.
@@ -30,9 +30,11 @@ python3 pf-j30-compositional-fixed-world/src/pf_j30.py --stage invariants
 python3 pf-j30-compositional-fixed-world/src/pf_j30.py --stage pilot --workers 4
 python3 pf-j30-compositional-fixed-world/src/analyze.py
 python3 pf-j30-compositional-fixed-world/src/pf_j30.py --stage calibrate --workers 4
+python3 pf-j30-compositional-fixed-world/src/pf_j30.py --stage test --workers 4
+python3 pf-j30-compositional-fixed-world/src/analyze.py --stage test
 ```
 
-`--stage test` raises and exits. Test seeds and tag `20` raise if an RNG is constructed. Calibration seeds are allowed only during `--stage calibrate`. Tag `13` is never generated on calibration seeds.
+`--stage test` asserts the frozen `PROTOCOL.md` blob, loads frozen per-arm `lr`/`wd` from the committed calibration file, and is the only path that may use seeds `22201–22240` and tags `8`, `15`, `20`, `21` and `22`. Outside that path, test seeds and those confirmatory tags raise if an RNG is constructed. Calibration seeds are allowed only during `--stage calibrate`, except the declared tag-`21` bootstrap stream at seed `22101` during `--stage test`. Tag `13` is never generated on calibration or test seeds. The confirmatory test has not been executed in this commit.
 
 ## Implementation interpretations (protocol ambiguities)
 
@@ -73,6 +75,15 @@ These are the most literal readings used in code. They are flagged for audit. No
 33. **Calibration diagnostics.** `D1–D6` are computed on `val_d3_sys` only, at the frozen per-arm hyperparameters, and are reported only. Depths `4–6` are not generated on calibration seeds, so the Compositional depth-4 criterion is `N/A`.
 34. **Between-seed SD and power check.** Sample SD uses `ddof=1` across the `10` calibration seeds at the frozen hyperparameters, on `val_d3_sys`. The `n = 40` power check uses the PF-J28 normal approximation (`d_z = 0.55`, one-sided `α = 0.025`) and is reported only.
 35. **Calibration structural invariants.** Protocol structural checks for calibration run on seed `22101`.
+36. **Test-stage `val_d3_sys` candidates.** Confirmatory seeds draw `val_d3_sys` candidate sets with tag `8`, in the same sorted start-major order used by tag `7` on pilot and calibration seeds.
+37. **Tag `21` seed number.** The bootstrap stream is opened only through `make_rng(22101, 21)`, which is `np.random.default_rng(4620121)`. Calibration seeds remain refused for every other tag during `--stage test`.
+38. **Tag `22` seed number.** Hardware interleaving uses tag `22` at seed `22201` only. Each of the `5` repeats draws one permutation of the five arms from that continuous stream.
+39. **Held-out accuracy `A(X)`.** `A(X)` is the unweighted mean of the `40` per-seed held-out accuracies. Floor and ceiling use the same `A(X)`.
+40. **`FR0` pooled accuracy.** Above-chance `FR0` uses pooled query accuracy, the exact binomial tail against `0.125`, and the discrete per-seed counts `65/512` (`F,S,L`) and `17/128` (`T`).
+41. **Wilcoxon normal approximation.** When zeros or ties are present, Pratt ranks are assigned on all absolute differences, zero-difference ranks are dropped, and the null moments are `E[W] = (1/2) Σ r_i` and `Var[W] = (1/4) Σ r_i²`, with continuity correction.
+42. **Hardware query set.** Secondary hardware measurement, if counters exist, runs confirmatory held-out inference for all `40` test seeds at batch `256`. Unavailable counters yield `NOT MEASURED` and do not instantiate tag `22`.
+43. **Idle subtraction.** Idle package energy is sampled in the same session and subtracted at the idle rate times the inference duration of that arm/repeat.
+44. **LOSO Holm.** Each leave-one-seed-out subset recomputes Wilcoxon tests and Holm correction on the remaining `39` seeds, restarting the bootstrap stream.
 
 ## Learnability pilot (seeds 22001–22005 only)
 
@@ -223,9 +234,9 @@ Descriptive classification: `F/S/L` Inconclusive / mixed, because the Compositio
 
 - Pilot seeds: `22001–22005`.
 - Calibration seeds: `22101–22110`, used only for this freeze.
-- Test seeds: `22201–22240`, refused.
+- Test seeds: `22201–22240`, unused; usable only inside `--stage test`.
 - `STREAM_BASE = 2410000`; RNG ID = `2410000 + seed * 100 + tag`.
-- Tag `20` is never instantiated.
+- Tag `20` has not been instantiated.
 - Tag `13` was instantiated only on pilot seeds after Step 1 selected budget `25,000`, and only for the floor check at that budget. Tag `13` was not instantiated on calibration seeds.
 
 ## Pre-pilot implementation smoke checks
@@ -237,3 +248,5 @@ Before the frozen pilot budgets, seed `22001` was used for implementation checks
 Deviation disclosure: Before the PF-J30 code commit (e9e334f), five short pre-commit check runs were executed on pilot seed 22001: conditions F, T, and B for 3 steps each, and conditions F and B for 400 steps each. These runs were code checks only; they were not used for tuning, budget selection, protocol changes, or any pilot decision, and nothing was changed in response to them. No calibration or test seeds were involved.
 
 Calibration-stage deviations: none. No extra smoke trainings were run. The `750` protocol grid runs, seed-`22101` structural invariants, and a non-training firewall check were the only calibration executions.
+
+Test-stage code deviations: during a local firewall check, `--stage test` was left enabled and the existing pilot-invariant refusal probe called `make_rng(22201, 6)`. That constructed one test-seed RNG stream in memory. No world, query, candidate set, training run, held-out item, or confirmatory tag (`8`, `15`, `20`, `21`, `22`) was generated from it, and nothing was written to `results/`. The refusal probes were then changed to use `assert_seed_allowed` so a failed refusal cannot instantiate an RNG. This pre-run event is recorded in the `deviations` list that the test stage will write to `results/test.json`, `results/test_summary.json`, and `results/test_run_info.json`. Runtime events go in a separate `execution_deviations` list. The confirmatory test was not run.
