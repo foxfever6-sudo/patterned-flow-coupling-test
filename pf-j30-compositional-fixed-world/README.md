@@ -1,12 +1,12 @@
 # PF-J30 — Compositional Fixed-World Sequential Reasoning
 
-**Status:** Learnability pilot complete. Code implemented against frozen `PROTOCOL.md` at `83da0f577a2693868ffa1abff735a5ad663bec44` (blob `df1f9b225faccbf324f67b18c9c708bf12ab290c`), committed at `e9e334f21793e7e4e07b14f9569ab264bafba22c`. Jessica Fox approved **learnability pilot only** (seeds `22001–22005`). **PILOT PASS:** the smallest listed budget meeting Step 1 is `25,000` steps. Step 2 at that budget passed. Calibration seeds `22101–22110` and test seeds `22201–22240` remain sealed and unused. Tag `20` was not instantiated. The calibration and test stages remain hard-disabled pending a later explicit yes.
+**Status:** Calibration freeze complete. Code implemented against frozen `PROTOCOL.md` at `83da0f577a2693868ffa1abff735a5ad663bec44` (blob `df1f9b225faccbf324f67b18c9c708bf12ab290c`). Pilot code was committed at `e9e334f21793e7e4e07b14f9569ab264bafba22c`; calibration-stage code was committed at `4c3e98127a83b020bfc93cdd69f65ba77e16b83b`. Jessica Fox approved **calibration only** after the learnability pilot. **PILOT PASS** selected budget `25,000`. Calibration used seeds `22101–22110` only. Test seeds `22201–22240` remain sealed and unused. Tag `13` was not instantiated on calibration seeds. Tag `20` was not instantiated. The test stage remains hard-disabled pending a later explicit yes.
 
 `PROTOCOL.md` is unmodified.
 
 ## What this study contains
 
-- `src/pf_j30.py` — fixed relational world (`E = 32`, `R = 4`), sequential encoding, arms `F/S/T/L/B`, matching checks, seed/tag firewall, firewalled diagnostics `D1–D6`, and the Section 3 pilot runner.
+- `src/pf_j30.py` — fixed relational world (`E = 32`, `R = 4`), sequential encoding, arms `F/S/T/L/B`, matching checks, seed/tag firewall, firewalled diagnostics `D1–D6`, the Section 3 pilot runner, and the Section 6 calibration grid.
 - `src/analyze.py` — pools `val_d3_sys` and `train_d1` accuracy, applies the Step 1 bars, and writes summaries. It does not generate queries.
 - `results/pilot_scores.csv` — every pilot training run (`3` budgets × `5` arms × `5` seeds).
 - `results/pilot_pooled.csv` — pooled `val_d3_sys`, `train_d1`, and training-fit numbers.
@@ -16,16 +16,23 @@
 - `results/pilot.json` / `results/summary.json` — bars, selected budget, floor-check status, diagnostics, RNG IDs.
 - `results/run_info.json` — run metadata; `"deviations": []`. The README deviation disclosure supersedes the empty list recorded at pilot time.
 - `results/seed22001_invariants.json` — pilot-seed structural self-check.
+- `results/seed22101_invariants.json` — calibration structural invariants on seed `22101`.
+- `results/calibration_scores.csv` — every calibration training run (`5` arms × `15` trials × `10` seeds).
+- `results/calibration_grid.csv` — per-arm `5×3` mean `val_d3_sys` grid.
+- `results/calibration_selected_per_seed.csv` — frozen-hyperparameter `val_d3_sys` per seed.
+- `results/calibration_diagnostics.json` — `D1–D6` on `val_d3_sys` at the frozen hyperparameters.
+- `results/calibration.json` / `calibration.json` — frozen per-arm `lr`/`wd`, code hash, pilot budget `25,000`, energy constants, analysis-plan reference, SDs, and power check.
 
-## How to run (pilot only)
+## How to run
 
 ```bash
 python3 pf-j30-compositional-fixed-world/src/pf_j30.py --stage invariants
 python3 pf-j30-compositional-fixed-world/src/pf_j30.py --stage pilot --workers 4
 python3 pf-j30-compositional-fixed-world/src/analyze.py
+python3 pf-j30-compositional-fixed-world/src/pf_j30.py --stage calibrate --workers 4
 ```
 
-`--stage calibrate` and `--stage test` raise and exit. Calibration/test seeds and tag `20` raise if an RNG is constructed. Tag `13` raises until Step 1 selects a budget.
+`--stage test` raises and exits. Test seeds and tag `20` raise if an RNG is constructed. Calibration seeds are allowed only during `--stage calibrate`. Tag `13` is never generated on calibration seeds.
 
 ## Implementation interpretations (protocol ambiguities)
 
@@ -60,6 +67,12 @@ These are the most literal readings used in code. They are flagged for audit. No
 27. **`D6` majority and fallback.** Majority ties take the lowest entity index (`argmax` of the `32` counts). If the preferred entity is absent from the `8` candidates, or the key never occurs, tag `17` draws a candidate slot uniformly via `rng.integers(0, 8)`. Tag `17` is consumed predictor `(a)`, then `(b)`, then `(c)`; within each predictor, `val_d3_sys` in sorted order, then held-out depths `4–6` in drawn order when generated. One tag-`17` stream per seed.
 28. **Diagnostic classification.** The pre-registered Compositional / Memorisation labels are descriptive only. `D2` intermediate probe accuracy at `t = 1, 2` is the pooled ridge-probe full-`32` accuracy over those two steps on `val_d3_sys`. Depth-`4` criteria are `N/A` unless Step 1 selects a budget. At the selected budget, `L` meets the Memorisation pattern only through pooled held-out depths `4–6` `< 0.20` (`0.191`); this label does not alter Step 2.
 29. **`D5`/`D6` independence from budget.** These baselines do not use trained weights. They are computed once per seed (with held-out queries only if Step 1 selects a budget) and reported alongside every budget.
+30. **Calibration seed firewall.** Calibration seeds `22101–22110` are accepted only while `--stage calibrate` is active. Test seeds `22201–22240` and tag `20` remain hard-refused. Tag `13` remains refused on calibration seeds.
+31. **Calibration checkpoints.** Calibration checkpoints are named with arm, seed, `lr` and `wd`, because the `15` trials share budget `25,000`.
+32. **Calibration objective.** Mean `val_d3_sys` is the equal average of the `10` per-seed accuracies. Ties take lower `lr`, then lower `wd`. A non-finite run scores `0` and is not rerun.
+33. **Calibration diagnostics.** `D1–D6` are computed on `val_d3_sys` only, at the frozen per-arm hyperparameters, and are reported only. Depths `4–6` are not generated on calibration seeds, so the Compositional depth-4 criterion is `N/A`.
+34. **Between-seed SD and power check.** Sample SD uses `ddof=1` across the `10` calibration seeds at the frozen hyperparameters, on `val_d3_sys`. The `n = 40` power check uses the PF-J28 normal approximation (`d_z = 0.55`, one-sided `α = 0.025`) and is reported only.
+35. **Calibration structural invariants.** Protocol structural checks for calibration run on seed `22101`.
 
 ## Learnability pilot (seeds 22001–22005 only)
 
@@ -107,14 +120,113 @@ At the selected budget `25,000`, pooled:
 
 Descriptive classification at `25,000`: `F/S/T` Inconclusive / mixed; `L` and `B` Memorisation. These labels do not change `PILOT PASS`.
 
+## Calibration freeze (seeds 22101–22110 only)
+
+Budget `25,000` only. Grid: `lr ∈ {1e-4, 3e-4, 1e-3, 3e-3, 1e-2}` × `wd ∈ {0, 1e-4, 1e-3}` (`15` trials × `5` arms × `10` seeds = `750` runs). Objective: mean `val_d3_sys` (`512` queries/seed, `K = 8`) averaged equally over the `10` calibration seeds. No depth-`4–6` queries were generated.
+
+### Grid-edge selections (reported; grid not expanded)
+
+- `F`: `lr = 1e-2` is the upper `lr` edge; `wd = 1e-4` is interior.
+- `S`: `lr = 1e-2` is the upper `lr` edge; `wd = 1e-4` is interior.
+- `T`: `lr = 3e-3` is interior; `wd = 0` is the lower `wd` edge.
+- `L`: `lr = 1e-2` is the upper `lr` edge; `wd = 1e-4` is interior.
+- `B`: `lr = 1e-3` and `wd = 1e-4` are both interior.
+
+### Frozen hyperparameters
+
+| Arm | `lr*` | `wd*` | mean `val_d3_sys` | between-seed SD | grid edge |
+|---|---:|---:|---:|---:|---|
+| `F` | `1e-2` | `1e-4` | `0.847070` | `0.031400` | `lr` upper edge |
+| `S` | `1e-2` | `1e-4` | `0.807031` | `0.044868` | `lr` upper edge |
+| `T` | `3e-3` | `0` | `0.138672` | `0.032474` | `wd` lower edge |
+| `L` | `1e-2` | `1e-4` | `0.874414` | `0.022308` | `lr` upper edge |
+| `B` | `1e-3` | `1e-4` | `0.162305` | `0.028250` | none |
+
+No ties occurred at the selected mean for any arm.
+
+### Per-arm mean `val_d3_sys` (`5×3`)
+
+`F`:
+
+| `lr` \ `wd` | `0` | `1e-4` | `1e-3` |
+|---|---:|---:|---:|
+| `1e-4` | `0.166211` | `0.160742` | `0.178906` |
+| `3e-4` | `0.416992` | `0.442578` | `0.251953` |
+| `1e-3` | `0.477539` | `0.583008` | `0.501367` |
+| `3e-3` | `0.472461` | `0.737891` | `0.599609` |
+| `1e-2` | `0.501758` | **`0.847070`** | `0.624219` |
+
+`S`:
+
+| `lr` \ `wd` | `0` | `1e-4` | `1e-3` |
+|---|---:|---:|---:|
+| `1e-4` | `0.163086` | `0.154297` | `0.160156` |
+| `3e-4` | `0.402930` | `0.419336` | `0.220313` |
+| `1e-3` | `0.454688` | `0.558398` | `0.422656` |
+| `3e-3` | `0.475195` | `0.682031` | `0.520313` |
+| `1e-2` | `0.451758` | **`0.807031`** | `0.546094` |
+
+`T`:
+
+| `lr` \ `wd` | `0` | `1e-4` | `1e-3` |
+|---|---:|---:|---:|
+| `1e-4` | `0.106836` | `0.107031` | `0.115039` |
+| `3e-4` | `0.113672` | `0.103906` | `0.109961` |
+| `1e-3` | `0.129102` | `0.122070` | `0.079102` |
+| `3e-3` | **`0.138672`** | `0.125195` | `0.081641` |
+| `1e-2` | `0.136914` | `0.126172` | `0.082617` |
+
+`L`:
+
+| `lr` \ `wd` | `0` | `1e-4` | `1e-3` |
+|---|---:|---:|---:|
+| `1e-4` | `0.179883` | `0.169336` | `0.188477` |
+| `3e-4` | `0.425391` | `0.448242` | `0.257031` |
+| `1e-3` | `0.481250` | `0.602344` | `0.529297` |
+| `3e-3` | `0.484766` | `0.760742` | `0.639648` |
+| `1e-2` | `0.473828` | **`0.874414`** | `0.670898` |
+
+`B` (reported only):
+
+| `lr` \ `wd` | `0` | `1e-4` | `1e-3` |
+|---|---:|---:|---:|
+| `1e-4` | `0.134961` | `0.130469` | `0.119727` |
+| `3e-4` | `0.135547` | `0.144531` | `0.119336` |
+| `1e-3` | `0.152734` | **`0.162305`** | `0.123438` |
+| `3e-3` | `0.151367` | `0.131055` | `0.120117` |
+| `1e-2` | `0.144922` | `0.150195` | `0.132031` |
+
+**Non-finite runs:** none (`0` of `750`).
+
+**Wall-clock:** `37,848.3` seconds of calibration training (`4` workers), plus `4.2` s diagnostics. Total stage wall-clock `37,855.9` seconds (`2027-01-01T02:10:46Z` to `2027-01-01T12:41:42Z`).
+
+### Between-seed SDs and `n = 40` power check (reported only)
+
+SDs use `val_d3_sys` at the frozen hyperparameters. They are not held-out depth-`4–6` SDs.
+
+Paired calibration SDs: `F−S = 0.038815`, `F−T = 0.039666`, `F−L = 0.035456`. The carried-over design figure (`n=40`, `d_z=0.55`, one-sided `α=0.025`) recomputes to normal-approx power `0.936`. Using these calibration SDs, a `+0.05` `val_d3_sys` difference has power `≈ 1`. This check cannot change `n = 40` or any threshold.
+
+### Firewalled diagnostics D1–D6 at frozen hyperparameters (`val_d3_sys` only)
+
+Pooled over `10 × 512 = 5,120` queries:
+
+- **D1** `G_d3`: `F 0.1529`, `S 0.1930`, `T 0.8193`, `L 0.1256`, `B 0.8373`. Held-out depths `4–6`: not generated.
+- **D2** ridge full-`32` intermediate accuracy: `F 1.0000`, `S 0.9997`, `T 0.9024`, `L 1.0000`. Not applicable to `B`.
+- **D3** `SC_match`: `F 0.6572`, `S 0.6123`, `T 0.0412`, `L 0.7104`, `B 0.0775`. `SC_err_agree` is `N/A` for `F/S/T/L` (`n_err = 0`) and `0.0769` for `B` (`n_err = 13`).
+- **D4** log-accuracy slope on depths `1–3`: `F −0.083`, `S −0.107`, `T −0.988`, `L −0.067`, `B −0.909`. Depths `4–6` are `N/A`.
+- **D5** lookup baseline: `val_d3_sys 0.1260`.
+- **D6** shortcut predictors on `val_d3_sys`: start `0.1170`, last relation `0.1260`, `(start, last relation)` `0.1203`.
+
+Descriptive classification: `F/S/L` Inconclusive / mixed, because the Compositional depth-4 criterion is unavailable on calibration seeds; `T` and `B` Memorisation. These labels do not alter hyperparameter selection.
+
 ## Seed firewall
 
 - Pilot seeds: `22001–22005`.
-- Calibration seeds: `22101–22110`, refused.
+- Calibration seeds: `22101–22110`, used only for this freeze.
 - Test seeds: `22201–22240`, refused.
 - `STREAM_BASE = 2410000`; RNG ID = `2410000 + seed * 100 + tag`.
 - Tag `20` is never instantiated.
-- Tag `13` was instantiated only after Step 1 selected budget `25,000`, and only for the floor check at that budget.
+- Tag `13` was instantiated only on pilot seeds after Step 1 selected budget `25,000`, and only for the floor check at that budget. Tag `13` was not instantiated on calibration seeds.
 
 ## Pre-pilot implementation smoke checks
 
@@ -123,3 +235,5 @@ Before the frozen pilot budgets, seed `22001` was used for implementation checks
 ## DEVIATIONS
 
 Deviation disclosure: Before the PF-J30 code commit (e9e334f), five short pre-commit check runs were executed on pilot seed 22001: conditions F, T, and B for 3 steps each, and conditions F and B for 400 steps each. These runs were code checks only; they were not used for tuning, budget selection, protocol changes, or any pilot decision, and nothing was changed in response to them. No calibration or test seeds were involved.
+
+Calibration-stage deviations: none. No extra smoke trainings were run. The `750` protocol grid runs, seed-`22101` structural invariants, and a non-training firewall check were the only calibration executions.

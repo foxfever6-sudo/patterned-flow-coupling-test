@@ -1,0 +1,615 @@
+{
+  "seed": 22101,
+  "checks": {
+    "rng_ids_unique": {
+      "ok": true,
+      "detail": {
+        "n": 130
+      }
+    },
+    "rng_envelope_calibration": {
+      "ok": true,
+      "detail": {
+        "min": 4620101,
+        "max": 4621017
+      }
+    },
+    "test_seeds_and_forbidden_tags_refused": {
+      "ok": true,
+      "detail": {
+        "n": 14
+      }
+    },
+    "S_in_degree_preserved": {
+      "ok": true,
+      "detail": null
+    },
+    "S_out_degree_preserved": {
+      "ok": true,
+      "detail": null
+    },
+    "S_nnz": {
+      "ok": true,
+      "detail": 2944
+    },
+    "F_nnz": {
+      "ok": true,
+      "detail": 2944
+    },
+    "T_mask_equals_F": {
+      "ok": true,
+      "detail": null
+    },
+    "L_nnz": {
+      "ok": true,
+      "detail": 2944
+    },
+    "F_organised_flow_mask": {
+      "ok": true,
+      "detail": null
+    },
+    "L_not_organised_flow": {
+      "ok": true,
+      "detail": null
+    },
+    "L_symmetric": {
+      "ok": true,
+      "detail": null
+    },
+    "S_mask_differs_from_F": {
+      "ok": true,
+      "detail": null
+    },
+    "F_offmask_zero": {
+      "ok": true,
+      "detail": null
+    },
+    "S_offmask_zero": {
+      "ok": true,
+      "detail": null
+    },
+    "T_offmask_zero": {
+      "ok": true,
+      "detail": null
+    },
+    "L_offmask_zero": {
+      "ok": true,
+      "detail": null
+    },
+    "params_F_within_1pct": {
+      "ok": true,
+      "detail": {
+        "count": 20640,
+        "rel": 0.0
+      }
+    },
+    "params_F_equals_frozen": {
+      "ok": true,
+      "detail": 20640
+    },
+    "params_S_within_1pct": {
+      "ok": true,
+      "detail": {
+        "count": 20640,
+        "rel": 0.0
+      }
+    },
+    "params_S_equals_frozen": {
+      "ok": true,
+      "detail": 20640
+    },
+    "params_T_within_1pct": {
+      "ok": true,
+      "detail": {
+        "count": 20640,
+        "rel": 0.0
+      }
+    },
+    "params_T_equals_frozen": {
+      "ok": true,
+      "detail": 20640
+    },
+    "params_L_within_1pct": {
+      "ok": true,
+      "detail": {
+        "count": 20640,
+        "rel": 0.0
+      }
+    },
+    "params_L_equals_frozen": {
+      "ok": true,
+      "detail": 20640
+    },
+    "params_B_within_1pct": {
+      "ok": true,
+      "detail": {
+        "count": 20507,
+        "rel": -0.0064437984496124034
+      }
+    },
+    "params_B_equals_frozen": {
+      "ok": true,
+      "detail": 20507
+    },
+    "rnn_macs_depth_1": {
+      "ok": true,
+      "detail": 82944
+    },
+    "ops_F_depth_1_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "ops_S_depth_1_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "ops_T_depth_1_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "ops_L_depth_1_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "rnn_macs_depth_2": {
+      "ok": true,
+      "detail": 157696
+    },
+    "ops_F_depth_2_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "ops_S_depth_2_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "ops_T_depth_2_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "ops_L_depth_2_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "rnn_macs_depth_3": {
+      "ok": true,
+      "detail": 232448
+    },
+    "ops_F_depth_3_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "ops_S_depth_3_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "ops_T_depth_3_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "ops_L_depth_3_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "rnn_macs_depth_4": {
+      "ok": true,
+      "detail": 307200
+    },
+    "ops_F_depth_4_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "ops_S_depth_4_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "ops_T_depth_4_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "ops_L_depth_4_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "rnn_macs_depth_5": {
+      "ok": true,
+      "detail": 381952
+    },
+    "ops_F_depth_5_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "ops_S_depth_5_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "ops_T_depth_5_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "ops_L_depth_5_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "rnn_macs_depth_6": {
+      "ok": true,
+      "detail": 456704
+    },
+    "ops_F_depth_6_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "ops_S_depth_6_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "ops_T_depth_6_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "ops_L_depth_6_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "ops_B": {
+      "ok": true,
+      "detail": 20265
+    },
+    "world_permutations": {
+      "ok": true,
+      "detail": null
+    },
+    "train_n": {
+      "ok": true,
+      "detail": 2176
+    },
+    "val_n": {
+      "ok": true,
+      "detail": 512
+    },
+    "train_depths": {
+      "ok": true,
+      "detail": null
+    },
+    "val_depth_3_only": {
+      "ok": true,
+      "detail": null
+    },
+    "train_depth_counts": {
+      "ok": true,
+      "detail": {
+        "1": 128,
+        "2": 512,
+        "3": 1536
+      }
+    },
+    "held_seq_count": {
+      "ok": true,
+      "detail": 16
+    },
+    "no_train_val_overlap": {
+      "ok": true,
+      "detail": null
+    },
+    "no_duplicate_train": {
+      "ok": true,
+      "detail": null
+    },
+    "no_duplicate_val": {
+      "ok": true,
+      "detail": null
+    },
+    "rnn_input_step_dim": {
+      "ok": true,
+      "detail": null
+    },
+    "B_input_dim": {
+      "ok": true,
+      "detail": null
+    },
+    "all_depth1_trained": {
+      "ok": true,
+      "detail": null
+    },
+    "all_depth2_trained": {
+      "ok": true,
+      "detail": null
+    },
+    "val_sequences_are_held": {
+      "ok": true,
+      "detail": null
+    },
+    "held_seq_all_starts": {
+      "ok": true,
+      "detail": null
+    },
+    "step1_start_onehot": {
+      "ok": true,
+      "detail": null
+    },
+    "unique_answers_among_K": {
+      "ok": true,
+      "detail": null
+    },
+    "preferential_at_most_5": {
+      "ok": true,
+      "detail": {
+        "max_pref": 5
+      }
+    },
+    "T_forward_finite": {
+      "ok": true,
+      "detail": null
+    },
+    "F_forward_finite": {
+      "ok": true,
+      "detail": null
+    },
+    "T_equals_F_at_depth_1_same_weights": {
+      "ok": true,
+      "detail": null
+    },
+    "padded_readout_matches_own_step": {
+      "ok": true,
+      "detail": null
+    },
+    "per_step_loss_finite": {
+      "ok": true,
+      "detail": 3.4672791957855225
+    },
+    "per_step_states_depth3": {
+      "ok": true,
+      "detail": [
+        3,
+        1,
+        256
+      ]
+    },
+    "bits_zero_at_chance": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "tag13_refused_on_calibration_seed": {
+      "ok": true,
+      "detail": null
+    },
+    "tag20_refused_on_calibration_seed": {
+      "ok": true,
+      "detail": null
+    }
+  },
+  "pass": true,
+  "tag13_generated": false,
+  "tag20_generated": false,
+  "heldout_depth_4_6_generated": false,
+  "param_counts": {
+    "F": 20640,
+    "S": 20640,
+    "T": 20640,
+    "L": 20640,
+    "B": 20507
+  },
+  "ops": {
+    "1": 82944,
+    "2": 157696,
+    "3": 232448,
+    "4": 307200,
+    "5": 381952,
+    "6": 456704
+  },
+  "ops_B": 20265,
+  "rng_ids_checked": [
+    4620101,
+    4620102,
+    4620103,
+    4620105,
+    4620106,
+    4620107,
+    4620109,
+    4620110,
+    4620111,
+    4620112,
+    4620114,
+    4620116,
+    4620117,
+    4620201,
+    4620202,
+    4620203,
+    4620205,
+    4620206,
+    4620207,
+    4620209,
+    4620210,
+    4620211,
+    4620212,
+    4620214,
+    4620216,
+    4620217,
+    4620301,
+    4620302,
+    4620303,
+    4620305,
+    4620306,
+    4620307,
+    4620309,
+    4620310,
+    4620311,
+    4620312,
+    4620314,
+    4620316,
+    4620317,
+    4620401,
+    4620402,
+    4620403,
+    4620405,
+    4620406,
+    4620407,
+    4620409,
+    4620410,
+    4620411,
+    4620412,
+    4620414,
+    4620416,
+    4620417,
+    4620501,
+    4620502,
+    4620503,
+    4620505,
+    4620506,
+    4620507,
+    4620509,
+    4620510,
+    4620511,
+    4620512,
+    4620514,
+    4620516,
+    4620517,
+    4620601,
+    4620602,
+    4620603,
+    4620605,
+    4620606,
+    4620607,
+    4620609,
+    4620610,
+    4620611,
+    4620612,
+    4620614,
+    4620616,
+    4620617,
+    4620701,
+    4620702,
+    4620703,
+    4620705,
+    4620706,
+    4620707,
+    4620709,
+    4620710,
+    4620711,
+    4620712,
+    4620714,
+    4620716,
+    4620717,
+    4620801,
+    4620802,
+    4620803,
+    4620805,
+    4620806,
+    4620807,
+    4620809,
+    4620810,
+    4620811,
+    4620812,
+    4620814,
+    4620816,
+    4620817,
+    4620901,
+    4620902,
+    4620903,
+    4620905,
+    4620906,
+    4620907,
+    4620909,
+    4620910,
+    4620911,
+    4620912,
+    4620914,
+    4620916,
+    4620917,
+    4621001,
+    4621002,
+    4621003,
+    4621005,
+    4621006,
+    4621007,
+    4621009,
+    4621010,
+    4621011,
+    4621012,
+    4621014,
+    4621016,
+    4621017
+  ],
+  "held_seqs": [
+    [
+      0,
+      0,
+      3
+    ],
+    [
+      0,
+      1,
+      1
+    ],
+    [
+      0,
+      2,
+      2
+    ],
+    [
+      0,
+      3,
+      1
+    ],
+    [
+      0,
+      3,
+      3
+    ],
+    [
+      1,
+      0,
+      3
+    ],
+    [
+      1,
+      1,
+      2
+    ],
+    [
+      1,
+      3,
+      0
+    ],
+    [
+      1,
+      3,
+      2
+    ],
+    [
+      2,
+      0,
+      0
+    ],
+    [
+      2,
+      0,
+      1
+    ],
+    [
+      2,
+      0,
+      2
+    ],
+    [
+      2,
+      3,
+      1
+    ],
+    [
+      2,
+      3,
+      3
+    ],
+    [
+      3,
+      0,
+      3
+    ],
+    [
+      3,
+      3,
+      3
+    ]
+  ]
+}
