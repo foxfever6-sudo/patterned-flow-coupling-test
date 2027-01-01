@@ -865,9 +865,15 @@ def init_rnn_params(seed: int, arm: str, mask: np.ndarray) -> dict:
     in_deg = mask.sum(axis=1)
     for i in range(N_UNITS):
         fan_in = int(in_deg[i])
-        if fan_in <= 0:
-            raise RuntimeError(f"{arm} unit {i} has zero recurrent fan-in")
         cols = np.flatnonzero(mask[i])
+        if fan_in <= 0:
+            # PROTOCOL.md line 84: draw nonzero W entries with fan-in = in-degree.
+            # A zero in-degree row has no entries to draw and consumes no RNG values.
+            if len(cols) != 0:
+                raise RuntimeError(f"{arm} unit {i} mask/in-degree mismatch")
+            continue
+        if len(cols) != fan_in:
+            raise RuntimeError(f"{arm} unit {i} mask/in-degree mismatch")
         w[i, cols] = rng.normal(0.0, 1.0 / fan_in, size=fan_in).astype(np.float32)
     b = np.zeros(N_UNITS, dtype=np.float32)
     wr = rng.normal(0.0, 1.0 / N_UNITS, size=(N_ENT, N_UNITS)).astype(np.float32)
@@ -1176,6 +1182,8 @@ def train_one(
 
     path = ckpt_file if ckpt_file is not None else ckpt_path(arm, seed, budget)
     torch.save({k: v.detach().cpu() for k, v in params.items()}, path)
+    if os.path.basename(path).startswith("test_"):
+        write_test_ckpt_meta(path, arm, seed, lr, wd, budget)
     result["ckpt"] = path
 
     val_metrics = evaluate_split(torch, arm, params, mask_t, blob, "val")
@@ -3513,11 +3521,35 @@ PRE_RUN_DEVIATIONS = [
 ]
 
 
+CRASH_EXCEPTION_DEVIATION = {
+    "kind": "exception",
+    "detail": "F unit 27 has zero recurrent fan-in",
+}
+
+FANIN_RERUN_DEVIATION = {
+    "kind": "pi_option1_fanin_rerun",
+    "detail": (
+        "The confirmatory test crashed on seed 22204 with RuntimeError "
+        "'F unit 27 has zero recurrent fan-in'. The init guard was stricter than "
+        "PROTOCOL.md line 84, which draws nonzero W entries with fan-in equal to "
+        "the receiving unit's in-degree; a unit with in-degree 0 has no entries to "
+        "draw. Jessica Fox chose Option 1 before any tag 20 held-out item was "
+        "generated and before any primary endpoint was computed: remove only that "
+        "zero recurrent fan-in guard, keep the 197 finished runs, and retrain all "
+        "five arms of seed 22204 from scratch. The guard-removal code commit is "
+        "recorded as fanin_fix_commit in test_run_info.json."
+    ),
+}
+
+
 def collect_execution_deviations(rows: list[dict] | None, hardware: dict | None, exceptions: list | None = None) -> list:
-    out = []
+    out = [dict(CRASH_EXCEPTION_DEVIATION), dict(FANIN_RERUN_DEVIATION)]
     if exceptions:
         for exc in exceptions:
-            out.append({"kind": "exception", "detail": str(exc)})
+            detail = str(exc)
+            if detail == CRASH_EXCEPTION_DEVIATION["detail"]:
+                continue
+            out.append({"kind": "exception", "detail": detail})
     if rows:
         for r in rows:
             diverged = str(r.get("diverged")).lower() in ("true", "1") or r.get("diverged") is True
@@ -3559,6 +3591,130 @@ def disable_test_stage() -> None:
 def test_ckpt_path(arm: str, seed: int) -> str:
     os.makedirs(CKPT, exist_ok=True)
     return os.path.join(CKPT, f"test_{arm}_seed{seed}_budget{CAL_BUDGET}.pt")
+
+
+def test_ckpt_meta_path(ckpt_file: str) -> str:
+    return ckpt_file + ".meta.json"
+
+
+def current_code_commit() -> str:
+    try:
+        import subprocess
+
+        return subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=BASE, text=True
+        ).strip()
+    except Exception:
+        return "unknown"
+
+
+def write_test_ckpt_meta(path: str, arm: str, seed: int, lr: float, wd: float, budget: int) -> None:
+    meta = {
+        "arm": arm,
+        "seed": int(seed),
+        "lr": float(lr),
+        "wd": float(wd),
+        "budget": int(budget),
+        "code_commit": current_code_commit(),
+        "code_sha256_pf_j30": sha256_file(os.path.join(BASE, "src", "pf_j30.py")),
+    }
+    with open(test_ckpt_meta_path(path), "w") as f:
+        json.dump(meta, f, indent=2)
+
+
+def verify_test_checkpoint(path: str, arm: str, seed: int, lr: float, wd: float, budget: int) -> dict:
+    expected = test_ckpt_path(arm, seed)
+    if os.path.abspath(path) != os.path.abspath(expected):
+        raise RuntimeError(f"checkpoint path mismatch: {path} != {expected}")
+    if not os.path.exists(path):
+        raise RuntimeError(f"missing checkpoint {path}")
+    meta_path = test_ckpt_meta_path(path)
+    recorded = {
+        "arm": arm,
+        "seed": int(seed),
+        "lr": float(lr),
+        "wd": float(wd),
+        "budget": int(budget),
+        "code_provenance": "3ac8c16c0787996097abde62c23b2e562633ded6",
+        "sidecar_present": False,
+    }
+    if os.path.exists(meta_path):
+        with open(meta_path) as f:
+            meta = json.load(f)
+        recorded["sidecar_present"] = True
+        recorded["code_provenance"] = meta.get("code_commit")
+        for key, val in (("arm", arm), ("seed", int(seed)), ("budget", int(budget))):
+            if meta.get(key) != val:
+                raise RuntimeError(f"checkpoint metadata mismatch {key}: {meta.get(key)} != {val}")
+        if abs(float(meta.get("lr")) - float(lr)) > 1e-15 or abs(float(meta.get("wd")) - float(wd)) > 1e-15:
+            raise RuntimeError("checkpoint metadata lr/wd mismatch")
+    else:
+        # Legacy checkpoints from code 3ac8c16 store tensors only; identity is the filename.
+        base = os.path.basename(path)
+        if base != f"test_{arm}_seed{int(seed)}_budget{int(budget)}.pt":
+            raise RuntimeError(f"legacy checkpoint filename mismatch: {base}")
+    torch = _require_torch()
+    state = torch.load(path, map_location="cpu", weights_only=True)
+    expected_keys = {"W1", "b1", "W2", "b2", "W3", "b3"} if arm == "B" else {"U", "W", "b", "Wr", "br"}
+    if set(state) != expected_keys:
+        raise RuntimeError(f"checkpoint keys {sorted(state)} != {sorted(expected_keys)}")
+    for key, tensor in state.items():
+        if not torch.isfinite(tensor).all():
+            raise RuntimeError(f"checkpoint {path} has nonfinite {key}")
+    recorded["sha256"] = sha256_file(path)
+    recorded["verified"] = True
+    return recorded
+
+
+def evaluate_loaded_test_checkpoint(arm: str, seed: int, budget: int, lr: float, wd: float, ckpt_file: str) -> dict:
+    torch = _require_torch()
+    torch.manual_seed(0)
+    ensure_seed_cache(seed, max_steps=max(PILOT_BUDGETS))
+    blob = load_train_val_cache(seed)
+    verified = verify_test_checkpoint(ckpt_file, arm, seed, lr, wd, budget)
+    raw, _masks = init_arm_params(seed, arm)
+    params, mask_t, _tensors = torch_params_from_raw(torch, arm, raw)
+    state = torch.load(ckpt_file, map_location="cpu", weights_only=True)
+    for key, value in params.items():
+        value.data.copy_(state[key])
+    if arm != "B":
+        params["W"].data.mul_(mask_t)
+    result = {
+        "ok": True,
+        "diverged": False,
+        "reason": None,
+        "diverge_step": None,
+        "last_loss": None,
+        "seconds": 0.0,
+        "n_params": count_params(arm, raw),
+        "init_rng_id": rng_id(seed, INIT_TAG[arm]),
+        "train_rng_id": rng_id(seed, 6),
+        "val_rng_id": rng_id(seed, val_candidate_tag(seed)),
+        "world_rng_id": rng_id(seed, 12),
+        "heldback_rng_id": rng_id(seed, 14),
+        "mask_rng_id": (
+            rng_id(seed, 2) if arm in ("F", "T") else rng_id(seed, 3) if arm == "S" else None
+        ),
+        "budget": int(budget),
+        "lr": float(lr),
+        "wd": float(wd),
+        "arm": arm,
+        "seed": int(seed),
+        "ckpt": ckpt_file,
+        "resumed_from_checkpoint": True,
+        "checkpoint_verification": verified,
+    }
+    val_metrics = evaluate_split(torch, arm, params, mask_t, blob, "val")
+    train_metrics = evaluate_split(torch, arm, params, mask_t, blob, "train")
+    if val_metrics["nonfinite"] or train_metrics["nonfinite"]:
+        result["ok"] = False
+        result["diverged"] = True
+        result["reason"] = "nonfinite_eval_logits"
+        result.update(_zero_eval_block())
+        return result
+    result.update(_flatten_eval("val", val_metrics))
+    result.update(_flatten_eval("trainfit", train_metrics))
+    return result
 
 
 def load_frozen_calibration() -> dict:
@@ -4049,14 +4205,24 @@ def _test_train_worker(job: dict) -> dict:
     os.environ["OMP_NUM_THREADS"] = "1"
     os.environ["OPENBLAS_NUM_THREADS"] = "1"
     os.environ["MKL_NUM_THREADS"] = "1"
+    seed = int(job["seed"])
+    ckpt = job["ckpt"]
+    if seed != 22204 and os.path.exists(ckpt):
+        result = evaluate_loaded_test_checkpoint(
+            job["arm"], seed, job["budget"], job["lr"], job["wd"], ckpt
+        )
+        result["resume_action"] = "loaded"
+        return result
     result = train_one(
         job["arm"],
         job["seed"],
         job["budget"],
         job["lr"],
         job["wd"],
-        ckpt_file=job["ckpt"],
+        ckpt_file=ckpt,
     )
+    result["resume_action"] = "retrained"
+    result["resumed_from_checkpoint"] = False
     return result
 
 
@@ -4162,8 +4328,15 @@ def run_test_stage(workers: int = 4) -> dict:
         meta["stage"] = "confirmatory_test"
         meta["deviations"] = list(PRE_RUN_DEVIATIONS)
         exec_dev = list(meta.get("execution_deviations") or [])
-        exec_dev.extend(collect_execution_deviations(None, None, [exc]))
+        if not any(e.get("kind") == "exception" and e.get("detail") == CRASH_EXCEPTION_DEVIATION["detail"] for e in exec_dev):
+            exec_dev.insert(0, dict(CRASH_EXCEPTION_DEVIATION))
+        if not any(e.get("kind") == FANIN_RERUN_DEVIATION["kind"] for e in exec_dev):
+            exec_dev.append(dict(FANIN_RERUN_DEVIATION))
+        detail = str(exc)
+        if detail != CRASH_EXCEPTION_DEVIATION["detail"]:
+            exec_dev.append({"kind": "exception", "detail": detail})
         meta["execution_deviations"] = exec_dev
+        meta["fanin_fix_commit"] = current_code_commit()
         with open(path, "w") as f:
             json.dump(_jsonable(meta), f, indent=2)
         raise
@@ -4181,6 +4354,15 @@ def _run_test_stage_body(workers: int = 4) -> dict:
 
     start_utc = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     t_all = time.time()
+
+    pre_rerun_22204 = {}
+    for arm in ("L", "B"):
+        path = test_ckpt_path(arm, 22204)
+        pre_rerun_22204[arm] = {
+            "path": path,
+            "existed": os.path.exists(path),
+            "sha256": sha256_file(path) if os.path.exists(path) else None,
+        }
 
     for seed in TEST_SEEDS:
         print(f"preparing confirmatory train/val data seed={seed} (tag 8; no tag 20 yet)", flush=True)
@@ -4237,6 +4419,30 @@ def _run_test_stage_body(workers: int = 4) -> dict:
 
     if len(train_rows) != len(ARMS) * len(TEST_SEEDS):
         raise RuntimeError(f"expected 200 training rows, got {len(train_rows)}")
+    resume_loaded = [
+        {"arm": r["arm"], "seed": int(r["seed"]), "sha256": (r.get("checkpoint_verification") or {}).get("sha256")}
+        for r in train_rows
+        if r.get("resume_action") == "loaded"
+    ]
+    resume_retrained = [
+        {"arm": r["arm"], "seed": int(r["seed"])}
+        for r in train_rows
+        if r.get("resume_action") == "retrained"
+    ]
+    post_rerun_22204 = {}
+    for arm in ARMS:
+        path = test_ckpt_path(arm, 22204)
+        post_rerun_22204[arm] = sha256_file(path) if os.path.exists(path) else None
+    seed22204_reproduction = {}
+    for arm in ("L", "B"):
+        before = pre_rerun_22204[arm]["sha256"]
+        after = post_rerun_22204.get(arm)
+        seed22204_reproduction[arm] = {
+            "before_sha256": before,
+            "after_sha256": after,
+            "bit_identical": bool(before is not None and after is not None and before == after),
+            "reported_only": True,
+        }
 
     print("generating confirmatory held-out queries with tag 20", flush=True)
     t_h = time.time()
@@ -4349,6 +4555,16 @@ def _run_test_stage_body(workers: int = 4) -> dict:
         "STREAM_BASE": STREAM_BASE,
         "deviations": list(PRE_RUN_DEVIATIONS),
         "execution_deviations": collect_execution_deviations(merged, hardware),
+        "fanin_fix_commit": current_code_commit(),
+        "resume": {
+            "loaded": resume_loaded,
+            "retrained": resume_retrained,
+            "n_loaded": len(resume_loaded),
+            "n_retrained": len(resume_retrained),
+            "seed_22204_pre_rerun_sha256": pre_rerun_22204,
+            "seed_22204_post_rerun_sha256": post_rerun_22204,
+            "seed_22204_L_B_reproduction_reported_only": seed22204_reproduction,
+        },
     }
     with open(os.path.join(RES, "test_run_info.json"), "w") as f:
         json.dump(_jsonable(run_meta), f, indent=2)
