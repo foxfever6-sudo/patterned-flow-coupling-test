@@ -1,0 +1,17 @@
+{
+  "status": "NOT MEASURED",
+  "reason": "Intel RAPL / AMD equivalent counters unavailable",
+  "never_gates": true,
+  "batch": 256,
+  "repeats": 5,
+  "tag22_rng_id": 4630122,
+  "tag22_instantiated": false,
+  "governor": {
+    "attempted": 0,
+    "succeeded": 0,
+    "governors_after": []
+  },
+  "rapl_paths": [],
+  "per_arm": {},
+  "seconds": 0.00040793418884277344
+}

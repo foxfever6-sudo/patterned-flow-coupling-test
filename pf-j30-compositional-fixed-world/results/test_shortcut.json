@@ -1,0 +1,1122 @@
+[
+  {
+    "seed": 22201,
+    "preferred_entity": 0,
+    "correct": 351,
+    "n": 3000,
+    "acc": 0.117,
+    "fallbacks": 2270,
+    "per_depth": {
+      "4": {
+        "correct": 118,
+        "n": 1000,
+        "acc": 0.118
+      },
+      "5": {
+        "correct": 130,
+        "n": 1000,
+        "acc": 0.13
+      },
+      "6": {
+        "correct": 103,
+        "n": 1000,
+        "acc": 0.103
+      }
+    },
+    "shortcut_rng_id": 4630115,
+    "held_query_order_note": "depths 4,5,6 in drawn order",
+    "n_held_queries_listed": 3000
+  },
+  {
+    "seed": 22202,
+    "preferred_entity": 0,
+    "correct": 361,
+    "n": 3000,
+    "acc": 0.12033333333333333,
+    "fallbacks": 2201,
+    "per_depth": {
+      "4": {
+        "correct": 97,
+        "n": 1000,
+        "acc": 0.097
+      },
+      "5": {
+        "correct": 131,
+        "n": 1000,
+        "acc": 0.131
+      },
+      "6": {
+        "correct": 133,
+        "n": 1000,
+        "acc": 0.133
+      }
+    },
+    "shortcut_rng_id": 4630215,
+    "held_query_order_note": "depths 4,5,6 in drawn order",
+    "n_held_queries_listed": 3000
+  },
+  {
+    "seed": 22203,
+    "preferred_entity": 0,
+    "correct": 369,
+    "n": 3000,
+    "acc": 0.123,
+    "fallbacks": 2343,
+    "per_depth": {
+      "4": {
+        "correct": 125,
+        "n": 1000,
+        "acc": 0.125
+      },
+      "5": {
+        "correct": 126,
+        "n": 1000,
+        "acc": 0.126
+      },
+      "6": {
+        "correct": 118,
+        "n": 1000,
+        "acc": 0.118
+      }
+    },
+    "shortcut_rng_id": 4630315,
+    "held_query_order_note": "depths 4,5,6 in drawn order",
+    "n_held_queries_listed": 3000
+  },
+  {
+    "seed": 22204,
+    "preferred_entity": 0,
+    "correct": 380,
+    "n": 3000,
+    "acc": 0.12666666666666668,
+    "fallbacks": 2204,
+    "per_depth": {
+      "4": {
+        "correct": 124,
+        "n": 1000,
+        "acc": 0.124
+      },
+      "5": {
+        "correct": 127,
+        "n": 1000,
+        "acc": 0.127
+      },
+      "6": {
+        "correct": 129,
+        "n": 1000,
+        "acc": 0.129
+      }
+    },
+    "shortcut_rng_id": 4630415,
+    "held_query_order_note": "depths 4,5,6 in drawn order",
+    "n_held_queries_listed": 3000
+  },
+  {
+    "seed": 22205,
+    "preferred_entity": 0,
+    "correct": 389,
+    "n": 3000,
+    "acc": 0.12966666666666668,
+    "fallbacks": 2312,
+    "per_depth": {
+      "4": {
+        "correct": 121,
+        "n": 1000,
+        "acc": 0.121
+      },
+      "5": {
+        "correct": 133,
+        "n": 1000,
+        "acc": 0.133
+      },
+      "6": {
+        "correct": 135,
+        "n": 1000,
+        "acc": 0.135
+      }
+    },
+    "shortcut_rng_id": 4630515,
+    "held_query_order_note": "depths 4,5,6 in drawn order",
+    "n_held_queries_listed": 3000
+  },
+  {
+    "seed": 22206,
+    "preferred_entity": 0,
+    "correct": 370,
+    "n": 3000,
+    "acc": 0.12333333333333334,
+    "fallbacks": 2308,
+    "per_depth": {
+      "4": {
+        "correct": 125,
+        "n": 1000,
+        "acc": 0.125
+      },
+      "5": {
+        "correct": 118,
+        "n": 1000,
+        "acc": 0.118
+      },
+      "6": {
+        "correct": 127,
+        "n": 1000,
+        "acc": 0.127
+      }
+    },
+    "shortcut_rng_id": 4630615,
+    "held_query_order_note": "depths 4,5,6 in drawn order",
+    "n_held_queries_listed": 3000
+  },
+  {
+    "seed": 22207,
+    "preferred_entity": 0,
+    "correct": 360,
+    "n": 3000,
+    "acc": 0.12,
+    "fallbacks": 2329,
+    "per_depth": {
+      "4": {
+        "correct": 119,
+        "n": 1000,
+        "acc": 0.119
+      },
+      "5": {
+        "correct": 106,
+        "n": 1000,
+        "acc": 0.106
+      },
+      "6": {
+        "correct": 135,
+        "n": 1000,
+        "acc": 0.135
+      }
+    },
+    "shortcut_rng_id": 4630715,
+    "held_query_order_note": "depths 4,5,6 in drawn order",
+    "n_held_queries_listed": 3000
+  },
+  {
+    "seed": 22208,
+    "preferred_entity": 0,
+    "correct": 407,
+    "n": 3000,
+    "acc": 0.13566666666666666,
+    "fallbacks": 2349,
+    "per_depth": {
+      "4": {
+        "correct": 144,
+        "n": 1000,
+        "acc": 0.144
+      },
+      "5": {
+        "correct": 138,
+        "n": 1000,
+        "acc": 0.138
+      },
+      "6": {
+        "correct": 125,
+        "n": 1000,
+        "acc": 0.125
+      }
+    },
+    "shortcut_rng_id": 4630815,
+    "held_query_order_note": "depths 4,5,6 in drawn order",
+    "n_held_queries_listed": 3000
+  },
+  {
+    "seed": 22209,
+    "preferred_entity": 0,
+    "correct": 389,
+    "n": 3000,
+    "acc": 0.12966666666666668,
+    "fallbacks": 2320,
+    "per_depth": {
+      "4": {
+        "correct": 132,
+        "n": 1000,
+        "acc": 0.132
+      },
+      "5": {
+        "correct": 125,
+        "n": 1000,
+        "acc": 0.125
+      },
+      "6": {
+        "correct": 132,
+        "n": 1000,
+        "acc": 0.132
+      }
+    },
+    "shortcut_rng_id": 4630915,
+    "held_query_order_note": "depths 4,5,6 in drawn order",
+    "n_held_queries_listed": 3000
+  },
+  {
+    "seed": 22210,
+    "preferred_entity": 0,
+    "correct": 363,
+    "n": 3000,
+    "acc": 0.121,
+    "fallbacks": 2241,
+    "per_depth": {
+      "4": {
+        "correct": 115,
+        "n": 1000,
+        "acc": 0.115
+      },
+      "5": {
+        "correct": 140,
+        "n": 1000,
+        "acc": 0.14
+      },
+      "6": {
+        "correct": 108,
+        "n": 1000,
+        "acc": 0.108
+      }
+    },
+    "shortcut_rng_id": 4631015,
+    "held_query_order_note": "depths 4,5,6 in drawn order",
+    "n_held_queries_listed": 3000
+  },
+  {
+    "seed": 22211,
+    "preferred_entity": 0,
+    "correct": 388,
+    "n": 3000,
+    "acc": 0.12933333333333333,
+    "fallbacks": 2355,
+    "per_depth": {
+      "4": {
+        "correct": 123,
+        "n": 1000,
+        "acc": 0.123
+      },
+      "5": {
+        "correct": 141,
+        "n": 1000,
+        "acc": 0.141
+      },
+      "6": {
+        "correct": 124,
+        "n": 1000,
+        "acc": 0.124
+      }
+    },
+    "shortcut_rng_id": 4631115,
+    "held_query_order_note": "depths 4,5,6 in drawn order",
+    "n_held_queries_listed": 3000
+  },
+  {
+    "seed": 22212,
+    "preferred_entity": 0,
+    "correct": 356,
+    "n": 3000,
+    "acc": 0.11866666666666667,
+    "fallbacks": 2223,
+    "per_depth": {
+      "4": {
+        "correct": 116,
+        "n": 1000,
+        "acc": 0.116
+      },
+      "5": {
+        "correct": 121,
+        "n": 1000,
+        "acc": 0.121
+      },
+      "6": {
+        "correct": 119,
+        "n": 1000,
+        "acc": 0.119
+      }
+    },
+    "shortcut_rng_id": 4631215,
+    "held_query_order_note": "depths 4,5,6 in drawn order",
+    "n_held_queries_listed": 3000
+  },
+  {
+    "seed": 22213,
+    "preferred_entity": 0,
+    "correct": 356,
+    "n": 3000,
+    "acc": 0.11866666666666667,
+    "fallbacks": 2263,
+    "per_depth": {
+      "4": {
+        "correct": 115,
+        "n": 1000,
+        "acc": 0.115
+      },
+      "5": {
+        "correct": 120,
+        "n": 1000,
+        "acc": 0.12
+      },
+      "6": {
+        "correct": 121,
+        "n": 1000,
+        "acc": 0.121
+      }
+    },
+    "shortcut_rng_id": 4631315,
+    "held_query_order_note": "depths 4,5,6 in drawn order",
+    "n_held_queries_listed": 3000
+  },
+  {
+    "seed": 22214,
+    "preferred_entity": 0,
+    "correct": 388,
+    "n": 3000,
+    "acc": 0.12933333333333333,
+    "fallbacks": 2226,
+    "per_depth": {
+      "4": {
+        "correct": 135,
+        "n": 1000,
+        "acc": 0.135
+      },
+      "5": {
+        "correct": 117,
+        "n": 1000,
+        "acc": 0.117
+      },
+      "6": {
+        "correct": 136,
+        "n": 1000,
+        "acc": 0.136
+      }
+    },
+    "shortcut_rng_id": 4631415,
+    "held_query_order_note": "depths 4,5,6 in drawn order",
+    "n_held_queries_listed": 3000
+  },
+  {
+    "seed": 22215,
+    "preferred_entity": 0,
+    "correct": 350,
+    "n": 3000,
+    "acc": 0.11666666666666667,
+    "fallbacks": 2176,
+    "per_depth": {
+      "4": {
+        "correct": 109,
+        "n": 1000,
+        "acc": 0.109
+      },
+      "5": {
+        "correct": 129,
+        "n": 1000,
+        "acc": 0.129
+      },
+      "6": {
+        "correct": 112,
+        "n": 1000,
+        "acc": 0.112
+      }
+    },
+    "shortcut_rng_id": 4631515,
+    "held_query_order_note": "depths 4,5,6 in drawn order",
+    "n_held_queries_listed": 3000
+  },
+  {
+    "seed": 22216,
+    "preferred_entity": 0,
+    "correct": 370,
+    "n": 3000,
+    "acc": 0.12333333333333334,
+    "fallbacks": 2188,
+    "per_depth": {
+      "4": {
+        "correct": 127,
+        "n": 1000,
+        "acc": 0.127
+      },
+      "5": {
+        "correct": 124,
+        "n": 1000,
+        "acc": 0.124
+      },
+      "6": {
+        "correct": 119,
+        "n": 1000,
+        "acc": 0.119
+      }
+    },
+    "shortcut_rng_id": 4631615,
+    "held_query_order_note": "depths 4,5,6 in drawn order",
+    "n_held_queries_listed": 3000
+  },
+  {
+    "seed": 22217,
+    "preferred_entity": 0,
+    "correct": 356,
+    "n": 3000,
+    "acc": 0.11866666666666667,
+    "fallbacks": 2245,
+    "per_depth": {
+      "4": {
+        "correct": 116,
+        "n": 1000,
+        "acc": 0.116
+      },
+      "5": {
+        "correct": 128,
+        "n": 1000,
+        "acc": 0.128
+      },
+      "6": {
+        "correct": 112,
+        "n": 1000,
+        "acc": 0.112
+      }
+    },
+    "shortcut_rng_id": 4631715,
+    "held_query_order_note": "depths 4,5,6 in drawn order",
+    "n_held_queries_listed": 3000
+  },
+  {
+    "seed": 22218,
+    "preferred_entity": 0,
+    "correct": 339,
+    "n": 3000,
+    "acc": 0.113,
+    "fallbacks": 2200,
+    "per_depth": {
+      "4": {
+        "correct": 123,
+        "n": 1000,
+        "acc": 0.123
+      },
+      "5": {
+        "correct": 99,
+        "n": 1000,
+        "acc": 0.099
+      },
+      "6": {
+        "correct": 117,
+        "n": 1000,
+        "acc": 0.117
+      }
+    },
+    "shortcut_rng_id": 4631815,
+    "held_query_order_note": "depths 4,5,6 in drawn order",
+    "n_held_queries_listed": 3000
+  },
+  {
+    "seed": 22219,
+    "preferred_entity": 0,
+    "correct": 378,
+    "n": 3000,
+    "acc": 0.126,
+    "fallbacks": 2235,
+    "per_depth": {
+      "4": {
+        "correct": 133,
+        "n": 1000,
+        "acc": 0.133
+      },
+      "5": {
+        "correct": 132,
+        "n": 1000,
+        "acc": 0.132
+      },
+      "6": {
+        "correct": 113,
+        "n": 1000,
+        "acc": 0.113
+      }
+    },
+    "shortcut_rng_id": 4631915,
+    "held_query_order_note": "depths 4,5,6 in drawn order",
+    "n_held_queries_listed": 3000
+  },
+  {
+    "seed": 22220,
+    "preferred_entity": 0,
+    "correct": 359,
+    "n": 3000,
+    "acc": 0.11966666666666667,
+    "fallbacks": 2198,
+    "per_depth": {
+      "4": {
+        "correct": 117,
+        "n": 1000,
+        "acc": 0.117
+      },
+      "5": {
+        "correct": 117,
+        "n": 1000,
+        "acc": 0.117
+      },
+      "6": {
+        "correct": 125,
+        "n": 1000,
+        "acc": 0.125
+      }
+    },
+    "shortcut_rng_id": 4632015,
+    "held_query_order_note": "depths 4,5,6 in drawn order",
+    "n_held_queries_listed": 3000
+  },
+  {
+    "seed": 22221,
+    "preferred_entity": 0,
+    "correct": 360,
+    "n": 3000,
+    "acc": 0.12,
+    "fallbacks": 2207,
+    "per_depth": {
+      "4": {
+        "correct": 111,
+        "n": 1000,
+        "acc": 0.111
+      },
+      "5": {
+        "correct": 126,
+        "n": 1000,
+        "acc": 0.126
+      },
+      "6": {
+        "correct": 123,
+        "n": 1000,
+        "acc": 0.123
+      }
+    },
+    "shortcut_rng_id": 4632115,
+    "held_query_order_note": "depths 4,5,6 in drawn order",
+    "n_held_queries_listed": 3000
+  },
+  {
+    "seed": 22222,
+    "preferred_entity": 0,
+    "correct": 380,
+    "n": 3000,
+    "acc": 0.12666666666666668,
+    "fallbacks": 2283,
+    "per_depth": {
+      "4": {
+        "correct": 128,
+        "n": 1000,
+        "acc": 0.128
+      },
+      "5": {
+        "correct": 126,
+        "n": 1000,
+        "acc": 0.126
+      },
+      "6": {
+        "correct": 126,
+        "n": 1000,
+        "acc": 0.126
+      }
+    },
+    "shortcut_rng_id": 4632215,
+    "held_query_order_note": "depths 4,5,6 in drawn order",
+    "n_held_queries_listed": 3000
+  },
+  {
+    "seed": 22223,
+    "preferred_entity": 0,
+    "correct": 346,
+    "n": 3000,
+    "acc": 0.11533333333333333,
+    "fallbacks": 2211,
+    "per_depth": {
+      "4": {
+        "correct": 111,
+        "n": 1000,
+        "acc": 0.111
+      },
+      "5": {
+        "correct": 126,
+        "n": 1000,
+        "acc": 0.126
+      },
+      "6": {
+        "correct": 109,
+        "n": 1000,
+        "acc": 0.109
+      }
+    },
+    "shortcut_rng_id": 4632315,
+    "held_query_order_note": "depths 4,5,6 in drawn order",
+    "n_held_queries_listed": 3000
+  },
+  {
+    "seed": 22224,
+    "preferred_entity": 0,
+    "correct": 380,
+    "n": 3000,
+    "acc": 0.12666666666666668,
+    "fallbacks": 2332,
+    "per_depth": {
+      "4": {
+        "correct": 115,
+        "n": 1000,
+        "acc": 0.115
+      },
+      "5": {
+        "correct": 131,
+        "n": 1000,
+        "acc": 0.131
+      },
+      "6": {
+        "correct": 134,
+        "n": 1000,
+        "acc": 0.134
+      }
+    },
+    "shortcut_rng_id": 4632415,
+    "held_query_order_note": "depths 4,5,6 in drawn order",
+    "n_held_queries_listed": 3000
+  },
+  {
+    "seed": 22225,
+    "preferred_entity": 0,
+    "correct": 385,
+    "n": 3000,
+    "acc": 0.12833333333333333,
+    "fallbacks": 2197,
+    "per_depth": {
+      "4": {
+        "correct": 140,
+        "n": 1000,
+        "acc": 0.14
+      },
+      "5": {
+        "correct": 121,
+        "n": 1000,
+        "acc": 0.121
+      },
+      "6": {
+        "correct": 124,
+        "n": 1000,
+        "acc": 0.124
+      }
+    },
+    "shortcut_rng_id": 4632515,
+    "held_query_order_note": "depths 4,5,6 in drawn order",
+    "n_held_queries_listed": 3000
+  },
+  {
+    "seed": 22226,
+    "preferred_entity": 0,
+    "correct": 399,
+    "n": 3000,
+    "acc": 0.133,
+    "fallbacks": 2227,
+    "per_depth": {
+      "4": {
+        "correct": 128,
+        "n": 1000,
+        "acc": 0.128
+      },
+      "5": {
+        "correct": 122,
+        "n": 1000,
+        "acc": 0.122
+      },
+      "6": {
+        "correct": 149,
+        "n": 1000,
+        "acc": 0.149
+      }
+    },
+    "shortcut_rng_id": 4632615,
+    "held_query_order_note": "depths 4,5,6 in drawn order",
+    "n_held_queries_listed": 3000
+  },
+  {
+    "seed": 22227,
+    "preferred_entity": 0,
+    "correct": 370,
+    "n": 3000,
+    "acc": 0.12333333333333334,
+    "fallbacks": 2227,
+    "per_depth": {
+      "4": {
+        "correct": 121,
+        "n": 1000,
+        "acc": 0.121
+      },
+      "5": {
+        "correct": 127,
+        "n": 1000,
+        "acc": 0.127
+      },
+      "6": {
+        "correct": 122,
+        "n": 1000,
+        "acc": 0.122
+      }
+    },
+    "shortcut_rng_id": 4632715,
+    "held_query_order_note": "depths 4,5,6 in drawn order",
+    "n_held_queries_listed": 3000
+  },
+  {
+    "seed": 22228,
+    "preferred_entity": 0,
+    "correct": 376,
+    "n": 3000,
+    "acc": 0.12533333333333332,
+    "fallbacks": 2287,
+    "per_depth": {
+      "4": {
+        "correct": 129,
+        "n": 1000,
+        "acc": 0.129
+      },
+      "5": {
+        "correct": 126,
+        "n": 1000,
+        "acc": 0.126
+      },
+      "6": {
+        "correct": 121,
+        "n": 1000,
+        "acc": 0.121
+      }
+    },
+    "shortcut_rng_id": 4632815,
+    "held_query_order_note": "depths 4,5,6 in drawn order",
+    "n_held_queries_listed": 3000
+  },
+  {
+    "seed": 22229,
+    "preferred_entity": 0,
+    "correct": 369,
+    "n": 3000,
+    "acc": 0.123,
+    "fallbacks": 2313,
+    "per_depth": {
+      "4": {
+        "correct": 116,
+        "n": 1000,
+        "acc": 0.116
+      },
+      "5": {
+        "correct": 127,
+        "n": 1000,
+        "acc": 0.127
+      },
+      "6": {
+        "correct": 126,
+        "n": 1000,
+        "acc": 0.126
+      }
+    },
+    "shortcut_rng_id": 4632915,
+    "held_query_order_note": "depths 4,5,6 in drawn order",
+    "n_held_queries_listed": 3000
+  },
+  {
+    "seed": 22230,
+    "preferred_entity": 0,
+    "correct": 382,
+    "n": 3000,
+    "acc": 0.12733333333333333,
+    "fallbacks": 2324,
+    "per_depth": {
+      "4": {
+        "correct": 146,
+        "n": 1000,
+        "acc": 0.146
+      },
+      "5": {
+        "correct": 115,
+        "n": 1000,
+        "acc": 0.115
+      },
+      "6": {
+        "correct": 121,
+        "n": 1000,
+        "acc": 0.121
+      }
+    },
+    "shortcut_rng_id": 4633015,
+    "held_query_order_note": "depths 4,5,6 in drawn order",
+    "n_held_queries_listed": 3000
+  },
+  {
+    "seed": 22231,
+    "preferred_entity": 0,
+    "correct": 407,
+    "n": 3000,
+    "acc": 0.13566666666666666,
+    "fallbacks": 2337,
+    "per_depth": {
+      "4": {
+        "correct": 139,
+        "n": 1000,
+        "acc": 0.139
+      },
+      "5": {
+        "correct": 125,
+        "n": 1000,
+        "acc": 0.125
+      },
+      "6": {
+        "correct": 143,
+        "n": 1000,
+        "acc": 0.143
+      }
+    },
+    "shortcut_rng_id": 4633115,
+    "held_query_order_note": "depths 4,5,6 in drawn order",
+    "n_held_queries_listed": 3000
+  },
+  {
+    "seed": 22232,
+    "preferred_entity": 0,
+    "correct": 361,
+    "n": 3000,
+    "acc": 0.12033333333333333,
+    "fallbacks": 2191,
+    "per_depth": {
+      "4": {
+        "correct": 121,
+        "n": 1000,
+        "acc": 0.121
+      },
+      "5": {
+        "correct": 118,
+        "n": 1000,
+        "acc": 0.118
+      },
+      "6": {
+        "correct": 122,
+        "n": 1000,
+        "acc": 0.122
+      }
+    },
+    "shortcut_rng_id": 4633215,
+    "held_query_order_note": "depths 4,5,6 in drawn order",
+    "n_held_queries_listed": 3000
+  },
+  {
+    "seed": 22233,
+    "preferred_entity": 0,
+    "correct": 349,
+    "n": 3000,
+    "acc": 0.11633333333333333,
+    "fallbacks": 2217,
+    "per_depth": {
+      "4": {
+        "correct": 104,
+        "n": 1000,
+        "acc": 0.104
+      },
+      "5": {
+        "correct": 120,
+        "n": 1000,
+        "acc": 0.12
+      },
+      "6": {
+        "correct": 125,
+        "n": 1000,
+        "acc": 0.125
+      }
+    },
+    "shortcut_rng_id": 4633315,
+    "held_query_order_note": "depths 4,5,6 in drawn order",
+    "n_held_queries_listed": 3000
+  },
+  {
+    "seed": 22234,
+    "preferred_entity": 0,
+    "correct": 370,
+    "n": 3000,
+    "acc": 0.12333333333333334,
+    "fallbacks": 2253,
+    "per_depth": {
+      "4": {
+        "correct": 145,
+        "n": 1000,
+        "acc": 0.145
+      },
+      "5": {
+        "correct": 123,
+        "n": 1000,
+        "acc": 0.123
+      },
+      "6": {
+        "correct": 102,
+        "n": 1000,
+        "acc": 0.102
+      }
+    },
+    "shortcut_rng_id": 4633415,
+    "held_query_order_note": "depths 4,5,6 in drawn order",
+    "n_held_queries_listed": 3000
+  },
+  {
+    "seed": 22235,
+    "preferred_entity": 0,
+    "correct": 410,
+    "n": 3000,
+    "acc": 0.13666666666666666,
+    "fallbacks": 2253,
+    "per_depth": {
+      "4": {
+        "correct": 130,
+        "n": 1000,
+        "acc": 0.13
+      },
+      "5": {
+        "correct": 131,
+        "n": 1000,
+        "acc": 0.131
+      },
+      "6": {
+        "correct": 149,
+        "n": 1000,
+        "acc": 0.149
+      }
+    },
+    "shortcut_rng_id": 4633515,
+    "held_query_order_note": "depths 4,5,6 in drawn order",
+    "n_held_queries_listed": 3000
+  },
+  {
+    "seed": 22236,
+    "preferred_entity": 0,
+    "correct": 399,
+    "n": 3000,
+    "acc": 0.133,
+    "fallbacks": 2231,
+    "per_depth": {
+      "4": {
+        "correct": 128,
+        "n": 1000,
+        "acc": 0.128
+      },
+      "5": {
+        "correct": 142,
+        "n": 1000,
+        "acc": 0.142
+      },
+      "6": {
+        "correct": 129,
+        "n": 1000,
+        "acc": 0.129
+      }
+    },
+    "shortcut_rng_id": 4633615,
+    "held_query_order_note": "depths 4,5,6 in drawn order",
+    "n_held_queries_listed": 3000
+  },
+  {
+    "seed": 22237,
+    "preferred_entity": 0,
+    "correct": 385,
+    "n": 3000,
+    "acc": 0.12833333333333333,
+    "fallbacks": 2216,
+    "per_depth": {
+      "4": {
+        "correct": 136,
+        "n": 1000,
+        "acc": 0.136
+      },
+      "5": {
+        "correct": 116,
+        "n": 1000,
+        "acc": 0.116
+      },
+      "6": {
+        "correct": 133,
+        "n": 1000,
+        "acc": 0.133
+      }
+    },
+    "shortcut_rng_id": 4633715,
+    "held_query_order_note": "depths 4,5,6 in drawn order",
+    "n_held_queries_listed": 3000
+  },
+  {
+    "seed": 22238,
+    "preferred_entity": 0,
+    "correct": 359,
+    "n": 3000,
+    "acc": 0.11966666666666667,
+    "fallbacks": 2209,
+    "per_depth": {
+      "4": {
+        "correct": 125,
+        "n": 1000,
+        "acc": 0.125
+      },
+      "5": {
+        "correct": 119,
+        "n": 1000,
+        "acc": 0.119
+      },
+      "6": {
+        "correct": 115,
+        "n": 1000,
+        "acc": 0.115
+      }
+    },
+    "shortcut_rng_id": 4633815,
+    "held_query_order_note": "depths 4,5,6 in drawn order",
+    "n_held_queries_listed": 3000
+  },
+  {
+    "seed": 22239,
+    "preferred_entity": 0,
+    "correct": 384,
+    "n": 3000,
+    "acc": 0.128,
+    "fallbacks": 2268,
+    "per_depth": {
+      "4": {
+        "correct": 110,
+        "n": 1000,
+        "acc": 0.11
+      },
+      "5": {
+        "correct": 161,
+        "n": 1000,
+        "acc": 0.161
+      },
+      "6": {
+        "correct": 113,
+        "n": 1000,
+        "acc": 0.113
+      }
+    },
+    "shortcut_rng_id": 4633915,
+    "held_query_order_note": "depths 4,5,6 in drawn order",
+    "n_held_queries_listed": 3000
+  },
+  {
+    "seed": 22240,
+    "preferred_entity": 0,
+    "correct": 360,
+    "n": 3000,
+    "acc": 0.12,
+    "fallbacks": 2155,
+    "per_depth": {
+      "4": {
+        "correct": 119,
+        "n": 1000,
+        "acc": 0.119
+      },
+      "5": {
+        "correct": 119,
+        "n": 1000,
+        "acc": 0.119
+      },
+      "6": {
+        "correct": 122,
+        "n": 1000,
+        "acc": 0.122
+      }
+    },
+    "shortcut_rng_id": 4634015,
+    "held_query_order_note": "depths 4,5,6 in drawn order",
+    "n_held_queries_listed": 3000
+  }
+]
