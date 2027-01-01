@@ -14,7 +14,7 @@
 - `results/pilot_heldout_floor.csv` — Step 2 floor-check scores at the selected budget.
 - `results/pilot_diagnostics.json` — per-run `D2`/`D3` and per-seed `D5`/`D6`.
 - `results/pilot.json` / `results/summary.json` — bars, selected budget, floor-check status, diagnostics, RNG IDs.
-- `results/run_info.json` — run metadata; `"deviations": []`.
+- `results/run_info.json` — run metadata; `"deviations": []`. The README deviation disclosure supersedes the empty list recorded at pilot time.
 - `results/seed22001_invariants.json` — pilot-seed structural self-check.
 
 ## How to run (pilot only)
@@ -122,4 +122,4 @@ Before the frozen pilot budgets, seed `22001` was used for implementation checks
 
 ## DEVIATIONS
 
-None.
+Deviation disclosure: Before the PF-J30 code commit (e9e334f), five short pre-commit check runs were executed on pilot seed 22001: conditions F, T, and B for 3 steps each, and conditions F and B for 400 steps each. These runs were code checks only; they were not used for tuning, budget selection, protocol changes, or any pilot decision, and nothing was changed in response to them. No calibration or test seeds were involved.
