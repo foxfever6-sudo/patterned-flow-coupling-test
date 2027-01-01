@@ -1,0 +1,57 @@
+{
+  "protocol_commit": "2b2f109a8838f7190a05dd2ef8fe81bba3f0df9f",
+  "protocol_blob": "87eea1df6b62df89ecec8ec017dc993561df94db",
+  "protocol_sha256": "9c0a3ac498fa79728f5c42640eab748bd263977d26eb613d1cfa0b6bf6f6bf6f",
+  "pf_j30_source_commit": "807089b9d96d8098274941a64d6f57015a7dc98b",
+  "stage": "learnability_pilot",
+  "pilot_outcome": "FAIL",
+  "selected_budget": 10000,
+  "stop_reason": "held-out floor check failed at the selected budget; redesign required",
+  "floor_check_ran": true,
+  "floor_check_outcome": "FAIL",
+  "tag13_generated": true,
+  "tag20_touched": false,
+  "calibration_seeds_touched": false,
+  "test_seeds_touched": false,
+  "pilot_seeds": [
+    23001,
+    23002,
+    23003,
+    23004,
+    23005
+  ],
+  "calibration_seeds_status": "reserved/unused",
+  "test_seeds_status": "reserved/unused",
+  "lr": 0.001,
+  "wd": 0.0001,
+  "budgets": [
+    10000,
+    25000,
+    50000
+  ],
+  "n_train_runs": 75,
+  "n_nonfinite_runs": 0,
+  "execution_deviations": [
+    "Pre-pilot static self-check (before commit 1): `--stage static-masks` built F_dir/L_sym/L_ring/S/F_mod masks for pilot seeds 23001-23005, verified nnz=3072, k_in=k_out=12 on primary arms, L_sym/L_ring symmetry, no primary self-loops, and params=20768. That check instantiated tag-2 (F_mod mask), tag-3 (S rewiring) and tag-5 (synthetic zero-fan-in F_mod init) streams on those pilot seeds. A separate in-process section check rebuilt the deterministic masks, refused calibration/test seeds and reserved tags via assert_seed_allowed (no RNG), and evaluated Step 1 gate logic on synthetic accuracies. No worlds, queries, tag 13, training runs, calibration seeds or test seeds were generated. These checks were not used for budget selection."
+  ],
+  "started_utc": "2027-01-01T22:58:16Z",
+  "ended_utc": "2027-01-01T23:34:35Z",
+  "wall_clock_training_s": 2165.955476999283,
+  "wall_clock_floor_check_s": 1.082521677017212,
+  "wall_clock_diagnostics_s": 7.498948574066162,
+  "wall_clock_stage_s": 2179.174446582794,
+  "workers": 4,
+  "STREAM_BASE": 2510000,
+  "status_qualification": "Exploratory and non-conformant: code and pilot only, with no human auditor (pre-code and code audits were AI-only). Not a conformant pre-registered confirmatory study at this stage.",
+  "library_versions": {
+    "python": "3.12.3",
+    "numpy": "1.26.4",
+    "torch": "2.5.1+cpu"
+  },
+  "code_sha256": {
+    "src/pf_j31.py": "5ac9a749502728fcffccbcbe98fd6b0c06334d9195a3fe01aa9473138323a433",
+    "src/analyze.py": "1c10fa0d5b9255e1742f2f043921e509071fd6fe3ddeea2109e4c38e7596e020",
+    "PROTOCOL.md": "9c0a3ac498fa79728f5c42640eab748bd263977d26eb613d1cfa0b6bf6f6bf6f"
+  },
+  "standalone_analysis_ran": true
+}

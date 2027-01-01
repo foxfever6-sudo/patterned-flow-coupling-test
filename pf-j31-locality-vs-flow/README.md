@@ -1,12 +1,12 @@
 # PF-J31 — Disentangling Organised Flow from Local Wiring in Compositional Fixed-World Sequential Reasoning
 
-**Status:** Code implemented against frozen `PROTOCOL.md` (revision 1, SHA-256 `9c0a3ac498fa79728f5c42640eab748bd263977d26eb613d1cfa0b6bf6f6bf6f`, commit `2b2f109a8838f7190a05dd2ef8fe81bba3f0df9f`). Jessica Fox approved **learnability pilot only** (seeds `23001–23005`). The pilot has not yet been run. Calibration seeds `23101–23110` and test seeds `23201–23250` remain sealed and unused. Tag `13` has not been instantiated. Tag `20` is not instantiated. The calibration and test stages are hard-disabled. Exploratory and non-conformant: code and pilot only, with no human auditor (pre-code and code audits were AI-only). Not a conformant pre-registered confirmatory study at this stage.
+**Status:** Learnability pilot complete — **PILOT FAIL**. Step 1 selected budget `10,000`. Step 2 failed: all four primary arms scored `< 0.20` pooled on tag-`13` held-out depths `4–6`. PF-J31 stops for redesign. Calibration seeds `23101–23110` and test seeds `23201–23250` remain sealed and unused. Tag `20` was not instantiated. Exploratory and non-conformant: code and pilot only, with no human auditor (pre-code and code audits were AI-only). Not a conformant pre-registered confirmatory study at this stage.
 
 ## Status qualification
 
 Exploratory and non-conformant: code and pilot only, with no human auditor (pre-code and code audits were AI-only). Not a conformant pre-registered confirmatory study at this stage.
 
-`PROTOCOL.md` and `SEED_CHECK.md` are unmodified.
+`PROTOCOL.md` and `SEED_CHECK.md` are unmodified. Code commit `6260184386017925bf27b35c3cbba02361de1a2c`.
 
 ## Purpose
 
@@ -26,9 +26,9 @@ All five arms have exact `20,768` parameters and identical counted inference MAC
 ## Reserved Fresh Seeds
 
 - **`STREAM_BASE`:** `2510000` (RNG envelope `4,810,101 .. 4,835,099`).
-- **Pilot (`5` seeds):** `23001–23005` (approved for this learnability pilot).
-- **Calibration (`10` seeds):** `23101–23110` (sealed).
-- **Confirmatory test (`n = 50` seeds):** `23201–23250` (sealed).
+- **Pilot (`5` seeds):** `23001–23005` (used for this learnability pilot only).
+- **Calibration (`10` seeds):** `23101–23110` (sealed, unused).
+- **Confirmatory test (`n = 50` seeds):** `23201–23250` (sealed, unused).
 
 ## Contents
 
@@ -36,6 +36,14 @@ All five arms have exact `20,768` parameters and identical counted inference MAC
 - `SEED_CHECK.md` — Seed and `STREAM_BASE` collision check. Unmodified.
 - `src/pf_j31.py` — world, sequential encoding, five recurrent arms, matching, seed/tag firewall, firewalled diagnostics `D1–D6`, and the Section 3 pilot runner. Carried-over task/world/training/readout conventions are copied from `pf-j30-compositional-fixed-world/src/pf_j30.py` at commit `807089b9d96d8098274941a64d6f57015a7dc98b`.
 - `src/analyze.py` — standalone pure-read pilot analysis. It does not import `pf_j31.py`.
+- `results/pilot_scores.csv` — every pilot training run (`3` budgets × `5` arms × `5` seeds).
+- `results/pilot_pooled.csv` — pooled `val_d3_sys`, `train_d1`, and training-fit numbers.
+- `results/pilot_val_per_seed.csv` — per-seed `val_d3_sys` and `train_d1` accuracy.
+- `results/pilot_heldout_floor.csv` — Step 2 floor-check scores at the selected budget.
+- `results/pilot_diagnostics.json` — per-run `D2`/`D3` and per-seed `D5`/`D6`.
+- `results/pilot_summary.json` / `results/pilot.json` / `results/summary.json` — bars, selected budget, floor-check status, diagnostics, RNG IDs, status qualification.
+- `results/pilot_run_info.json` — run metadata, wall clock, deviations, status qualification.
+- `results/seed23001_invariants.json` — pilot-seed structural self-check.
 
 ## How to run (pilot only)
 
@@ -46,7 +54,7 @@ python3 pf-j31-locality-vs-flow/src/pf_j31.py --stage pilot --workers 4
 python3 pf-j31-locality-vs-flow/src/analyze.py
 ```
 
-`--stage calibrate` and `--stage test` raise and exit. Calibration/test seeds and tags `8`, `15`, `20`, `21` and `22` raise if an RNG is constructed. Tag `13` raises until Step 1 selects a budget.
+`--stage calibrate` and `--stage test` raise and exit. Calibration/test seeds and tags `8`, `15`, `20`, `21` and `22` raise if an RNG is constructed. Tag `13` raises until Step 1 selects a budget. The standalone analysis was run once after the pilot completed.
 
 ## Implementation conventions
 
@@ -80,10 +88,55 @@ These readings fill protocol under-specification. They do not change a frozen nu
 
 Before commit 1, `--stage static-masks` built masks for pilot seeds `23001–23005` and checked `nnz = 3,072`, `k_in = k_out = 12` on the four primary arms, `L_sym`/`L_ring` symmetry, no primary-arm self-loops, and `20,768` parameters. A section-by-section in-process check confirmed the RNG formula, seed lists, firewall refusals (via `assert_seed_allowed`, no RNG), MAC counts, and Step 1 gate logic on synthetic accuracies. No trial training runs were executed. Tag `13` was not instantiated. Calibration and test seeds were not touched.
 
+## Learnability pilot (seeds 23001–23005 only)
+
+Fixed setting: `lr = 1e-3`, `wd = 1e-4`, batch `128`. Three separate trainings per arm per seed. Pooled `val_d3_sys` is over `5 × 512 = 2,560` queries. `F_mod` is reported only.
+
+| Budget | `F_dir` val | `L_sym` val | `L_ring` val | `S` val | `F_mod` val (reported only) | bar (a) ≥0.50 any primary | bar (b) each primary ≥0.175 | all bars |
+|---|---:|---:|---:|---:|---:|---|---|---|
+| `10,000` | `0.504296875` (`1291/2560`) | `0.502734375` (`1287/2560`) | `0.517578125` (`1325/2560`) | `0.48671875` (`1246/2560`) | `0.512890625` (`1313/2560`) | yes | yes | yes |
+| `25,000` | `0.6515625` (`1668/2560`) | `0.609765625` (`1561/2560`) | `0.63828125` (`1634/2560`) | `0.60703125` (`1554/2560`) | `0.644140625` (`1649/2560`) | yes | yes | yes |
+| `50,000` | `0.781640625` (`2001/2560`) | `0.730859375` (`1871/2560`) | `0.76484375` (`1958/2560`) | `0.705859375` (`1807/2560`) | `0.743359375` (`1903/2560`) | yes | yes | yes |
+
+**Selected budget:** `10,000` (smallest listed budget meeting Step 1). No arm comparison was used.
+
+**Held-out floor check (tag `13`, budget `10,000`, `5,000` pooled queries):** `F_dir 0.1848` (`924/5000`), `L_sym 0.1792` (`896/5000`), `L_ring 0.1798` (`899/5000`), `S 0.1742` (`871/5000`), `F_mod 0.1848` (`924/5000`, reported only). Step 2 **FAIL**, because `F_dir`, `L_sym`, `L_ring` and `S` are all `< 0.20`. Per-arm floor numbers are reported as required and are not used to redesign PF-J31 in this record.
+
+**Overall:** `PILOT FAIL`. Stop-for-redesign. Calibration was not started.
+
+**Non-finite runs:** none (`0` of `75`).
+
+**Wall-clock:** `2,165.955` seconds of pilot training (`4` workers), plus `1.083` s floor check and `7.499` s diagnostics. Stage wall-clock `2,179.174` seconds (`2027-01-01T22:58:16Z` to `2027-01-01T23:34:35Z`).
+
+Training-fit at every budget was `1.000000` on the `2,176` training queries for every arm.
+
+### Firewalled diagnostics D1–D6 (transparency only; never alter the verdict)
+
+At the selected budget `10,000`, pooled:
+
+- **D1** `G_d3 = acc(train_d3) − acc(val_d3_sys)`: `F_dir 0.495703125`, `L_sym 0.497265625`, `L_ring 0.482421875`, `S 0.51328125`, `F_mod 0.487109375`. Held-out pooled depths `4–6`: `F_dir 0.1848`, `L_sym 0.1792`, `L_ring 0.1798`, `S 0.1742`, `F_mod 0.1848`.
+- **D2** `val_d3_sys` intermediate full-`32` ridge accuracy at `t = 1, 2`: `F_dir 0.990625`, `L_sym 0.9947265625`, `L_ring 0.991796875`, `S 0.993359375`, `F_mod 0.994140625`.
+- **D3** `SC_match` on `val_d3_sys`: `F_dir 0.243359375`, `L_sym 0.25`, `L_ring 0.24375`, `S 0.23125`, `F_mod 0.255078125`.
+- **D5** lookup baseline: `val_d3_sys 0.11953125`; held-out depths `4–6` `0.123`.
+- **D6** shortcut predictors on `val_d3_sys`: start `0.11640625`, last relation `0.13125`, `(start, last relation)` `0.121875`. Held-out: `0.117`, `0.1212`, `0.1212`.
+
+Descriptive classification at `10,000`: all five arms **Memorisation**. These labels do not change `PILOT FAIL`.
+
+## Seed firewall
+
+- Pilot seeds: `23001–23005`, used only for this pilot.
+- Calibration seeds: `23101–23110`, unused.
+- Test seeds: `23201–23250`, unused.
+- `STREAM_BASE = 2510000`; RNG ID = `2510000 + seed * 100 + tag`.
+- Tag `13` was instantiated only on pilot seeds after Step 1 selected budget `10,000`.
+- Tag `20` was not instantiated.
+
 ## DEVIATIONS
 
 Pre-pilot execution disclosure: before the PF-J31 code commit, static mask construction ran on pilot seeds `23001–23005`. That instantiated tag `2` (`F_mod` mask), tag `3` (`S` rewiring) and tag `5` (synthetic zero-fan-in `F_mod` initialisation) on those pilot seeds. No worlds, candidate sets, tag `13` queries, or training runs were generated. Calibration seeds `23101–23110` and test seeds `23201–23250` were not instantiated. These checks were not used for tuning, budget selection, or protocol changes.
 
+Pilot-stage deviations: none beyond the pre-pilot disclosure above. The standalone `analyze.py` was run once after the pilot completed. No crash, no rerun, no calibration, no confirmatory test.
+
 ## Governance
 
-Calibration and confirmatory test remain sealed. This stage is the learnability pilot only. Exploratory and non-conformant: code and pilot only, with no human auditor (pre-code and code audits were AI-only). Not a conformant pre-registered confirmatory study at this stage.
+Calibration and confirmatory test remain sealed. This stage stopped after the learnability pilot. Exploratory and non-conformant: code and pilot only, with no human auditor (pre-code and code audits were AI-only). Not a conformant pre-registered confirmatory study at this stage.
