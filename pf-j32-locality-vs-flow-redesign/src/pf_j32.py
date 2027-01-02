@@ -1086,6 +1086,22 @@ def torch_params_from_raw(torch, raw: dict):
     return params, mask_t, list(params.values())
 
 
+def atomic_torch_save(torch, obj, path: str) -> None:
+    """Write a checkpoint via a same-directory temp file, then os.replace."""
+    directory = os.path.dirname(path) or "."
+    os.makedirs(directory, exist_ok=True)
+    tmp = os.path.join(directory, f".{os.path.basename(path)}.{os.getpid()}.tmp")
+    try:
+        torch.save(obj, tmp)
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):
+            try:
+                os.remove(tmp)
+            except OSError:
+                pass
+
+
 def ckpt_path(arm: str, seed: int, budget: int) -> str:
     os.makedirs(CKPT, exist_ok=True)
     return os.path.join(CKPT, f"{arm}_seed{seed}_budget{budget}.pt")
@@ -1193,7 +1209,7 @@ def train_one(
         return result
 
     path = ckpt_file if ckpt_file is not None else ckpt_path(arm, seed, budget)
-    torch.save({k: v.detach().cpu() for k, v in params.items()}, path)
+    atomic_torch_save(torch, {k: v.detach().cpu() for k, v in params.items()}, path)
     result["ckpt"] = path
 
     val_metrics = evaluate_split(torch, params, mask_t, blob, "val")
@@ -3365,11 +3381,12 @@ def n50_sensitivity_check(selected: dict) -> dict:
 
 def write_calibration_cache_manifest() -> dict:
     files = []
+    # Hash only immutable stage inputs. calibration.json and
+    # calibration_run_info.json are rewritten by standalone analysis.
     for name in (
         "calibration_scores.csv",
         "calibration_diagnostics.json",
-        "calibration.json",
-        "calibration_run_info.json",
+        "calibration_runner.json",
         "seed24101_invariants.json",
         "calibration_grid.csv",
         "calibration_selected_per_seed.csv",
@@ -3735,6 +3752,8 @@ def run_calibration_stage(workers: int = 4) -> dict:
     end_utc = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     record = build_calibration_record(rows, selected, diagnostics, inv, deviations, wall, start_utc, end_utc)
     record["wall_clock_training_s"] = train_seconds
+    with open(os.path.join(RES, "calibration_runner.json"), "w") as f:
+        json.dump(_jsonable(record), f, indent=2)
     with open(os.path.join(RES, "calibration.json"), "w") as f:
         json.dump(_jsonable(record), f, indent=2)
     run_info = {

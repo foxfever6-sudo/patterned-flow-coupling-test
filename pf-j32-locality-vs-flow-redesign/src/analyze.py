@@ -916,7 +916,24 @@ def write_calibration_summary() -> dict:
         raise RuntimeError("calibration rows are not exclusively at the pilot-selected budget")
     selected = select_calibration_hyperparameters(rows)
     run_info = _read_json(os.path.join(RES, "calibration_run_info.json")) or {}
-    deviations = list(run_info.get("execution_deviations") or [])
+    runner = _read_json(os.path.join(RES, "calibration_runner.json"))
+    if not runner:
+        raise RuntimeError("missing immutable runner record results/calibration_runner.json")
+    deviations = list(run_info.get("execution_deviations") or runner.get("execution_deviations") or [])
+    nonfinite = [
+        {
+            "arm": r["arm"],
+            "seed": int(r["seed"]),
+            "lr": float(r["lr"]),
+            "wd": float(r["wd"]),
+            "reason": r.get("reason"),
+            "diverge_step": r.get("diverge_step"),
+        }
+        for r in rows
+        if str(r["diverged"]).lower() in ("true", "1")
+    ]
+    diag_blob = _read_json(os.path.join(RES, "calibration_diagnostics.json")) or {}
+    inv = _read_json(os.path.join(RES, "seed24101_invariants.json")) or {}
     record = {
         "stage": "calibration",
         "protocol_commit": PROTOCOL_COMMIT,
@@ -927,15 +944,27 @@ def write_calibration_summary() -> dict:
         ),
         "pilot_budget": budget,
         "cal_seeds": list(CAL_SEEDS),
+        "pilot_seeds": list(PILOT_SEEDS),
         "test_seeds": list(TEST_SEEDS),
+        "test_seeds_status": "reserved/unused",
         "test_seeds_touched": False,
+        "calibration_seeds_touched": True,
+        "test_stage_ran": False,
+        "heldout_test_items_generated": False,
         "tag13_instantiated": False,
         "tag15_instantiated": False,
         "tag20_instantiated": False,
         "tag21_instantiated": False,
         "tag22_instantiated": False,
         "heldout_depth_4_6_generated_on_calibration_seeds": False,
+        "cal_evals_total": len(rows),
+        "cal_evals_distinct_per_arm": {arm: TRIALS_PER_ARM for arm in ARMS},
         "grid": {"lr": list(LR_GRID), "wd": list(WD_GRID), "n_trials_per_arm": TRIALS_PER_ARM},
+        "selection_rule": (
+            "mean val_d3_sys accuracy (512 queries/seed, K=8) averaged equally over "
+            "calibration seeds 24101-24110; ties take lower lr, then lower wd; "
+            "non-finite runs score 0 and are never rerun"
+        ),
         "selected": selected,
         "edge_handling": {
             arm: {
@@ -948,11 +977,31 @@ def write_calibration_summary() -> dict:
         },
         "between_seed_sd": calibration_between_seed_sds(selected),
         "n50_sensitivity": n50_sensitivity_check(selected),
+        "diagnostics_D1_D6": runner.get("diagnostics_D1_D6", diag_blob.get("pooled")),
+        "invariants_seed24101_pass": runner.get("invariants_seed24101_pass", inv.get("pass")),
+        "energy_constants": runner.get("energy_constants") or {
+            "c_MAC_J": C_MAC,
+            "c_read_J": C_READ,
+            "c_write_J": C_WRITE,
+            "E_seed_J": 0.0224587776,
+            "E_total_n50_J": 1.1229388800,
+            "memory_rule": "each counted MAC charged two 32-bit reads and one 32-bit write",
+        },
+        "nonfinite_runs": nonfinite,
         "n_score_rows": len(rows),
+        "wall_clock_calibration_s": runner.get("wall_clock_calibration_s", run_info.get("wall_clock_stage_s")),
+        "wall_clock_training_s": runner.get("wall_clock_training_s", run_info.get("wall_clock_training_s")),
+        "wall_clock_start_utc": runner.get("wall_clock_start_utc", run_info.get("started_utc")),
+        "wall_clock_end_utc": runner.get("wall_clock_end_utc", run_info.get("ended_utc")),
         "execution_deviations": deviations,
         "analysis_standalone": True,
         "analysis_imports_pf_j32": False,
         "status_qualification": STATUS_QUALIFICATION,
+        "code_sha256": {
+            "src/pf_j32.py": sha256_file(os.path.join(BASE, "src", "pf_j32.py")),
+            "src/analyze.py": sha256_file(os.path.join(BASE, "src", "analyze.py")),
+            "PROTOCOL.md": sha256_file(os.path.join(BASE, "PROTOCOL.md")),
+        },
         "code_git_blob": {
             "src/pf_j32.py": git_blob_sha1(os.path.join(BASE, "src", "pf_j32.py")),
             "src/analyze.py": git_blob_sha1(os.path.join(BASE, "src", "analyze.py")),
@@ -986,6 +1035,11 @@ def write_freeze() -> dict:
             "src/pf_j32.py": git_blob_sha1(os.path.join(BASE, "src", "pf_j32.py")),
             "src/analyze.py": git_blob_sha1(os.path.join(BASE, "src", "analyze.py")),
             "PROTOCOL.md": git_blob_sha1(os.path.join(BASE, "PROTOCOL.md")),
+        },
+        "code_sha256": {
+            "src/pf_j32.py": sha256_file(os.path.join(BASE, "src", "pf_j32.py")),
+            "src/analyze.py": sha256_file(os.path.join(BASE, "src", "analyze.py")),
+            "PROTOCOL.md": sha256_file(os.path.join(BASE, "PROTOCOL.md")),
         },
         "pilot_budget": cal["pilot_budget"],
         "selected_hyperparameters": {

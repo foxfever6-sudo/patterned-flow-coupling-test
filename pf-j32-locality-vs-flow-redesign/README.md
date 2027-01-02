@@ -42,6 +42,8 @@ PF-J32 retains the scientific question and five-arm design of PF-J31 (`F_dir` vs
 - Zero-fan-in rule: if any `F_mod` unit has `in_degree(i) == 0`, row `i` of `W` stays zero, no RNG draws are consumed for that row, and no exception is raised. No guard aborts a run.
 - `--stage test` raises. `--stage static-masks` remains restricted to seed `24001`.
 - Deviation logging for calibration writes `results/calibration.json["execution_deviations"]`, `results/calibration_run_info.json["execution_deviations"]`, and this README, per protocol §9.
+- Calibration analysis and freeze must run on the same VM that produced the calibration checkpoints, with `/tmp/pf_j32_ckpts` (or `PF_J32_CKPT`) intact. The calibration cache manifest hashes those checkpoint files; a missing or moved checkpoint directory fails SHA-256 verification.
+- The calibration cache manifest hashes only immutable stage inputs (`calibration_scores.csv`, `calibration_diagnostics.json`, `calibration_runner.json`, `seed24101_invariants.json`, grid/selected CSVs, and `cal_*.pt` checkpoints). `calibration.json` and `calibration_run_info.json` are rewritten by standalone analysis and are not hashed.
 
 ## Pre-pilot check
 
@@ -66,9 +68,9 @@ Per-arm pilot numbers are recorded in `results/` for the gate record only. They 
 
 ## Calibration stage (coded, not run)
 
-This commit writes calibration and freeze code only. `--stage calibrate` has not been executed. No calibration seed or stream has been instantiated. Calibration deviations: **None**.
+This commit writes calibration and freeze code only, including the B1/B2 re-audit fixes. `--stage calibrate` has not been executed. No calibration seed or stream has been instantiated. Calibration deviations: **None**.
 
-An independent audit of this calibration-stage code is required before any calibration run.
+An independent re-audit of this calibration-stage code is required before any calibration run.
 
 ## Governance
 
