@@ -1,13 +1,13 @@
-"""PF-J32 standalone analysis: learnability-pilot summaries.
+"""PF-J32 standalone analysis: pilot, calibration, and freeze summaries.
 
 This script is a pure-read CLI. It reads cached scores and manifests from
 disk and does not import src/pf_j32.py, so it cannot duplicate module-level
 stage flags (PF-J30 analysis crash). It does not generate worlds, queries,
-or RNG streams, and it does not touch calibration or test seeds.
+or RNG streams, and it does not touch test seeds or tags 15/20/21/22.
 
 A standalone analysis may only be rerun with disclosure (protocol §9).
 
-Exploratory: code and pilot only, with AI-only audits and no human auditor. Not a conformant pre-registered confirmatory study at this stage.
+Exploratory: AI-only audits, no human auditor. Not a conformant pre-registered confirmatory study at this stage.
 """
 from __future__ import annotations
 
@@ -44,9 +44,20 @@ FLOOR = 0.20
 PILOT_LR = 3e-3
 PILOT_WD = 1e-4
 STATUS_QUALIFICATION = (
-    "Exploratory: code and pilot only, with AI-only audits and no human auditor. "
+    "Exploratory: AI-only audits, no human auditor. "
     "Not a conformant pre-registered confirmatory study at this stage."
 )
+LR_GRID = (3e-4, 1e-3, 3e-3, 1e-2, 2e-2, 3e-2)
+WD_GRID = (0.0, 1e-4, 1e-3)
+TRIALS_PER_ARM = len(LR_GRID) * len(WD_GRID)
+EDGE_LR = (3e-4, 3e-2)
+EDGE_WD = (0.0, 1e-3)
+PROTOCOL_PLANNING_SD = 0.024690
+PROTOCOL_N = 50
+N_VAL = 512
+C_MAC = 4.6e-12
+C_READ = 5.0e-12
+C_WRITE = 5.0e-12
 
 
 def sha256_file(path: str) -> str:
@@ -110,7 +121,9 @@ def pooled_val(rows: list[dict], budget: int) -> dict:
     for arm in ARMS:
         sel = [r for r in rows if r["arm"] == arm and int(r["budget"]) == int(budget)]
         if len(sel) != len(PILOT_SEEDS):
-            raise RuntimeError(f"expected 5 pilot seeds for {arm} budget {budget}, got {len(sel)}")
+            raise RuntimeError(
+                f"expected {len(PILOT_SEEDS)} pilot seeds for {arm} budget {budget}, got {len(sel)}"
+            )
         correct = sum(int(r["val_correct"]) for r in sel)
         n = sum(int(r["val_n"]) for r in sel)
         out[arm] = {"correct": correct, "n": n, "acc": correct / n}
@@ -168,8 +181,11 @@ def select_budget(rows: list[dict]) -> dict:
 
 def floor_for_budget(held_rows: list[dict], budget: int) -> dict:
     rows_b = [r for r in held_rows if int(r["budget"]) == int(budget)]
-    if len(rows_b) != 25:
-        raise RuntimeError(f"expected 25 held-out rows at budget {budget}, got {len(rows_b)}")
+    expected_held = len(ARMS) * len(PILOT_SEEDS)
+    if len(rows_b) != expected_held:
+        raise RuntimeError(
+            f"expected {expected_held} held-out rows at budget {budget}, got {len(rows_b)}"
+        )
     per_arm = {}
     per_arm_depth = {}
     for arm in ARMS:
@@ -566,15 +582,39 @@ def write_val_per_seed(rows: list[dict]) -> None:
             w.writerow({k: r.get(k, "") for k in fields})
 
 
+def verify_cache_manifest(stage: str) -> dict:
+    """N1: verify SHA-256 checksums in the stage cache manifest before reading scores."""
+    path = os.path.join(RES, f"{stage}_cache_manifest.json")
+    if not os.path.exists(path):
+        raise RuntimeError(f"missing {stage} cache manifest: {path}")
+    with open(path) as f:
+        manifest = json.load(f)
+    mismatches = []
+    for item in manifest.get("files", []):
+        fpath = item["path"]
+        if not os.path.isabs(fpath):
+            fpath = os.path.join(BASE, fpath)
+        if not os.path.exists(fpath):
+            mismatches.append({"path": item["path"], "error": "missing"})
+            continue
+        digest = sha256_file(fpath)
+        if digest != item["sha256"]:
+            mismatches.append({"path": item["path"], "expected": item["sha256"], "got": digest})
+    if mismatches:
+        raise RuntimeError(f"{stage} cache manifest SHA-256 mismatch: {mismatches}")
+    return manifest
+
+
 def write_summary() -> dict:
     assert_protocol_unchanged()
+    verify_cache_manifest("pilot")
     rows = _read_csv(os.path.join(RES, "pilot_scores.csv"))
     trained = trained_budgets(rows)
-    expected_rows = 25 * len(trained)
+    expected_rows = len(ARMS) * len(PILOT_SEEDS) * len(trained)
     if len(trained) not in (1, 2) or len(rows) != expected_rows:
         raise RuntimeError(
-            f"expected 25 score rows per trained budget in {{25000}} or {{25000, 50000}}, "
-            f"got {len(rows)} rows for budgets {trained}"
+            f"expected {len(ARMS) * len(PILOT_SEEDS)} score rows per trained budget "
+            f"in {{25000}} or {{25000, 50000}}, got {len(rows)} rows for budgets {trained}"
         )
     held_rows = _read_csv(os.path.join(RES, "pilot_heldout_floor.csv"))
     selection = joint_select(rows, held_rows)
@@ -713,22 +753,290 @@ def write_summary() -> dict:
     return summary
 
 
+def hp_key(lr, wd) -> tuple[str, str]:
+    return (f"{float(lr):.8g}", f"{float(wd):.8g}")
+
+
+def grid_configs() -> list[tuple[float, float]]:
+    return [(float(lr), float(wd)) for lr in LR_GRID for wd in WD_GRID]
+
+
+def sample_sd(xs) -> float:
+    arr = np.asarray(xs, dtype=np.float64)
+    if arr.size < 2:
+        return float("nan")
+    return float(arr.std(ddof=1))
+
+
+def delivered_bits_per_item(error_rate: float, k: int = 8) -> float:
+    e = float(error_rate)
+    if e >= 1.0 - 1.0 / k:
+        return 0.0
+    if e <= 0.0:
+        return math.log2(k)
+    hb = -e * math.log2(e) - (1.0 - e) * math.log2(1.0 - e)
+    b = math.log2(k) - hb - e * math.log2(k - 1)
+    return 0.0 if b < 0.0 else b
+
+
+def _is_edge(lr: float, wd: float) -> bool:
+    return float(lr) in EDGE_LR or float(wd) in EDGE_WD
+
+
+def select_calibration_hyperparameters(rows: list[dict]) -> dict:
+    selected = {}
+    for arm in ARMS:
+        scored = []
+        for t_i, (lr, wd) in enumerate(grid_configs()):
+            accs = []
+            for seed in CAL_SEEDS:
+                match = [
+                    r for r in rows
+                    if r["arm"] == arm
+                    and int(r["seed"]) == seed
+                    and hp_key(r["lr"], r["wd"]) == hp_key(lr, wd)
+                ]
+                if len(match) != 1:
+                    raise RuntimeError(f"missing/duplicate score {arm} seed={seed} lr={lr} wd={wd}")
+                acc = float(match[0]["val_acc"])
+                diverged = str(match[0]["diverged"]).lower() in ("true", "1")
+                if diverged or (not math.isfinite(acc)):
+                    acc = 0.0
+                accs.append(acc)
+            scored.append(
+                {
+                    "trial_index": t_i,
+                    "lr": lr,
+                    "wd": wd,
+                    "mean_val_acc": float(np.mean(accs)),
+                    "per_seed_val_acc": {str(s): a for s, a in zip(CAL_SEEDS, accs)},
+                    "sd_val_acc": sample_sd(accs),
+                    "edge": _is_edge(lr, wd),
+                    "interior": not _is_edge(lr, wd),
+                }
+            )
+        scored_sorted = sorted(scored, key=lambda d: (-d["mean_val_acc"], d["lr"], d["wd"]))
+        best = scored_sorted[0]
+        interior = [d for d in scored_sorted if d["interior"]]
+        runner = interior[0] if interior else None
+        selected[arm] = {
+            "lr_star": best["lr"],
+            "wd_star": best["wd"],
+            "mean_val_acc": best["mean_val_acc"],
+            "sd_val_acc": best["sd_val_acc"],
+            "per_seed_val_acc": best["per_seed_val_acc"],
+            "lr_edge": best["lr"] in EDGE_LR,
+            "wd_edge": best["wd"] in EDGE_WD,
+            "edge_selection": bool(best["edge"]),
+            "runner_up_interior": (
+                None
+                if runner is None
+                else {
+                    "lr": runner["lr"],
+                    "wd": runner["wd"],
+                    "mean_val_acc": runner["mean_val_acc"],
+                    "validation_gap": best["mean_val_acc"] - runner["mean_val_acc"],
+                }
+            ),
+            "grid": scored,
+        }
+    return selected
+
+
+def calibration_between_seed_sds(selected: dict) -> dict:
+    n_mac = 3 * (256 * 256 + 256 * 36) + 32 * 256
+    e_item = C_MAC * n_mac + C_READ * (2 * n_mac) + C_WRITE * n_mac
+    e_run = e_item * N_VAL
+    arm_sd = {}
+    for arm in ARMS:
+        accs = [selected[arm]["per_seed_val_acc"][str(s)] for s in CAL_SEEDS]
+        bits = [N_VAL * delivered_bits_per_item(1.0 - a) for a in accs]
+        eta = [(b / e_run) if e_run > 0 else 0.0 for b in bits]
+        arm_sd[arm] = {
+            "sd_val_acc": sample_sd(accs),
+            "mean_val_acc": float(np.mean(accs)),
+            "sd_bits_cal_val": sample_sd(bits),
+            "sd_eta_cal_val": sample_sd(eta),
+            "limitation": "estimated on val_d3_sys (512 items/seed), not held-out depths 4-6",
+        }
+    return arm_sd
+
+
+def n50_sensitivity_check(selected: dict) -> dict:
+    paired = {}
+    for ctrl in ("L_sym", "L_ring", "S"):
+        diffs = [
+            selected["F_dir"]["per_seed_val_acc"][str(s)] - selected[ctrl]["per_seed_val_acc"][str(s)]
+            for s in CAL_SEEDS
+        ]
+        sd = sample_sd(diffs)
+        se = (sd / math.sqrt(PROTOCOL_N)) if math.isfinite(sd) else float("nan")
+        paired[f"F_dir_minus_{ctrl}"] = {
+            "sd_paired_val_acc": sd,
+            "mean_paired_val_acc": float(np.mean(diffs)),
+            "se_n50": se,
+            "ci95_halfwidth_n50": (1.959963984540054 * se) if math.isfinite(se) else None,
+        }
+    plan_se = PROTOCOL_PLANNING_SD / math.sqrt(PROTOCOL_N)
+    return {
+        "protocol_design": {
+            "n": PROTOCOL_N,
+            "planning_sd_from_pf_j30": PROTOCOL_PLANNING_SD,
+            "planning_se": plan_se,
+            "planning_ci95_halfwidth": 1.959963984540054 * plan_se,
+        },
+        "from_calibration_sds": paired,
+        "cannot_change_n_or_thresholds": True,
+        "reported_only": True,
+        "limitation": (
+            "SDs and this sensitivity check use val_d3_sys accuracy on calibration "
+            "seeds 24101-24110. Held-out depths 4-6 were not generated. "
+            "Protocol n=50 and all thresholds stay fixed."
+        ),
+    }
+
+
+def write_calibration_summary() -> dict:
+    assert_protocol_unchanged()
+    verify_cache_manifest("calibration")
+    rows = _read_csv(os.path.join(RES, "calibration_scores.csv"))
+    expected = len(ARMS) * TRIALS_PER_ARM * len(CAL_SEEDS)
+    if len(rows) != expected:
+        raise RuntimeError(f"expected {expected} calibration rows, got {len(rows)}")
+    seeds_seen = sorted({int(r["seed"]) for r in rows})
+    if seeds_seen != list(CAL_SEEDS):
+        raise RuntimeError(f"unexpected calibration seeds: {seeds_seen}")
+    if any(int(r["seed"]) in TEST_SEEDS for r in rows):
+        raise RuntimeError("test seed found in calibration scores")
+    pilot = _read_json(os.path.join(RES, "pilot_summary.json")) or {}
+    budget = int(pilot.get("selected_budget"))
+    if budget != 25_000:
+        raise RuntimeError(f"pilot-selected budget {budget} != 25000")
+    if {int(r["budget"]) for r in rows} != {budget}:
+        raise RuntimeError("calibration rows are not exclusively at the pilot-selected budget")
+    selected = select_calibration_hyperparameters(rows)
+    run_info = _read_json(os.path.join(RES, "calibration_run_info.json")) or {}
+    deviations = list(run_info.get("execution_deviations") or [])
+    record = {
+        "stage": "calibration",
+        "protocol_commit": PROTOCOL_COMMIT,
+        "protocol_blob": PROTOCOL_BLOB,
+        "protocol_sha256": PROTOCOL_SHA256,
+        "analysis_plan_reference": (
+            f"PROTOCOL.md Sections 6-8 at commit {PROTOCOL_COMMIT} (blob {PROTOCOL_BLOB})"
+        ),
+        "pilot_budget": budget,
+        "cal_seeds": list(CAL_SEEDS),
+        "test_seeds": list(TEST_SEEDS),
+        "test_seeds_touched": False,
+        "tag13_instantiated": False,
+        "tag15_instantiated": False,
+        "tag20_instantiated": False,
+        "tag21_instantiated": False,
+        "tag22_instantiated": False,
+        "heldout_depth_4_6_generated_on_calibration_seeds": False,
+        "grid": {"lr": list(LR_GRID), "wd": list(WD_GRID), "n_trials_per_arm": TRIALS_PER_ARM},
+        "selected": selected,
+        "edge_handling": {
+            arm: {
+                "edge_selection": selected[arm]["edge_selection"],
+                "lr_edge": selected[arm]["lr_edge"],
+                "wd_edge": selected[arm]["wd_edge"],
+                "runner_up_interior": selected[arm]["runner_up_interior"],
+            }
+            for arm in ARMS
+        },
+        "between_seed_sd": calibration_between_seed_sds(selected),
+        "n50_sensitivity": n50_sensitivity_check(selected),
+        "n_score_rows": len(rows),
+        "execution_deviations": deviations,
+        "analysis_standalone": True,
+        "analysis_imports_pf_j32": False,
+        "status_qualification": STATUS_QUALIFICATION,
+        "code_git_blob": {
+            "src/pf_j32.py": git_blob_sha1(os.path.join(BASE, "src", "pf_j32.py")),
+            "src/analyze.py": git_blob_sha1(os.path.join(BASE, "src", "analyze.py")),
+            "PROTOCOL.md": git_blob_sha1(os.path.join(BASE, "PROTOCOL.md")),
+        },
+    }
+    with open(os.path.join(RES, "calibration.json"), "w") as f:
+        json.dump(record, f, indent=2)
+    if run_info:
+        run_info["execution_deviations"] = deviations
+        run_info["standalone_analysis_ran"] = True
+        run_info["status_qualification"] = STATUS_QUALIFICATION
+        with open(os.path.join(RES, "calibration_run_info.json"), "w") as f:
+            json.dump(run_info, f, indent=2)
+    return record
+
+
+def write_freeze() -> dict:
+    assert_protocol_unchanged()
+    verify_cache_manifest("calibration")
+    cal = _read_json(os.path.join(RES, "calibration.json"))
+    if not cal:
+        cal = write_calibration_summary()
+    freeze = {
+        "stage": "calibration_freeze",
+        "protocol_commit": PROTOCOL_COMMIT,
+        "protocol_blob": PROTOCOL_BLOB,
+        "protocol_sha256": PROTOCOL_SHA256,
+        "analysis_plan_reference": cal["analysis_plan_reference"],
+        "code_git_blob": {
+            "src/pf_j32.py": git_blob_sha1(os.path.join(BASE, "src", "pf_j32.py")),
+            "src/analyze.py": git_blob_sha1(os.path.join(BASE, "src", "analyze.py")),
+            "PROTOCOL.md": git_blob_sha1(os.path.join(BASE, "PROTOCOL.md")),
+        },
+        "pilot_budget": cal["pilot_budget"],
+        "selected_hyperparameters": {
+            arm: {"lr": cal["selected"][arm]["lr_star"], "wd": cal["selected"][arm]["wd_star"]}
+            for arm in ARMS
+        },
+        "edge_handling": cal["edge_handling"],
+        "between_seed_sd": cal["between_seed_sd"],
+        "n50_sensitivity": cal["n50_sensitivity"],
+        "energy_constants": {
+            "c_MAC_J": C_MAC,
+            "c_read_J": C_READ,
+            "c_write_J": C_WRITE,
+            "E_seed_J": 0.0224587776,
+            "E_total_n50_J": 1.1229388800,
+        },
+        "pilot_seeds": list(PILOT_SEEDS),
+        "cal_seeds": list(CAL_SEEDS),
+        "test_seeds": list(TEST_SEEDS),
+        "tag20_generated": False,
+        "test_seeds_touched": False,
+        "execution_deviations": list(cal.get("execution_deviations") or []),
+        "status_qualification": STATUS_QUALIFICATION,
+    }
+    with open(os.path.join(RES, "freeze.json"), "w") as f:
+        json.dump(freeze, f, indent=2)
+    return freeze
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="PF-J32 standalone analysis")
-    parser.add_argument("--stage", choices=("pilot",), default="pilot")
+    parser.add_argument("--stage", choices=("pilot", "calibration", "freeze"), default="pilot")
     args = parser.parse_args(argv)
-    if args.stage != "pilot":
-        raise RuntimeError("only --stage pilot is implemented in this pre-pilot/pilot code")
-    summary = write_summary()
-    print(
-        json.dumps(
-            {
-                k: summary[k]
-                for k in ("pilot_outcome", "selected_budget", "stop_reason", "tag13_generated")
-            },
-            indent=2,
+    if args.stage == "pilot":
+        summary = write_summary()
+        print(
+            json.dumps(
+                {
+                    k: summary[k]
+                    for k in ("pilot_outcome", "selected_budget", "stop_reason", "tag13_generated")
+                },
+                indent=2,
+            )
         )
-    )
+        return
+    if args.stage == "calibration":
+        record = write_calibration_summary()
+        print(json.dumps({"stage": "calibration", "pilot_budget": record["pilot_budget"], "n_score_rows": record["n_score_rows"]}, indent=2))
+        return
+    freeze = write_freeze()
+    print(json.dumps({"stage": "freeze", "pilot_budget": freeze["pilot_budget"], "tag20_generated": False}, indent=2))
 
 
 if __name__ == "__main__":

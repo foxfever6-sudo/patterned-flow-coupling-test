@@ -12,15 +12,16 @@ for S and F_mod, and standalone-analysis isolation, are copied from
 pf-j31-locality-vs-flow/src/pf_j31.py at commit
 6260184386017925bf27b35c3cbba02361de1a2c, with STREAM_BASE 2610000.
 
-This pre-pilot module implements the five recurrent arms, matching checks,
-the seed/tag firewall, firewalled diagnostics D1-D6, and the Section 3
-learnability pilot. Calibration seeds 24101-24110 and confirmatory test
-seeds 24201-24250 are hard-refused. Tags 8, 15, 20, 21 and 22 are
-hard-refused. Tag 13 is generated only after at least one listed budget
-passes Step 1, only on pilot seeds 24001-24005. --stage calibrate and
---stage test raise. --stage static-masks is restricted to seed 24001.
+This module implements the five recurrent arms, matching checks, the
+seed/tag firewall, firewalled diagnostics D1-D6, the Section 3
+learnability pilot, and the Section 6 calibration/freeze stage.
+Calibration seeds 24101-24110 are allowed only inside --stage calibrate.
+Confirmatory test seeds 24201-24250 stay hard-refused. Tags 8, 15, 20, 21
+and 22 stay hard-refused. Tag 13 is generated only after at least one
+listed budget passes Step 1, only on pilot seeds 24001-24005. --stage test
+raises. --stage static-masks is restricted to seed 24001.
 
-Exploratory: code and pilot only, with AI-only audits and no human auditor. Not a conformant pre-registered confirmatory study at this stage.
+Exploratory: AI-only audits, no human auditor. Not a conformant pre-registered confirmatory study at this stage.
 """
 from __future__ import annotations
 
@@ -137,10 +138,19 @@ FROZEN_MACS = {
     6: 456_704,
 }
 
-# Calibration and test stay hard-disabled in this pre-pilot / pilot-only code.
-CALIBRATION_STAGE_ENABLED = False
+# Calibration is enabled only inside --stage calibrate / worker processes.
+# Test stays hard-disabled in this calibration-stage code.
+CALIBRATION_STAGE_ENABLED = os.environ.get("PF_J32_CALIBRATE") == "1"
 TEST_STAGE_ENABLED = False
 ALLOW_TAG13 = False  # set True only after at least one listed budget passes Step 1
+CAL_INVARIANT_SEED = 24101
+LR_GRID = (3e-4, 1e-3, 3e-3, 1e-2, 2e-2, 3e-2)
+WD_GRID = (0.0, 1e-4, 1e-3)
+TRIALS_PER_ARM = len(LR_GRID) * len(WD_GRID)
+EDGE_LR = (3e-4, 3e-2)
+EDGE_WD = (0.0, 1e-3)
+PROTOCOL_PLANNING_SD = 0.024690
+PROTOCOL_N = 50
 
 INTRA_OFFSETS = (1, 2, 6, 7)
 LSYM_INTER_OFFSETS = (0, 1, 4, 7)
@@ -164,32 +174,25 @@ def rng_id(seed: int, tag: int) -> int:
     return STREAM_BASE + int(seed) * 100 + int(tag)
 
 
+def calibration_stage_active() -> bool:
+    return bool(CALIBRATION_STAGE_ENABLED or os.environ.get("PF_J32_CALIBRATE") == "1")
+
+
 def train_val_seeds() -> list[int]:
-    return list(PILOT_SEEDS)
+    seeds = list(PILOT_SEEDS)
+    if calibration_stage_active():
+        seeds.extend(CAL_SEEDS)
+    return seeds
 
 
 def val_candidate_tag(seed: int) -> int:
-    """Tag 7 on pilot seeds. Tag 8 is confirmatory-only and refused here."""
+    """Tag 7 on pilot/calibration seeds. Tag 8 is confirmatory-only and refused here."""
     if int(seed) in TEST_SEEDS:
         raise ForbiddenSeed(f"refusing test seed {seed}: tag 8 is confirmatory-only")
     return TAG_VAL_PILOT_CAL
 
 
-def assert_seed_allowed(seed: int, tag: int) -> None:
-    seed = int(seed)
-    tag = int(tag)
-    if seed in TEST_SEEDS:
-        raise ForbiddenSeed(
-            f"refusing test seed {seed} (tag={tag}): "
-            "seeds 24201-24250 are sealed until a later approved confirmatory stage"
-        )
-    if seed in CAL_SEEDS:
-        raise ForbiddenSeed(
-            f"refusing calibration seed {seed} (tag={tag}): "
-            "seeds 24101-24110 are sealed until a later approved calibration stage"
-        )
-    if seed not in PILOT_SEEDS:
-        raise ForbiddenSeed(f"refusing undeclared seed {seed}")
+def _refuse_confirmatory_and_reserved_tags(seed: int, tag: int) -> None:
     if tag == TAG_CONFIRMATORY_HELDOUT:
         raise ForbiddenSeed("refusing tag=20: confirmatory held-out queries are sealed")
     if tag == TAG_VAL_TEST:
@@ -204,6 +207,33 @@ def assert_seed_allowed(seed: int, tag: int) -> None:
         raise ForbiddenSeed(
             "refusing tag=4: F_dir/L_sym/L_ring masks are deterministic; tag 4 is reserved and not drawn"
         )
+
+
+def assert_seed_allowed(seed: int, tag: int) -> None:
+    seed = int(seed)
+    tag = int(tag)
+    if seed in TEST_SEEDS:
+        raise ForbiddenSeed(
+            f"refusing test seed {seed} (tag={tag}): "
+            "seeds 24201-24250 are sealed until a later approved confirmatory stage"
+        )
+    if seed in CAL_SEEDS:
+        if not calibration_stage_active():
+            raise ForbiddenSeed(
+                f"refusing calibration seed {seed} (tag={tag}): "
+                "seeds 24101-24110 are allowed only during the calibrate stage"
+            )
+        if tag == TAG_PILOT_HELDOUT:
+            raise ForbiddenSeed(
+                "refusing tag=13: pilot held-out queries are never generated on calibration seeds"
+            )
+        _refuse_confirmatory_and_reserved_tags(seed, tag)
+        if tag not in PILOT_TAGS_ALWAYS:
+            raise ForbiddenSeed(f"refusing unused/reserved/undeclared tag {tag}")
+        return
+    if seed not in PILOT_SEEDS:
+        raise ForbiddenSeed(f"refusing undeclared seed {seed}")
+    _refuse_confirmatory_and_reserved_tags(seed, tag)
     if tag == TAG_PILOT_HELDOUT:
         if not ALLOW_TAG13:
             raise ForbiddenSeed(
@@ -2156,7 +2186,9 @@ def pooled_val(rows: list[dict], budget: int) -> dict:
     for arm in ARMS:
         sel = [r for r in rows if r["arm"] == arm and int(r["budget"]) == int(budget)]
         if len(sel) != len(PILOT_SEEDS):
-            raise RuntimeError(f"expected 5 pilot seeds for {arm} budget {budget}, got {len(sel)}")
+            raise RuntimeError(
+                f"expected {len(PILOT_SEEDS)} pilot seeds for {arm} budget {budget}, got {len(sel)}"
+            )
         correct = sum(int(r["val_correct"]) for r in sel)
         n = sum(int(r["val_n"]) for r in sel)
         out[arm] = {"correct": correct, "n": n, "acc": correct / n}
@@ -2231,7 +2263,7 @@ def _jsonable(obj):
 
 
 STATUS_QUALIFICATION = (
-    "Exploratory: code and pilot only, with AI-only audits and no human auditor. "
+    "Exploratory: AI-only audits, no human auditor. "
     "Not a conformant pre-registered confirmatory study at this stage."
 )
 
@@ -2817,11 +2849,932 @@ def run_static_mask_checks(seeds: list[int] | None = None) -> dict:
     return report
 
 
+
+def enable_calibration_stage() -> None:
+    global CALIBRATION_STAGE_ENABLED
+    CALIBRATION_STAGE_ENABLED = True
+    os.environ["PF_J32_CALIBRATE"] = "1"
+
+
+def frozen_pilot_budget() -> int:
+    path = os.path.join(RES, "pilot_summary.json")
+    if not os.path.exists(path):
+        raise RuntimeError("pilot_summary.json missing; calibration requires a passed pilot")
+    with open(path) as f:
+        summary = json.load(f)
+    budget = int(summary.get("selected_budget"))
+    if budget != 25_000:
+        raise RuntimeError(f"pilot-selected budget {budget} != 25000")
+    if summary.get("pilot_outcome") != "PASS":
+        raise RuntimeError("calibration refused: pilot outcome is not PASS")
+    return budget
+
+
+def grid_configs() -> list[tuple[float, float]]:
+    return [(float(lr), float(wd)) for lr in LR_GRID for wd in WD_GRID]
+
+
+def hp_key(lr: float, wd: float) -> tuple[str, str]:
+    return (f"{float(lr):.8g}", f"{float(wd):.8g}")
+
+
+def cal_ckpt_path(arm: str, seed: int, lr: float, wd: float) -> str:
+    os.makedirs(CKPT, exist_ok=True)
+    lr_tag = f"{float(lr):.8g}"
+    wd_tag = f"{float(wd):.8g}"
+    return os.path.join(CKPT, f"cal_{arm}_seed{seed}_lr{lr_tag}_wd{wd_tag}.pt")
+
+
+def cal_scores_csv_path() -> str:
+    os.makedirs(RES, exist_ok=True)
+    return os.path.join(RES, "calibration_scores.csv")
+
+
+CAL_SCORE_FIELDS = SCORE_FIELDS + ["trial_index"]
+
+
+def load_cal_score_rows() -> list[dict]:
+    path = cal_scores_csv_path()
+    if not os.path.exists(path):
+        return []
+    with open(path, newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def load_cal_done_keys() -> set[tuple]:
+    done = set()
+    for row in load_cal_score_rows():
+        done.add((row["arm"], int(row["seed"]), hp_key(row["lr"], row["wd"])))
+    return done
+
+
+def append_cal_score(row: dict) -> None:
+    path = cal_scores_csv_path()
+    new = not os.path.exists(path)
+    with open(path, "a", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=CAL_SCORE_FIELDS)
+        if new:
+            w.writeheader()
+        w.writerow({k: row.get(k, "") for k in CAL_SCORE_FIELDS})
+        f.flush()
+        os.fsync(f.fileno())
+
+
+def score_from_checkpoint(arm: str, seed: int, budget: int, lr: float, wd: float, ckpt_file: str) -> dict:
+    """Resume path: evaluate a completed checkpoint without retraining."""
+    torch = _require_torch()
+    ensure_seed_cache(seed, max_steps=budget)
+    blob = load_train_val_cache(seed)
+    raw, _masks = init_arm_params(seed, arm)
+    result = {
+        "ok": True,
+        "diverged": False,
+        "reason": None,
+        "diverge_step": None,
+        "last_loss": None,
+        "seconds": 0.0,
+        "n_params": count_params(arm, raw),
+        "init_rng_id": rng_id(seed, INIT_TAG[arm]),
+        "train_rng_id": rng_id(seed, 6),
+        "val_rng_id": rng_id(seed, val_candidate_tag(seed)),
+        "world_rng_id": rng_id(seed, 12),
+        "heldback_rng_id": rng_id(seed, 14),
+        "mask_rng_id": rng_id(seed, 2) if arm == "F_mod" else (rng_id(seed, 3) if arm == "S" else None),
+        "budget": int(budget),
+        "lr": float(lr),
+        "wd": float(wd),
+        "arm": arm,
+        "seed": int(seed),
+        "ckpt": ckpt_file,
+        "resumed_from_checkpoint": True,
+    }
+    params, mask_t, _raw = load_ckpt_params(torch, arm, seed, budget, ckpt_file=ckpt_file)
+    val_metrics = evaluate_split(torch, params, mask_t, blob, "val")
+    train_metrics = evaluate_split(torch, params, mask_t, blob, "train")
+    if val_metrics["nonfinite"] or train_metrics["nonfinite"]:
+        result["ok"] = False
+        result["diverged"] = True
+        result["reason"] = "nonfinite_eval_logits"
+        result.update(_zero_eval_block())
+        return result
+    result.update(_flatten_eval("val", val_metrics))
+    result.update(_flatten_eval("trainfit", train_metrics))
+    return result
+
+
+def _cal_train_worker(job: dict) -> dict:
+    enable_calibration_stage()
+    os.environ["OMP_NUM_THREADS"] = "1"
+    os.environ["OPENBLAS_NUM_THREADS"] = "1"
+    os.environ["MKL_NUM_THREADS"] = "1"
+    ckpt = job["ckpt"]
+    if os.path.exists(ckpt) and job.get("resume_eval_only"):
+        result = score_from_checkpoint(
+            job["arm"], job["seed"], job["budget"], job["lr"], job["wd"], ckpt
+        )
+    else:
+        result = train_one(
+            job["arm"], job["seed"], job["budget"], job["lr"], job["wd"], ckpt_file=ckpt
+        )
+    result["trial_index"] = job["trial_index"]
+    return result
+
+
+def _cal_diag_worker(job: dict) -> dict:
+    enable_calibration_stage()
+    os.environ["OMP_NUM_THREADS"] = "1"
+    os.environ["OPENBLAS_NUM_THREADS"] = "1"
+    os.environ["MKL_NUM_THREADS"] = "1"
+    out = diagnostics_one(
+        job["arm"],
+        job["seed"],
+        job["budget"],
+        include_heldout=False,
+        ckpt_file=job["ckpt"],
+    )
+    out["lr"] = job["lr"]
+    out["wd"] = job["wd"]
+    return out
+
+
+def run_calibration_invariants(seed: int = CAL_INVARIANT_SEED) -> dict:
+    if seed != CAL_INVARIANT_SEED:
+        raise RuntimeError("calibration structural invariants are defined on seed 24101 only")
+    if not calibration_stage_active():
+        raise ForbiddenStage("calibration invariants require the calibrate stage")
+    assert_protocol_unchanged()
+    report = {
+        "seed": seed,
+        "checks": {},
+        "pass": True,
+        "tag13_generated": False,
+        "tag20_generated": False,
+        "heldout_depth_4_6_generated": False,
+    }
+
+    def record(name, ok, detail=None):
+        report["checks"][name] = {"ok": bool(ok), "detail": detail}
+        if not ok:
+            report["pass"] = False
+
+    ids = []
+    for s in CAL_SEEDS:
+        for tag in sorted(PILOT_TAGS_ALWAYS):
+            ids.append(rng_id(s, tag))
+    record("rng_ids_unique", len(ids) == len(set(ids)), {"n": len(ids)})
+    record(
+        "rng_envelope_calibration",
+        min(ids) >= 5_010_101 and max(ids) <= 5_035_099,
+        {"min": min(ids), "max": max(ids)},
+    )
+    record("rng_formula_seed24101_tag1", rng_id(24101, 1) == 2_610_000 + 24101 * 100 + 1, rng_id(24101, 1))
+    record("cal_seeds", CAL_SEEDS == list(range(24101, 24111)), CAL_SEEDS)
+    record("pilot_budget_25000", frozen_pilot_budget() == 25_000, frozen_pilot_budget())
+    record("grid_18", TRIALS_PER_ARM == 18 and len(grid_configs()) == 18, TRIALS_PER_ARM)
+
+    refused = []
+    for s in TEST_SEEDS[:1] + [24201, 24250]:
+        try:
+            assert_seed_allowed(s, 6)
+            refused.append(False)
+        except ForbiddenSeed:
+            refused.append(True)
+    for tag in (4, 8, 13, 15, 18, 19, 20, 21, 22, 23, 99):
+        try:
+            assert_seed_allowed(seed, tag)
+            refused.append(False)
+        except ForbiddenSeed:
+            refused.append(True)
+    record("test_seeds_and_forbidden_tags_refused", all(refused), {"n": len(refused)})
+
+    masks = masks_for_seed(seed)
+    for arm in PRIMARY_ARMS:
+        record(f"{arm}_nnz", int(masks[arm].sum()) == N_NNZ_W, int(masks[arm].sum()))
+        record(f"{arm}_uniform_k12", _uniform_degree(masks[arm]), None)
+        record(f"{arm}_no_self_loops", _no_self_loops(masks[arm]), int(np.trace(masks[arm])))
+    record("F_mod_nnz", int(masks["F_mod"].sum()) == N_NNZ_W, int(masks["F_mod"].sum()))
+    record("L_sym_symmetric", np.array_equal(masks["L_sym"], masks["L_sym"].T), None)
+    record("L_ring_symmetric", np.array_equal(masks["L_ring"], masks["L_ring"].T), None)
+    record("F_mod_organised_flow_mask", _fmod_has_organised_flow(masks["F_mod"]), None)
+    s_in, s_out = degrees(masks["S"])
+    f_in, f_out = degrees(masks["F_dir"])
+    record("S_in_degree_preserved", np.array_equal(f_in, s_in), None)
+    record("S_out_degree_preserved", np.array_equal(f_out, s_out), None)
+
+    params = {}
+    counts = {}
+    for arm in ARMS:
+        params[arm] = init_rnn_params(seed, arm, masks[arm])
+        counts[arm] = count_params(arm, params[arm])
+        off = params[arm]["W"][masks[arm] == 0]
+        record(f"{arm}_offmask_zero", bool(np.all(off == 0.0)), None)
+        in_deg, _ = degrees(masks[arm])
+        for i in np.flatnonzero(in_deg == 0):
+            record(f"{arm}_zero_fanin_row_{int(i)}_zero", bool(np.all(params[arm]["W"][int(i)] == 0.0)), None)
+    f_count = counts["F_dir"]
+    for arm in ARMS:
+        rel = (counts[arm] - f_count) / f_count
+        record(f"params_{arm}_within_1pct", abs(rel) <= 0.01, {"count": counts[arm], "rel": rel})
+        record(f"params_{arm}_equals_frozen", counts[arm] == FROZEN_PARAMS[arm], counts[arm])
+
+    synth = masks["F_mod"].copy()
+    synth[0, :] = 0
+    try:
+        synth_params = init_rnn_params(seed, "F_mod", synth)
+        record("zero_fanin_init_does_not_raise", True, None)
+        record("zero_fanin_row_remains_zero", bool(np.all(synth_params["W"][0] == 0.0)), None)
+    except Exception as exc:
+        record("zero_fanin_init_does_not_raise", False, str(exc))
+
+    for depth, frozen in FROZEN_MACS.items():
+        n_mac = count_macs_rnn(depth)
+        record(f"rnn_macs_depth_{depth}", n_mac == frozen, n_mac)
+
+    world = draw_world(seed)
+    record(
+        "world_permutations",
+        all(len(set(int(x) for x in world[r])) == N_ENT for r in range(N_REL)),
+        None,
+    )
+    payload = generate_train_val(seed)
+    train, val = payload["train"], payload["val"]
+    record("train_n", train["n"] == N_TRAIN, train["n"])
+    record("val_n", val["n"] == N_VAL, val["n"])
+    record("train_depths", set(int(d) for d in train["depth"]) <= {1, 2, 3}, None)
+    record("val_depth_3_only", set(int(d) for d in val["depth"]) == {3}, None)
+    record("no_train_val_overlap", len(set(train["keys"]) & set(val["keys"])) == 0, None)
+    record("no_duplicate_train", len(set(train["keys"])) == N_TRAIN, None)
+    record("no_duplicate_val", len(set(val["keys"])) == N_VAL, None)
+    record("val_candidates_use_tag7", val_candidate_tag(seed) == 7, val_candidate_tag(seed))
+
+    report["param_counts"] = counts
+    report["ops"] = {str(k): count_macs_rnn(k) for k in FROZEN_MACS}
+    report["rng_ids_checked"] = sorted(set(ids))
+    report["held_seqs"] = [list(s) for s in payload["held_seqs"]]
+    return report
+
+
+def sample_sd(xs) -> float:
+    arr = np.asarray(xs, dtype=np.float64)
+    if arr.size < 2:
+        return float("nan")
+    return float(arr.std(ddof=1))
+
+
+def _is_edge(lr: float, wd: float) -> bool:
+    return float(lr) in EDGE_LR or float(wd) in EDGE_WD
+
+
+def _is_interior(lr: float, wd: float) -> bool:
+    return (not _is_edge(lr, wd))
+
+
+def select_calibration_hyperparameters(rows: list[dict]) -> dict:
+    configs = grid_configs()
+    selected = {}
+    for arm in ARMS:
+        scored = []
+        for t_i, (lr, wd) in enumerate(configs):
+            accs = []
+            for seed in CAL_SEEDS:
+                match = [
+                    r for r in rows
+                    if r["arm"] == arm
+                    and int(r["seed"]) == seed
+                    and hp_key(r["lr"], r["wd"]) == hp_key(lr, wd)
+                ]
+                if len(match) != 1:
+                    raise RuntimeError(f"missing/duplicate score {arm} seed={seed} lr={lr} wd={wd}")
+                acc = float(match[0]["val_acc"])
+                diverged = str(match[0]["diverged"]).lower() in ("true", "1")
+                if diverged or (not math.isfinite(acc)):
+                    acc = 0.0
+                accs.append(acc)
+            scored.append(
+                {
+                    "trial_index": t_i,
+                    "lr": lr,
+                    "wd": wd,
+                    "mean_val_acc": float(np.mean(accs)),
+                    "per_seed_val_acc": {str(s): a for s, a in zip(CAL_SEEDS, accs)},
+                    "sd_val_acc": sample_sd(accs),
+                    "edge": _is_edge(lr, wd),
+                    "interior": _is_interior(lr, wd),
+                }
+            )
+        scored_sorted = sorted(scored, key=lambda d: (-d["mean_val_acc"], d["lr"], d["wd"]))
+        best = scored_sorted[0]
+        interior = [d for d in scored_sorted if d["interior"]]
+        runner = interior[0] if interior else None
+        edge_flag = bool(best["edge"])
+        selected[arm] = {
+            "lr_star": best["lr"],
+            "wd_star": best["wd"],
+            "mean_val_acc": best["mean_val_acc"],
+            "sd_val_acc": best["sd_val_acc"],
+            "per_seed_val_acc": best["per_seed_val_acc"],
+            "lr_edge": best["lr"] in EDGE_LR,
+            "wd_edge": best["wd"] in EDGE_WD,
+            "edge_selection": edge_flag,
+            "runner_up_interior": (
+                None
+                if runner is None
+                else {
+                    "lr": runner["lr"],
+                    "wd": runner["wd"],
+                    "mean_val_acc": runner["mean_val_acc"],
+                    "validation_gap": best["mean_val_acc"] - runner["mean_val_acc"],
+                }
+            ),
+            "grid": scored,
+        }
+    return selected
+
+
+def _selected_rows(rows: list[dict], selected: dict) -> dict:
+    out = {}
+    for arm in ARMS:
+        lr = selected[arm]["lr_star"]
+        wd = selected[arm]["wd_star"]
+        arm_rows = []
+        for seed in CAL_SEEDS:
+            match = [
+                r for r in rows
+                if r["arm"] == arm
+                and int(r["seed"]) == seed
+                and hp_key(r["lr"], r["wd"]) == hp_key(lr, wd)
+            ]
+            if len(match) != 1:
+                raise RuntimeError(f"selected row missing for {arm} seed={seed}")
+            arm_rows.append(match[0])
+        out[arm] = arm_rows
+    return out
+
+
+def pool_calibration_diagnostics(diag_rows: list[dict], selected_rows: dict, d5d6: list[dict]) -> dict:
+    out = {"D1": {}, "D2": {}, "D3": {}, "D4": {}, "classification": {}}
+    for arm in ARMS:
+        rows = selected_rows[arm]
+        train_d = {}
+        for d, n_key, c_key in (
+            (1, "trainfit_d1_n", "trainfit_d1_correct"),
+            (2, "trainfit_d2_n", "trainfit_d2_correct"),
+            (3, "trainfit_d3_n", "trainfit_d3_correct"),
+        ):
+            c = sum(int(r[c_key]) for r in rows)
+            n = sum(int(r[n_key]) for r in rows)
+            train_d[str(d)] = {"correct": c, "n": n, "acc": c / n}
+        val_c = sum(int(r["val_correct"]) for r in rows)
+        val_n = sum(int(r["val_n"]) for r in rows)
+        val = {"correct": val_c, "n": val_n, "acc": val_c / val_n}
+        out["D1"][arm] = {
+            "train_d1": train_d["1"],
+            "train_d2": train_d["2"],
+            "train_d3": train_d["3"],
+            "val_d3_sys": val,
+            "G_d3": train_d["3"]["acc"] - val["acc"],
+        }
+        runs = [r for r in diag_rows if r["arm"] == arm and not r.get("diverged")]
+        if runs:
+            def _pool_probe(key, _runs=runs):
+                correct = 0
+                n = 0
+                per_step = {}
+                for r in _runs:
+                    node = r["D2"][key]
+                    correct += int(node["correct"])
+                    n += int(node["n"])
+                    for t, row in node.get("per_step", {}).items():
+                        slot = per_step.setdefault(t, {"correct": 0, "n": 0})
+                        slot["correct"] += int(row["correct"])
+                        slot["n"] += int(row["n"])
+                for t, slot in per_step.items():
+                    slot["acc"] = slot["correct"] / slot["n"]
+                return {"correct": correct, "n": n, "acc": (correct / n) if n else None, "per_step": per_step}
+
+            out["D2"][arm] = {
+                "val_d3_sys_zero_shot": _pool_probe("val_d3_sys_zero_shot"),
+                "val_d3_sys_ridge": _pool_probe("val_d3_sys_ridge"),
+            }
+            match_c = n = n_err = agree = 0
+            for r in runs:
+                node = r["D3"]["val_d3_sys"]
+                match_c += int(node["SC_match_correct"])
+                n += int(node["n"])
+                n_err += int(node["n_err"])
+                agree += int(node["SC_err_agree_correct"])
+            out["D3"][arm] = {
+                "val_d3_sys": {
+                    "SC_match": match_c / n,
+                    "SC_match_correct": match_c,
+                    "n": n,
+                    "n_err": n_err,
+                    "SC_err_agree": (agree / n_err) if n_err else None,
+                    "SC_err_agree_correct": agree,
+                }
+            }
+        else:
+            out["D2"][arm] = {"applicable": True, "diverged_or_missing": True}
+            out["D3"][arm] = {"diverged_or_missing": True}
+        A = {1: train_d["1"]["acc"], 2: train_d["2"]["acc"], 3: val["acc"]}
+        out["D4"][arm] = {
+            "A": {str(k): v for k, v in A.items()},
+            "p1": A[1],
+            "log_slope": ols_log_slope(A),
+        }
+        out["classification"][arm] = {
+            "note": "descriptive only; never alters calibration selection or any verdict",
+            "val_d3_sys": val["acc"],
+            "G_d3": out["D1"][arm]["G_d3"],
+        }
+
+    d5_pool = {"val_d3_sys": {"correct": 0, "n": 0}, "heldout": None}
+    d6_pool = {
+        name: {"val_d3_sys": {"correct": 0, "n": 0}, "heldout": None}
+        for name in ("a_start", "b_last_relation", "c_start_last_relation")
+    }
+    for row in d5d6:
+        d5_pool["val_d3_sys"]["correct"] += int(row["d5"]["val_d3_sys"]["correct"])
+        d5_pool["val_d3_sys"]["n"] += int(row["d5"]["val_d3_sys"]["n"])
+        for name in d6_pool:
+            d6_pool[name]["val_d3_sys"]["correct"] += int(row["d6"][name]["val_d3_sys"]["correct"])
+            d6_pool[name]["val_d3_sys"]["n"] += int(row["d6"][name]["val_d3_sys"]["n"])
+    if d5_pool["val_d3_sys"]["n"]:
+        d5_pool["val_d3_sys"]["acc"] = d5_pool["val_d3_sys"]["correct"] / d5_pool["val_d3_sys"]["n"]
+    for name in d6_pool:
+        if d6_pool[name]["val_d3_sys"]["n"]:
+            d6_pool[name]["val_d3_sys"]["acc"] = (
+                d6_pool[name]["val_d3_sys"]["correct"] / d6_pool[name]["val_d3_sys"]["n"]
+            )
+    out["D5"] = d5_pool
+    out["D6"] = d6_pool
+    return out
+
+
+def calibration_between_seed_sds(selected: dict) -> dict:
+    arm_sd = {}
+    e_item = modelled_energy(count_macs_rnn(3))["E_primary_J"]
+    e_run = e_item * N_VAL
+    for arm in ARMS:
+        accs = [selected[arm]["per_seed_val_acc"][str(s)] for s in CAL_SEEDS]
+        bits = [N_VAL * delivered_bits_per_item(1.0 - a) for a in accs]
+        eta = [(b / e_run) if e_run > 0 else 0.0 for b in bits]
+        arm_sd[arm] = {
+            "sd_val_acc": sample_sd(accs),
+            "mean_val_acc": float(np.mean(accs)),
+            "sd_bits_cal_val": sample_sd(bits),
+            "sd_eta_cal_val": sample_sd(eta),
+            "limitation": "estimated on val_d3_sys (512 items/seed), not held-out depths 4-6",
+        }
+    return arm_sd
+
+
+def n50_sensitivity_check(selected: dict) -> dict:
+    paired = {}
+    for ctrl in ("L_sym", "L_ring", "S"):
+        diffs = [
+            selected["F_dir"]["per_seed_val_acc"][str(s)] - selected[ctrl]["per_seed_val_acc"][str(s)]
+            for s in CAL_SEEDS
+        ]
+        sd = sample_sd(diffs)
+        se = (sd / math.sqrt(PROTOCOL_N)) if math.isfinite(sd) else float("nan")
+        paired[f"F_dir_minus_{ctrl}"] = {
+            "sd_paired_val_acc": sd,
+            "mean_paired_val_acc": float(np.mean(diffs)),
+            "se_n50": se,
+            "ci95_halfwidth_n50": (1.959963984540054 * se) if math.isfinite(se) else None,
+        }
+    plan_se = PROTOCOL_PLANNING_SD / math.sqrt(PROTOCOL_N)
+    return {
+        "protocol_design": {
+            "n": PROTOCOL_N,
+            "planning_sd_from_pf_j30": PROTOCOL_PLANNING_SD,
+            "planning_se": plan_se,
+            "planning_ci95_halfwidth": 1.959963984540054 * plan_se,
+        },
+        "from_calibration_sds": paired,
+        "cannot_change_n_or_thresholds": True,
+        "reported_only": True,
+        "limitation": (
+            "SDs and this sensitivity check use val_d3_sys accuracy on calibration "
+            "seeds 24101-24110. Held-out depths 4-6 were not generated, so these "
+            "SDs are not held-out test SDs. Protocol n=50 and all thresholds stay fixed."
+        ),
+    }
+
+
+def write_calibration_cache_manifest() -> dict:
+    files = []
+    for name in (
+        "calibration_scores.csv",
+        "calibration_diagnostics.json",
+        "calibration.json",
+        "calibration_run_info.json",
+        "seed24101_invariants.json",
+        "calibration_grid.csv",
+        "calibration_selected_per_seed.csv",
+    ):
+        path = os.path.join(RES, name)
+        if os.path.exists(path):
+            files.append({"path": f"results/{name}", "sha256": sha256_file(path)})
+    if os.path.isdir(CKPT):
+        for fn in sorted(os.listdir(CKPT)):
+            if fn.startswith("cal_") and fn.endswith(".pt"):
+                path = os.path.join(CKPT, fn)
+                files.append({"path": path, "sha256": sha256_file(path)})
+    manifest = {
+        "stage": "calibration",
+        "files": files,
+        "status_qualification": STATUS_QUALIFICATION,
+    }
+    with open(os.path.join(RES, "calibration_cache_manifest.json"), "w") as f:
+        json.dump(manifest, f, indent=2)
+    return manifest
+
+
+def _write_calibration_csvs(selected: dict) -> None:
+    grid_path = os.path.join(RES, "calibration_grid.csv")
+    with open(grid_path, "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["arm", "trial_index", "lr", "wd", "mean_val_d3_sys", "sd_val_d3_sys", "selected", "edge"])
+        for arm in ARMS:
+            for cell in selected[arm]["grid"]:
+                is_sel = hp_key(cell["lr"], cell["wd"]) == hp_key(selected[arm]["lr_star"], selected[arm]["wd_star"])
+                w.writerow([
+                    arm, cell["trial_index"], cell["lr"], cell["wd"],
+                    cell["mean_val_acc"], cell["sd_val_acc"], is_sel, cell["edge"],
+                ])
+    sel_csv = os.path.join(RES, "calibration_selected_per_seed.csv")
+    with open(sel_csv, "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["arm", "seed", "lr_star", "wd_star", "val_d3_sys_acc"])
+        for arm in ARMS:
+            for s in CAL_SEEDS:
+                w.writerow([
+                    arm, s, selected[arm]["lr_star"], selected[arm]["wd_star"],
+                    selected[arm]["per_seed_val_acc"][str(s)],
+                ])
+
+
+def build_calibration_record(
+    rows: list[dict],
+    selected: dict,
+    diagnostics: dict | None,
+    invariants: dict | None,
+    deviations: list[str],
+    wall_clock_s: float | None = None,
+    start_utc: str | None = None,
+    end_utc: str | None = None,
+) -> dict:
+    expected = len(ARMS) * TRIALS_PER_ARM * len(CAL_SEEDS)
+    if len(rows) != expected:
+        raise RuntimeError(f"expected {expected} calibration rows, found {len(rows)}")
+    seeds_seen = sorted({int(r["seed"]) for r in rows})
+    if seeds_seen != list(CAL_SEEDS):
+        raise RuntimeError(f"calibration scores contain unexpected seeds: {seeds_seen}")
+    if any(s in TEST_SEEDS for s in seeds_seen):
+        raise RuntimeError("test seed found in calibration scores")
+    budget = frozen_pilot_budget()
+    budgets = {int(r["budget"]) for r in rows}
+    if budgets != {budget}:
+        raise RuntimeError(f"calibration budget is not exclusively {budget}: {budgets}")
+    arm_sd = calibration_between_seed_sds(selected)
+    sensitivity = n50_sensitivity_check(selected)
+    edge_flags = {
+        arm: {
+            "edge_selection": selected[arm]["edge_selection"],
+            "lr_edge": selected[arm]["lr_edge"],
+            "wd_edge": selected[arm]["wd_edge"],
+            "runner_up_interior": selected[arm]["runner_up_interior"],
+        }
+        for arm in ARMS
+    }
+    return {
+        "protocol_commit": PROTOCOL_COMMIT,
+        "protocol_blob": PROTOCOL_BLOB,
+        "protocol_sha256": PROTOCOL_SHA256,
+        "stage": "calibration",
+        "analysis_plan_reference": (
+            f"PROTOCOL.md Sections 6-8 at commit {PROTOCOL_COMMIT} (blob {PROTOCOL_BLOB})"
+        ),
+        "pilot_budget": budget,
+        "test_stage_ran": False,
+        "heldout_test_items_generated": False,
+        "heldout_depth_4_6_generated_on_calibration_seeds": False,
+        "tag13_instantiated": False,
+        "tag15_instantiated": False,
+        "tag20_instantiated": False,
+        "tag21_instantiated": False,
+        "tag22_instantiated": False,
+        "cal_seeds": list(CAL_SEEDS),
+        "pilot_seeds": list(PILOT_SEEDS),
+        "test_seeds": list(TEST_SEEDS),
+        "test_seeds_status": "reserved/unused",
+        "calibration_seeds_touched": True,
+        "test_seeds_touched": False,
+        "cal_evals_total": len(rows),
+        "cal_evals_distinct_per_arm": {arm: TRIALS_PER_ARM for arm in ARMS},
+        "grid": {"lr": list(LR_GRID), "wd": list(WD_GRID), "n_trials_per_arm": TRIALS_PER_ARM},
+        "selection_rule": (
+            "mean val_d3_sys accuracy (512 queries/seed, K=8) averaged equally over "
+            "calibration seeds 24101-24110; ties take lower lr, then lower wd; "
+            "non-finite runs score 0 and are never rerun"
+        ),
+        "selected": {
+            arm: {
+                "lr_star": selected[arm]["lr_star"],
+                "wd_star": selected[arm]["wd_star"],
+                "mean_val_acc": selected[arm]["mean_val_acc"],
+                "sd_val_acc": selected[arm]["sd_val_acc"],
+                "lr_edge": selected[arm]["lr_edge"],
+                "wd_edge": selected[arm]["wd_edge"],
+                "edge_selection": selected[arm]["edge_selection"],
+                "runner_up_interior": selected[arm]["runner_up_interior"],
+                "per_seed_val_acc": selected[arm]["per_seed_val_acc"],
+                "grid": selected[arm]["grid"],
+            }
+            for arm in ARMS
+        },
+        "edge_handling": edge_flags,
+        "between_seed_sd": arm_sd,
+        "n50_sensitivity": sensitivity,
+        "diagnostics_D1_D6": diagnostics,
+        "invariants_seed24101_pass": None if invariants is None else bool(invariants.get("pass")),
+        "energy_constants": {
+            "c_MAC_J": C_MAC,
+            "c_read_J": C_READ,
+            "c_write_J": C_WRITE,
+            "E_seed_J": 0.0224587776,
+            "E_total_n50_J": 1.1229388800,
+            "memory_rule": "each counted MAC charged two 32-bit reads and one 32-bit write",
+        },
+        "nonfinite_runs": [
+            {
+                "arm": r["arm"],
+                "seed": int(r["seed"]),
+                "lr": float(r["lr"]),
+                "wd": float(r["wd"]),
+                "reason": r.get("reason"),
+                "diverge_step": r.get("diverge_step"),
+            }
+            for r in rows
+            if str(r["diverged"]).lower() in ("true", "1")
+        ],
+        "execution_deviations": list(deviations),
+        "status_qualification": STATUS_QUALIFICATION,
+        "wall_clock_calibration_s": wall_clock_s,
+        "wall_clock_start_utc": start_utc,
+        "wall_clock_end_utc": end_utc,
+        "code_sha256": {
+            "src/pf_j32.py": sha256_file(os.path.join(BASE, "src", "pf_j32.py")),
+            "src/analyze.py": sha256_file(os.path.join(BASE, "src", "analyze.py")),
+            "PROTOCOL.md": sha256_file(os.path.join(BASE, "PROTOCOL.md")),
+        },
+        "code_git_blob": {
+            "src/pf_j32.py": git_blob_sha1(os.path.join(BASE, "src", "pf_j32.py")),
+            "src/analyze.py": git_blob_sha1(os.path.join(BASE, "src", "analyze.py")),
+            "PROTOCOL.md": git_blob_sha1(os.path.join(BASE, "PROTOCOL.md")),
+        },
+    }
+
+
+def write_freeze_json(record: dict) -> dict:
+    freeze = {
+        "stage": "calibration_freeze",
+        "protocol_commit": PROTOCOL_COMMIT,
+        "protocol_blob": PROTOCOL_BLOB,
+        "protocol_sha256": PROTOCOL_SHA256,
+        "analysis_plan_reference": record["analysis_plan_reference"],
+        "code_git_blob": record["code_git_blob"],
+        "code_sha256": record["code_sha256"],
+        "pilot_budget": record["pilot_budget"],
+        "selected_hyperparameters": {
+            arm: {"lr": record["selected"][arm]["lr_star"], "wd": record["selected"][arm]["wd_star"]}
+            for arm in ARMS
+        },
+        "edge_handling": record["edge_handling"],
+        "between_seed_sd": record["between_seed_sd"],
+        "n50_sensitivity": record["n50_sensitivity"],
+        "energy_constants": record["energy_constants"],
+        "pilot_seeds": list(PILOT_SEEDS),
+        "cal_seeds": list(CAL_SEEDS),
+        "test_seeds": list(TEST_SEEDS),
+        "tag20_generated": False,
+        "heldout_depth_4_6_generated_on_calibration_seeds": False,
+        "test_seeds_touched": False,
+        "execution_deviations": list(record.get("execution_deviations") or []),
+        "status_qualification": STATUS_QUALIFICATION,
+    }
+    path = os.path.join(RES, "freeze.json")
+    with open(path, "w") as f:
+        json.dump(_jsonable(freeze), f, indent=2)
+    return freeze
+
+
+def run_freeze_stage() -> dict:
+    """Write results/freeze.json from completed calibration. Generates no tag-20 query."""
+    assert_protocol_unchanged()
+    rows = load_cal_score_rows()
+    selected = select_calibration_hyperparameters(rows)
+    run_info = {}
+    info_path = os.path.join(RES, "calibration_run_info.json")
+    if os.path.exists(info_path):
+        with open(info_path) as f:
+            run_info = json.load(f)
+    deviations = list(run_info.get("execution_deviations") or [])
+    record = build_calibration_record(rows, selected, None, None, deviations)
+    freeze = write_freeze_json(record)
+    print(json.dumps({"freeze": "results/freeze.json", "pilot_budget": freeze["pilot_budget"], "tag20_generated": False}, indent=2))
+    return freeze
+
+
+def run_calibration_stage(workers: int = 4) -> dict:
+    if TEST_STAGE_ENABLED:
+        raise ForbiddenStage("test stage must remain disabled during calibration")
+    enable_calibration_stage()
+    assert_protocol_unchanged()
+    os.makedirs(RES, exist_ok=True)
+    budget = frozen_pilot_budget()
+    start_utc = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    t_all = time.time()
+    deviations: list[str] = []
+
+    print("running calibration structural invariants on seed 24101", flush=True)
+    inv = run_calibration_invariants(CAL_INVARIANT_SEED)
+    inv_path = os.path.join(RES, "seed24101_invariants.json")
+    with open(inv_path, "w") as f:
+        json.dump(_jsonable(inv), f, indent=2)
+    if not inv["pass"]:
+        raise RuntimeError(f"seed-24101 invariants failed: {inv_path}")
+
+    for seed in CAL_SEEDS:
+        print(f"preparing calibration train/val data seed={seed} (no tag 13, no tag 20)", flush=True)
+        ensure_seed_cache(seed, max_steps=budget)
+
+    done = load_cal_done_keys()
+    jobs = []
+    resume_eval = 0
+    configs = grid_configs()
+    for arm in ARMS:
+        for t_i, (lr, wd) in enumerate(configs):
+            for seed in CAL_SEEDS:
+                key = (arm, seed, hp_key(lr, wd))
+                if key in done:
+                    continue
+                ckpt = cal_ckpt_path(arm, seed, lr, wd)
+                resume_only = os.path.exists(ckpt)
+                if resume_only:
+                    resume_eval += 1
+                jobs.append(
+                    {
+                        "arm": arm,
+                        "seed": seed,
+                        "budget": int(budget),
+                        "lr": float(lr),
+                        "wd": float(wd),
+                        "trial_index": t_i,
+                        "ckpt": ckpt,
+                        "resume_eval_only": resume_only,
+                    }
+                )
+    target = len(ARMS) * TRIALS_PER_ARM * len(CAL_SEEDS)
+    if done or resume_eval:
+        deviations.append(
+            "Calibration resume: skipped "
+            f"{len(done)} completed score rows and evaluated {resume_eval} existing "
+            "checkpoints without retraining or re-drawing cached worlds/queries/batches."
+        )
+    print(
+        f"calibration jobs remaining: {len(jobs)} (already done {len(done)}; target {target})",
+        flush=True,
+    )
+    t0 = time.time()
+    n_done = 0
+    if workers <= 1:
+        for job in jobs:
+            result = _cal_train_worker(job)
+            append_cal_score(result)
+            n_done += 1
+            print(
+                f"[{n_done}/{len(jobs)}] {result['arm']} seed={result['seed']} "
+                f"lr={result['lr']} wd={result['wd']} val={result.get('val_acc')} "
+                f"ok={result.get('ok')} {result.get('seconds', 0):.1f}s",
+                flush=True,
+            )
+    else:
+        with ProcessPoolExecutor(max_workers=workers) as ex:
+            futs = {ex.submit(_cal_train_worker, job): job for job in jobs}
+            for fut in as_completed(futs):
+                result = fut.result()
+                append_cal_score(result)
+                n_done += 1
+                print(
+                    f"[{n_done}/{len(jobs)}] {result['arm']} seed={result['seed']} "
+                    f"lr={result['lr']} wd={result['wd']} val={result.get('val_acc')} "
+                    f"ok={result.get('ok')} {result.get('seconds', 0):.1f}s "
+                    f"elapsed={time.time()-t0:.0f}s",
+                    flush=True,
+                )
+    train_seconds = time.time() - t0
+    print(f"calibration training finished in {train_seconds:.1f}s", flush=True)
+
+    rows = load_cal_score_rows()
+    if len(rows) != target:
+        raise RuntimeError(
+            f"partial calibration run cannot be used for selection: {len(rows)} of {target} rows present"
+        )
+    keys = [(r["arm"], int(r["seed"]), hp_key(r["lr"], r["wd"])) for r in rows]
+    if len(keys) != len(set(keys)):
+        raise RuntimeError("duplicate calibration score rows; refusing selection")
+
+    selected = select_calibration_hyperparameters(rows)
+    print("selected hyperparameters:", flush=True)
+    for arm in ARMS:
+        print(
+            f"  {arm}: lr={selected[arm]['lr_star']} wd={selected[arm]['wd_star']} "
+            f"mean_val={selected[arm]['mean_val_acc']:.6f} "
+            f"edge={selected[arm]['edge_selection']}",
+            flush=True,
+        )
+
+    print("computing firewalled diagnostics D1-D6 on val_d3_sys at selected hyperparameters", flush=True)
+    t2 = time.time()
+    diag_jobs = []
+    for arm in ARMS:
+        lr = selected[arm]["lr_star"]
+        wd = selected[arm]["wd_star"]
+        for seed in CAL_SEEDS:
+            diag_jobs.append(
+                {
+                    "arm": arm,
+                    "seed": seed,
+                    "budget": int(budget),
+                    "lr": lr,
+                    "wd": wd,
+                    "ckpt": cal_ckpt_path(arm, seed, lr, wd),
+                }
+            )
+    diag_rows = []
+    if workers <= 1:
+        for job in diag_jobs:
+            diag_rows.append(_cal_diag_worker(job))
+    else:
+        with ProcessPoolExecutor(max_workers=workers) as ex:
+            futs = {ex.submit(_cal_diag_worker, job): job for job in diag_jobs}
+            for fut in as_completed(futs):
+                diag_rows.append(fut.result())
+    d5d6 = [compute_d5_d6_for_seed(seed, include_heldout=False) for seed in CAL_SEEDS]
+    selected_rows = _selected_rows(rows, selected)
+    diagnostics = pool_calibration_diagnostics(diag_rows, selected_rows, d5d6)
+    print(f"diagnostics finished in {time.time()-t2:.1f}s", flush=True)
+    with open(os.path.join(RES, "calibration_diagnostics.json"), "w") as f:
+        json.dump(_jsonable({"per_run": diag_rows, "d5_d6_per_seed": d5d6, "pooled": diagnostics}), f, indent=2)
+
+    _write_calibration_csvs(selected)
+    wall = time.time() - t_all
+    end_utc = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    record = build_calibration_record(rows, selected, diagnostics, inv, deviations, wall, start_utc, end_utc)
+    record["wall_clock_training_s"] = train_seconds
+    with open(os.path.join(RES, "calibration.json"), "w") as f:
+        json.dump(_jsonable(record), f, indent=2)
+    run_info = {
+        "stage": "calibration",
+        "protocol_commit": PROTOCOL_COMMIT,
+        "protocol_blob": PROTOCOL_BLOB,
+        "pilot_budget": budget,
+        "cal_seeds": list(CAL_SEEDS),
+        "test_seeds_status": "reserved/unused",
+        "test_seeds_touched": False,
+        "tag13_instantiated": False,
+        "tag15_instantiated": False,
+        "tag20_instantiated": False,
+        "tag21_instantiated": False,
+        "tag22_instantiated": False,
+        "n_train_runs": len(rows),
+        "n_nonfinite_runs": len(record["nonfinite_runs"]),
+        "execution_deviations": list(deviations),
+        "started_utc": start_utc,
+        "ended_utc": end_utc,
+        "wall_clock_training_s": train_seconds,
+        "wall_clock_stage_s": wall,
+        "workers": int(workers),
+        "STREAM_BASE": STREAM_BASE,
+        "status_qualification": STATUS_QUALIFICATION,
+        "code_sha256": record["code_sha256"],
+        "code_git_blob": record["code_git_blob"],
+    }
+    with open(os.path.join(RES, "calibration_run_info.json"), "w") as f:
+        json.dump(_jsonable(run_info), f, indent=2)
+    write_calibration_cache_manifest()
+    return record
+
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="PF-J32 implementation")
     parser.add_argument(
         "--stage",
-        choices=("invariants", "static-masks", "pilot", "calibrate", "test"),
+        choices=("invariants", "static-masks", "pilot", "calibrate", "freeze", "test"),
         required=True,
     )
     parser.add_argument("--workers", type=int, default=4)
@@ -2832,13 +3785,9 @@ def main(argv=None):
         help="static-masks only: must be 24001 if provided",
     )
     args = parser.parse_args(argv)
-    if args.stage == "calibrate":
-        raise ForbiddenStage(
-            "calibration is hard-disabled: this commit implements the learnability pilot only"
-        )
     if args.stage == "test":
         raise ForbiddenStage(
-            "confirmatory test is hard-disabled: this commit implements the learnability pilot only"
+            "confirmatory test is hard-disabled: this commit implements pilot and calibration only"
         )
     if args.stage == "static-masks":
         seeds = None if args.seed is None else [int(args.seed)]
@@ -2856,6 +3805,23 @@ def main(argv=None):
         print(json.dumps({"pass": inv["pass"], "path": path}, indent=2))
         if not inv["pass"]:
             sys.exit(1)
+        return
+    if args.stage == "calibrate":
+        record = run_calibration_stage(workers=max(1, args.workers))
+        print(
+            json.dumps(
+                {
+                    "stage": "calibration",
+                    "pilot_budget": record["pilot_budget"],
+                    "n_rows": record["cal_evals_total"],
+                    "tag20_instantiated": False,
+                },
+                indent=2,
+            )
+        )
+        return
+    if args.stage == "freeze":
+        run_freeze_stage()
         return
     summary = run_pilot(workers=max(1, args.workers))
     print(
