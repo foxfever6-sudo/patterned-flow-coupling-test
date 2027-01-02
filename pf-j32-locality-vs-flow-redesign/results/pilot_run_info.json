@@ -1,0 +1,61 @@
+{
+  "protocol_commit": "69e08bd87167ced320748572929dbf4ef821d652",
+  "protocol_blob": "9e2dd02b1a4d6d2a4ff5d94e510f6ba09314cb4a",
+  "protocol_sha256": "2f85a6d2968a7b7f786d92598243022076384fbd74c02909e80c12999fff19b8",
+  "pf_j30_source_commit": "807089b9d96d8098274941a64d6f57015a7dc98b",
+  "pf_j31_source_commit": "6260184386017925bf27b35c3cbba02361de1a2c",
+  "stage": "learnability_pilot",
+  "pilot_outcome": "PASS",
+  "selected_budget": 25000,
+  "stop_reason": null,
+  "floor_check_ran": true,
+  "floor_check_outcome": "PASS",
+  "tag13_generated": true,
+  "tag20_touched": false,
+  "calibration_seeds_touched": false,
+  "test_seeds_touched": false,
+  "pilot_seeds": [
+    24001,
+    24002,
+    24003,
+    24004,
+    24005
+  ],
+  "calibration_seeds_status": "reserved/unused",
+  "test_seeds_status": "reserved/unused",
+  "lr": 0.003,
+  "wd": 0.0001,
+  "budgets": [
+    25000,
+    50000
+  ],
+  "budgets_trained": [
+    25000
+  ],
+  "budgets_evaluated_step2": [
+    25000
+  ],
+  "n_train_runs": 25,
+  "n_nonfinite_runs": 0,
+  "execution_deviations": [],
+  "started_utc": "2027-01-02T00:43:32Z",
+  "ended_utc": "2027-01-02T00:56:38Z",
+  "wall_clock_training_s": 779.0739212036133,
+  "wall_clock_floor_check_s": 2.916137456893921,
+  "wall_clock_diagnostics_s": 4.741796493530273,
+  "wall_clock_stage_s": 786.4393634796143,
+  "workers": 4,
+  "STREAM_BASE": 2610000,
+  "status_qualification": "Exploratory: code and pilot only, with AI-only audits and no human auditor. Not a conformant pre-registered confirmatory study at this stage.",
+  "library_versions": {
+    "python": "3.12.3",
+    "numpy": "1.26.4",
+    "torch": "2.16.0+cpu"
+  },
+  "code_sha256": {
+    "src/pf_j32.py": "82d24bf991b67d09ada49aad684874ddb17a04713dac04c6b08af82b52c5c622",
+    "src/analyze.py": "7b74ab371e56a8b659c834af384c670796f029be2ad441415c531cced3807ec0",
+    "PROTOCOL.md": "2f85a6d2968a7b7f786d92598243022076384fbd74c02909e80c12999fff19b8"
+  },
+  "standalone_analysis_ran": true
+}

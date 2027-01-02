@@ -1,0 +1,122 @@
+{
+  "stage": "pilot",
+  "files": [
+    {
+      "path": "results/pilot_scores.csv",
+      "sha256": "7c0eeb3a351aa3fc724c1804a3029686fedf269682aefd3f789a868d3f3fd358"
+    },
+    {
+      "path": "results/pilot_heldout_floor.csv",
+      "sha256": "163d1f3db9d0911b263c6485acbb99a724bb4a60f130b28cb54598943bb663a3"
+    },
+    {
+      "path": "results/pilot_diagnostics.json",
+      "sha256": "27186e9f50e219fa5028a58d287b1a4a832ef39fb4df5fedb71ee78b0e1fe22b"
+    },
+    {
+      "path": "results/seed24001_invariants.json",
+      "sha256": "7c8cdc3788943f79c456e40e4e12ee95cf2ed2f7a28daf8aba1a32adf7c02eed"
+    },
+    {
+      "path": "/tmp/pf_j32_ckpts/F_dir_seed24001_budget25000.pt",
+      "sha256": "d03f7b506c342fa446f60a62fc56d451de28bae70d230e2bada4d060dadf179e"
+    },
+    {
+      "path": "/tmp/pf_j32_ckpts/F_dir_seed24002_budget25000.pt",
+      "sha256": "84e4ceb471294d88207eeca75b92ecced98ff497126e602c17982b4e2955ce04"
+    },
+    {
+      "path": "/tmp/pf_j32_ckpts/F_dir_seed24003_budget25000.pt",
+      "sha256": "6f1b9cdc219a8e6f2e0aba55bfdda3838af1a4126d3e50fde7fa26e1c0bca49c"
+    },
+    {
+      "path": "/tmp/pf_j32_ckpts/F_dir_seed24004_budget25000.pt",
+      "sha256": "5ad1880b701e508f03ee6f8e4f0f0aa15467343b2ee2854a2fc6e2daf56417a5"
+    },
+    {
+      "path": "/tmp/pf_j32_ckpts/F_dir_seed24005_budget25000.pt",
+      "sha256": "194611c58b62b9f91a6fcce85f5b08c416c1f8acbd708fde2d2968ebf9991d5b"
+    },
+    {
+      "path": "/tmp/pf_j32_ckpts/F_mod_seed24001_budget25000.pt",
+      "sha256": "5147d19156033090929b00d033765c2bed5d4f97b915903ba630c7a5c32a79e6"
+    },
+    {
+      "path": "/tmp/pf_j32_ckpts/F_mod_seed24002_budget25000.pt",
+      "sha256": "49d3b98069b768933129d401351c25b712dc96e420ea3052a9d8f2ca00d64210"
+    },
+    {
+      "path": "/tmp/pf_j32_ckpts/F_mod_seed24003_budget25000.pt",
+      "sha256": "5a90729e0caea07324c5f76ed0362e095d5d1ecc9bd35da09ac9a3a73553bef6"
+    },
+    {
+      "path": "/tmp/pf_j32_ckpts/F_mod_seed24004_budget25000.pt",
+      "sha256": "fcc0d96fc750f1590999fae84b9aeb0865fac344ab02ef05c94387206f3cc6d5"
+    },
+    {
+      "path": "/tmp/pf_j32_ckpts/F_mod_seed24005_budget25000.pt",
+      "sha256": "0d7a38c3705e7a685750d81df00bedca0359c672459a1f7593154e53ce3ae93b"
+    },
+    {
+      "path": "/tmp/pf_j32_ckpts/L_ring_seed24001_budget25000.pt",
+      "sha256": "66fb8eb912874a42cf23085485220c2d22b6efd59173f44079e4e6a9f273e7d1"
+    },
+    {
+      "path": "/tmp/pf_j32_ckpts/L_ring_seed24002_budget25000.pt",
+      "sha256": "cef4003f1d00a7931de93a4513051509ac10dd4bc798e588e5ed70a5eb051e2e"
+    },
+    {
+      "path": "/tmp/pf_j32_ckpts/L_ring_seed24003_budget25000.pt",
+      "sha256": "d1021e401c359b2e620013fdc2c9fe8a8f97e91ca3ec9b37cca8f250c63e90ce"
+    },
+    {
+      "path": "/tmp/pf_j32_ckpts/L_ring_seed24004_budget25000.pt",
+      "sha256": "e42691b1560905d0f3158c9ff7e3cfd8d761c08a8e52d8f7d3755a72657d55c4"
+    },
+    {
+      "path": "/tmp/pf_j32_ckpts/L_ring_seed24005_budget25000.pt",
+      "sha256": "2436dac85fc4fa68c00bbe8ff09dac2a6ef9a20416bb5341526b2d7ace1e43ed"
+    },
+    {
+      "path": "/tmp/pf_j32_ckpts/L_sym_seed24001_budget25000.pt",
+      "sha256": "dfb3ce8d2f488ce64d0bb480e9cdbf26936952d61b5cf886e3f2f77a8c2c9c66"
+    },
+    {
+      "path": "/tmp/pf_j32_ckpts/L_sym_seed24002_budget25000.pt",
+      "sha256": "bfdb07b405d3d1458d5996edc727444186fc974fe2dd5f441539d3f550526b2b"
+    },
+    {
+      "path": "/tmp/pf_j32_ckpts/L_sym_seed24003_budget25000.pt",
+      "sha256": "771951509ea24c5e6dfccfd92b6fb551bef4a0d7e5fe538c7cca1ba2ee221a64"
+    },
+    {
+      "path": "/tmp/pf_j32_ckpts/L_sym_seed24004_budget25000.pt",
+      "sha256": "3e0960c6f5c2f11cb6f7b9624633233398c7318fcea83ff3e9ba83b433ea3806"
+    },
+    {
+      "path": "/tmp/pf_j32_ckpts/L_sym_seed24005_budget25000.pt",
+      "sha256": "0102aaf7cb1a34c6d3f6b6cf31e1cbd7f9f12e9b53b739508825fcf4aa782495"
+    },
+    {
+      "path": "/tmp/pf_j32_ckpts/S_seed24001_budget25000.pt",
+      "sha256": "98b3dd5ed6074fea8b12322c484dc9530953af645bb2ef2ebf0163d8b89e51be"
+    },
+    {
+      "path": "/tmp/pf_j32_ckpts/S_seed24002_budget25000.pt",
+      "sha256": "3060e580d269c320202e89059e169c91e47c2192aaafb863473596976edd21f3"
+    },
+    {
+      "path": "/tmp/pf_j32_ckpts/S_seed24003_budget25000.pt",
+      "sha256": "2f938d1e08a0d451030ec508f3c2377e3b8971d0cf568a1a970da304cc3f116f"
+    },
+    {
+      "path": "/tmp/pf_j32_ckpts/S_seed24004_budget25000.pt",
+      "sha256": "57360f32a58265d046830943b48c3b63ea1d7a0872209c58d390fb095ea2eb2d"
+    },
+    {
+      "path": "/tmp/pf_j32_ckpts/S_seed24005_budget25000.pt",
+      "sha256": "b224e5291a8dc5c7a93931180b98e1bbef6ccc97165ff972e72e96eebb398ccb"
+    }
+  ],
+  "status_qualification": "Exploratory: code and pilot only, with AI-only audits and no human auditor. Not a conformant pre-registered confirmatory study at this stage."
+}

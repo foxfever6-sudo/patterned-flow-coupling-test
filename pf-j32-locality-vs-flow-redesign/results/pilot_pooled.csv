@@ -1,0 +1,6 @@
+budget,arm,val_correct,val_n,val_acc,train_d1_correct,train_d1_n,train_d1_acc,trainfit_correct,trainfit_n,trainfit_acc,trainfit_d1_acc,trainfit_d2_acc,trainfit_d3_acc,bar_role
+25000,F_dir,2014,2560,0.78671875,640,640,1.0,10880,10880,1.0,1.0,1.0,1.0,enters_pilot_bars
+25000,L_sym,1917,2560,0.748828125,640,640,1.0,10880,10880,1.0,1.0,1.0,1.0,enters_pilot_bars
+25000,L_ring,1993,2560,0.778515625,640,640,1.0,10880,10880,1.0,1.0,1.0,1.0,enters_pilot_bars
+25000,S,1804,2560,0.7046875,640,640,1.0,10880,10880,1.0,1.0,1.0,1.0,enters_pilot_bars
+25000,F_mod,1984,2560,0.775,640,640,1.0,10880,10880,1.0,1.0,1.0,1.0,reported_only

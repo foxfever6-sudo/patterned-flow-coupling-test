@@ -1,0 +1,683 @@
+{
+  "seed": 24001,
+  "checks": {
+    "rng_ids_unique": {
+      "ok": true,
+      "detail": {
+        "n": 65
+      }
+    },
+    "rng_envelope_pilot": {
+      "ok": true,
+      "detail": {
+        "min": 5010101,
+        "max": 5010517
+      }
+    },
+    "rng_formula_seed24001_tag1": {
+      "ok": true,
+      "detail": 5010101
+    },
+    "stream_base": {
+      "ok": true,
+      "detail": 2610000
+    },
+    "pilot_seeds": {
+      "ok": true,
+      "detail": [
+        24001,
+        24002,
+        24003,
+        24004,
+        24005
+      ]
+    },
+    "forbidden_seeds_and_tags_refused": {
+      "ok": true,
+      "detail": {
+        "n": 15
+      }
+    },
+    "F_dir_nnz": {
+      "ok": true,
+      "detail": 3072
+    },
+    "F_dir_uniform_k12": {
+      "ok": true,
+      "detail": null
+    },
+    "F_dir_no_self_loops": {
+      "ok": true,
+      "detail": 0
+    },
+    "L_sym_nnz": {
+      "ok": true,
+      "detail": 3072
+    },
+    "L_sym_uniform_k12": {
+      "ok": true,
+      "detail": null
+    },
+    "L_sym_no_self_loops": {
+      "ok": true,
+      "detail": 0
+    },
+    "L_ring_nnz": {
+      "ok": true,
+      "detail": 3072
+    },
+    "L_ring_uniform_k12": {
+      "ok": true,
+      "detail": null
+    },
+    "L_ring_no_self_loops": {
+      "ok": true,
+      "detail": 0
+    },
+    "S_nnz": {
+      "ok": true,
+      "detail": 3072
+    },
+    "S_uniform_k12": {
+      "ok": true,
+      "detail": null
+    },
+    "S_no_self_loops": {
+      "ok": true,
+      "detail": 0
+    },
+    "F_mod_nnz": {
+      "ok": true,
+      "detail": 3072
+    },
+    "L_sym_symmetric": {
+      "ok": true,
+      "detail": null
+    },
+    "L_ring_symmetric": {
+      "ok": true,
+      "detail": null
+    },
+    "F_dir_not_symmetric": {
+      "ok": true,
+      "detail": null
+    },
+    "F_dir_stage_counts": {
+      "ok": true,
+      "detail": {
+        "intra": 1024,
+        "forward": 2048,
+        "backward": 0,
+        "other": 0
+      }
+    },
+    "L_sym_stage_counts": {
+      "ok": true,
+      "detail": {
+        "intra": 1024,
+        "forward": 1024,
+        "backward": 1024,
+        "other": 0
+      }
+    },
+    "S_in_degree_preserved": {
+      "ok": true,
+      "detail": null
+    },
+    "S_out_degree_preserved": {
+      "ok": true,
+      "detail": null
+    },
+    "S_mask_differs_from_F_dir": {
+      "ok": true,
+      "detail": null
+    },
+    "F_mod_organised_flow_mask": {
+      "ok": true,
+      "detail": null
+    },
+    "F_dir_offmask_zero": {
+      "ok": true,
+      "detail": null
+    },
+    "L_sym_offmask_zero": {
+      "ok": true,
+      "detail": null
+    },
+    "L_ring_offmask_zero": {
+      "ok": true,
+      "detail": null
+    },
+    "S_offmask_zero": {
+      "ok": true,
+      "detail": null
+    },
+    "F_mod_offmask_zero": {
+      "ok": true,
+      "detail": null
+    },
+    "params_F_dir_within_1pct": {
+      "ok": true,
+      "detail": {
+        "count": 20768,
+        "rel": 0.0
+      }
+    },
+    "params_F_dir_equals_frozen": {
+      "ok": true,
+      "detail": 20768
+    },
+    "params_L_sym_within_1pct": {
+      "ok": true,
+      "detail": {
+        "count": 20768,
+        "rel": 0.0
+      }
+    },
+    "params_L_sym_equals_frozen": {
+      "ok": true,
+      "detail": 20768
+    },
+    "params_L_ring_within_1pct": {
+      "ok": true,
+      "detail": {
+        "count": 20768,
+        "rel": 0.0
+      }
+    },
+    "params_L_ring_equals_frozen": {
+      "ok": true,
+      "detail": 20768
+    },
+    "params_S_within_1pct": {
+      "ok": true,
+      "detail": {
+        "count": 20768,
+        "rel": 0.0
+      }
+    },
+    "params_S_equals_frozen": {
+      "ok": true,
+      "detail": 20768
+    },
+    "params_F_mod_within_1pct": {
+      "ok": true,
+      "detail": {
+        "count": 20768,
+        "rel": 0.0
+      }
+    },
+    "params_F_mod_equals_frozen": {
+      "ok": true,
+      "detail": 20768
+    },
+    "zero_fanin_init_does_not_raise": {
+      "ok": true,
+      "detail": null
+    },
+    "zero_fanin_row_remains_zero": {
+      "ok": true,
+      "detail": null
+    },
+    "rnn_macs_depth_1": {
+      "ok": true,
+      "detail": 82944
+    },
+    "ops_F_dir_depth_1_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "ops_L_sym_depth_1_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "ops_L_ring_depth_1_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "ops_S_depth_1_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "ops_F_mod_depth_1_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "rnn_macs_depth_2": {
+      "ok": true,
+      "detail": 157696
+    },
+    "ops_F_dir_depth_2_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "ops_L_sym_depth_2_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "ops_L_ring_depth_2_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "ops_S_depth_2_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "ops_F_mod_depth_2_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "rnn_macs_depth_3": {
+      "ok": true,
+      "detail": 232448
+    },
+    "ops_F_dir_depth_3_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "ops_L_sym_depth_3_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "ops_L_ring_depth_3_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "ops_S_depth_3_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "ops_F_mod_depth_3_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "rnn_macs_depth_4": {
+      "ok": true,
+      "detail": 307200
+    },
+    "ops_F_dir_depth_4_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "ops_L_sym_depth_4_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "ops_L_ring_depth_4_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "ops_S_depth_4_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "ops_F_mod_depth_4_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "rnn_macs_depth_5": {
+      "ok": true,
+      "detail": 381952
+    },
+    "ops_F_dir_depth_5_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "ops_L_sym_depth_5_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "ops_L_ring_depth_5_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "ops_S_depth_5_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "ops_F_mod_depth_5_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "rnn_macs_depth_6": {
+      "ok": true,
+      "detail": 456704
+    },
+    "ops_F_dir_depth_6_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "ops_L_sym_depth_6_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "ops_L_ring_depth_6_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "ops_S_depth_6_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "ops_F_mod_depth_6_within_5pct": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "world_permutations": {
+      "ok": true,
+      "detail": null
+    },
+    "train_n": {
+      "ok": true,
+      "detail": 2176
+    },
+    "val_n": {
+      "ok": true,
+      "detail": 512
+    },
+    "train_depths": {
+      "ok": true,
+      "detail": null
+    },
+    "val_depth_3_only": {
+      "ok": true,
+      "detail": null
+    },
+    "train_depth_counts": {
+      "ok": true,
+      "detail": {
+        "1": 128,
+        "2": 512,
+        "3": 1536
+      }
+    },
+    "held_seq_count": {
+      "ok": true,
+      "detail": 16
+    },
+    "no_train_val_overlap": {
+      "ok": true,
+      "detail": null
+    },
+    "no_duplicate_train": {
+      "ok": true,
+      "detail": null
+    },
+    "no_duplicate_val": {
+      "ok": true,
+      "detail": null
+    },
+    "rnn_input_step_dim": {
+      "ok": true,
+      "detail": null
+    },
+    "all_depth1_trained": {
+      "ok": true,
+      "detail": null
+    },
+    "all_depth2_trained": {
+      "ok": true,
+      "detail": null
+    },
+    "val_sequences_are_held": {
+      "ok": true,
+      "detail": null
+    },
+    "held_seq_all_starts": {
+      "ok": true,
+      "detail": null
+    },
+    "step1_start_onehot": {
+      "ok": true,
+      "detail": null
+    },
+    "unique_answers_among_K": {
+      "ok": true,
+      "detail": null
+    },
+    "preferential_at_most_5": {
+      "ok": true,
+      "detail": {
+        "max_pref": 5
+      }
+    },
+    "F_dir_forward_finite": {
+      "ok": true,
+      "detail": null
+    },
+    "F_dir_depth1_finite": {
+      "ok": true,
+      "detail": null
+    },
+    "padded_readout_matches_own_step": {
+      "ok": true,
+      "detail": null
+    },
+    "per_step_loss_finite": {
+      "ok": true,
+      "detail": 3.464932680130005
+    },
+    "per_step_states_depth3": {
+      "ok": true,
+      "detail": [
+        3,
+        1,
+        256
+      ]
+    },
+    "bits_zero_at_chance": {
+      "ok": true,
+      "detail": 0.0
+    },
+    "tag13_refused_before_budget": {
+      "ok": true,
+      "detail": null
+    },
+    "pilot_step1_synthetic_pass": {
+      "ok": true,
+      "detail": {
+        "bar_a_0_70_at_least_one_primary_val_d3_sys": true,
+        "bar_b_0_35_each_primary_val_d3_sys": true,
+        "all_bars_met": true,
+        "F_mod_reported_only": 0.01,
+        "accuracies_val_d3_sys": {
+          "F_dir": 0.7,
+          "L_sym": 0.35,
+          "L_ring": 0.35,
+          "S": 0.35,
+          "F_mod": 0.01
+        }
+      }
+    },
+    "pilot_step1_synthetic_fail_each": {
+      "ok": true,
+      "detail": {
+        "bar_a_0_70_at_least_one_primary_val_d3_sys": true,
+        "bar_b_0_35_each_primary_val_d3_sys": false,
+        "all_bars_met": false,
+        "F_mod_reported_only": 0.2,
+        "accuracies_val_d3_sys": {
+          "F_dir": 0.7,
+          "L_sym": 0.2,
+          "L_ring": 0.2,
+          "S": 0.2,
+          "F_mod": 0.2
+        }
+      }
+    }
+  },
+  "pass": true,
+  "tag13_generated": false,
+  "param_counts": {
+    "F_dir": 20768,
+    "L_sym": 20768,
+    "L_ring": 20768,
+    "S": 20768,
+    "F_mod": 20768
+  },
+  "ops": {
+    "1": 82944,
+    "2": 157696,
+    "3": 232448,
+    "4": 307200,
+    "5": 381952,
+    "6": 456704
+  },
+  "rng_ids_checked": [
+    5010101,
+    5010102,
+    5010103,
+    5010105,
+    5010106,
+    5010107,
+    5010109,
+    5010110,
+    5010111,
+    5010112,
+    5010114,
+    5010116,
+    5010117,
+    5010201,
+    5010202,
+    5010203,
+    5010205,
+    5010206,
+    5010207,
+    5010209,
+    5010210,
+    5010211,
+    5010212,
+    5010214,
+    5010216,
+    5010217,
+    5010301,
+    5010302,
+    5010303,
+    5010305,
+    5010306,
+    5010307,
+    5010309,
+    5010310,
+    5010311,
+    5010312,
+    5010314,
+    5010316,
+    5010317,
+    5010401,
+    5010402,
+    5010403,
+    5010405,
+    5010406,
+    5010407,
+    5010409,
+    5010410,
+    5010411,
+    5010412,
+    5010414,
+    5010416,
+    5010417,
+    5010501,
+    5010502,
+    5010503,
+    5010505,
+    5010506,
+    5010507,
+    5010509,
+    5010510,
+    5010511,
+    5010512,
+    5010514,
+    5010516,
+    5010517
+  ],
+  "held_seqs": [
+    [
+      0,
+      0,
+      2
+    ],
+    [
+      0,
+      0,
+      3
+    ],
+    [
+      0,
+      3,
+      0
+    ],
+    [
+      1,
+      0,
+      0
+    ],
+    [
+      1,
+      0,
+      1
+    ],
+    [
+      1,
+      1,
+      1
+    ],
+    [
+      1,
+      1,
+      2
+    ],
+    [
+      1,
+      2,
+      3
+    ],
+    [
+      1,
+      3,
+      2
+    ],
+    [
+      2,
+      0,
+      1
+    ],
+    [
+      2,
+      3,
+      0
+    ],
+    [
+      2,
+      3,
+      1
+    ],
+    [
+      3,
+      0,
+      3
+    ],
+    [
+      3,
+      1,
+      1
+    ],
+    [
+      3,
+      3,
+      0
+    ],
+    [
+      3,
+      3,
+      3
+    ]
+  ],
+  "zero_fanin_units": {
+    "F_dir": [],
+    "L_sym": [],
+    "L_ring": [],
+    "S": [],
+    "F_mod": []
+  },
+  "pf_j30_source_commit": "807089b9d96d8098274941a64d6f57015a7dc98b"
+}
