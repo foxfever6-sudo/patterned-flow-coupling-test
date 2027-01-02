@@ -1,6 +1,7 @@
 # PF-J32 — Redesign After PF-J31 Pilot Floor Failure: Disentangling Organised Flow from Local Wiring in Compositional Fixed-World Sequential Reasoning
 
-**Status:** Protocol (revision 1): pre-code; pushed with Jessica's explicit yes (protocol only); no code, no seeds generated, no run.  
+**Status:** Code written (pre-pilot, pre-code-audit). Independent code audit has not yet run. The learnability pilot has not been run. Calibration and confirmatory test remain sealed.  
+**Exploratory label:** Exploratory: code and pilot only, with AI-only audits and no human auditor. Not a conformant pre-registered confirmatory study at this stage.  
 **Audit status:** All protocol, pre-code and code audits in this workflow to date are **AI-only, with no human auditor**. Jessica Fox (PI) decides conformance classification.
 
 ## Purpose
@@ -20,13 +21,37 @@ PF-J32 retains the scientific question and five-arm design of PF-J31 (`F_dir` vs
 - **Calibration (`10` seeds):** `24101–24110`
 - **Confirmatory test (`n = 50` seeds):** `24201–24250`
 
-## Contents (Local Draft Only)
+Calibration seeds `24101–24110` and test seeds `24201–24250` have not been instantiated. Pilot seeds `24002–24005` have not been instantiated. No worlds, queries, training, or `tag = 13` streams have been generated.
 
-- `PROTOCOL.md` — Pre-registration protocol (revision 1).
+## Contents
+
+- `PROTOCOL.md` — Pre-registration protocol (revision 1). Byte-unchanged from the protocol-only commit.
+- `SEED_CHECK.md` — Repository-wide seed and `STREAM_BASE` collision check. Byte-unchanged from the protocol-only commit.
 - `README.md` — This overview.
-- `SEED_CHECK.md` — Repository-wide seed and `STREAM_BASE` collision check.
-- `AUDIT.md` — Self-audit report (AI-only, no human auditor) and firewall file-read log.
+- `src/pf_j32.py` — Five-arm implementation, seed/tag firewall, sequential pilot gates, and `--stage static-masks`.
+- `src/analyze.py` — Standalone pure-read pilot analysis. Does not import `src/pf_j32.py`.
+
+`PROTOCOL.md` and `SEED_CHECK.md` still carry some pre-push draft phrasing, left byte-unchanged as required: `PROTOCOL.md` line 8 (`Proposed target folder (upon PI approval to push)`), `PROTOCOL.md` line 11 (`Pre-registration protocol draft only. Nothing in this document authorises code, a commit, a push, a pilot, calibration, a test, or any seed generation.`), and `SEED_CHECK.md` line 9 (`PF-J32 Proposed Fresh Ranges`).
+
+## Implementation notes
+
+- Source pins: task/world/training/readout conventions from `pf-j30-compositional-fixed-world/src/pf_j30.py` at `807089b9d96d8098274941a64d6f57015a7dc98b`; `S` / `F_mod` mask wiring and standalone-analysis isolation from `pf-j31-locality-vs-flow/src/pf_j31.py` at `6260184386017925bf27b35c3cbba02361de1a2c`, with `STREAM_BASE = 2610000`.
+- RNG: `np.random.default_rng(2610000 + seed * 100 + tag)`. Pilot-stage firewall assert-refuses calibration seeds `24101–24110`, test seeds `24201–24250`, and reserved/confirmatory tags (`4, 8, 15, 18–23, 99`, plus `13` until a Step 1 pass, plus `20–22`).
+- Pilot: fixed `lr = 3e-3`, `wd = 1e-4`. Train `25,000` first. Train `50,000` from scratch from the same initialisation and the same `tag = 6` data-order prefix only if `25,000` fails Step 1 or Step 2. Step 1: at least one primary arm `>= 0.70` and each primary arm `>= 0.35` on pooled `val_d3_sys`. `tag = 13` is instantiated only for a budget that passed Step 1. Step 2 fails iff all four primary arms `< 0.20` pooled on held-out depths `4–6`. Select the smallest budget passing both; otherwise stop for redesign. No arm comparison in gating.
+- Held-out generator shared by `tag = 13` and `tag = 20`: depths `4, 5, 6` in order, without replacement from sorted lists, all queries before candidate sets within each depth (PF-J30/PF-J31 convention; audit note NB2). `tag = 20` remains hard-refused in this pre-pilot code.
+- Zero-fan-in rule: if any `F_mod` unit has `in_degree(i) == 0`, row `i` of `W` stays zero, no RNG draws are consumed for that row, and no exception is raised.
+- `--stage static-masks` is restricted to seed `24001` only. `--stage calibrate` and `--stage test` raise. `--stage` is required so a bare invocation cannot start the pilot.
+- Deviation logging, when a later authorised pilot runs, writes `results/pilot_summary.json["execution_deviations"]`, `results/pilot_run_info.json["execution_deviations"]`, and this README, per protocol §9.
+- This commit implements the learnability-pilot code only. Calibration and confirmatory-test stages are hard-disabled pending later PI approval.
+
+## Pre-pilot check
+
+`--stage static-masks` was run on seed `24001` only after the code was written and before this commit. It built `F_dir` / `L_sym` / `L_ring` / `S` / `F_mod` masks, verified `nnz = 3,072`, `k_in = k_out = 12` and `0` self-loops on the four primary arms, `L_sym` / `L_ring` symmetry, `F_mod` organised-flow support, parameter count `20,768`, and the zero-fan-in init path. It instantiated tags `2` (`F_mod` mask), `3` (`S` rewiring) and `5` (synthetic zero-fan-in `F_mod` init) on seed `24001` only. It refused seeds `24002–24005` for this pre-pilot check, refused calibration/test seeds, and refused `tag = 13`. No worlds, queries, training, calibration seeds, or test seeds were generated. Output is recorded below after the check.
+
+Command: `python3 src/pf_j32.py --stage static-masks --seed 24001`
+
+Result: `pass: true`, `seeds: [24001]`, `tag13_generated: false`, `worlds_generated: false`, `queries_generated: false`, `training_ran: false`. All recorded checks were `ok: true`, including `rng_formula` (`5010101`), `stream_base` (`2610000`), primary-arm `nnz = 3072` / `k_in = k_out = 12` / no self-loops, `F_dir` stage counts `{intra: 1024, forward: 2048, backward: 0, other: 0}`, `L_sym` stage counts `{intra: 1024, forward: 1024, backward: 1024, other: 0}`, `S` degree preservation from `F_dir`, `F_mod` organised-flow support, all five arms `params = 20768`, zero-fan-in init with no raise and a zero row, firewall refusal of calibration/test seeds and reserved tags, refusal of other pilot seeds for this pre-pilot check, Step 1 synthetic pass/fail logic at `0.70` / `0.35`, and Step 2 synthetic floor logic at `0.20`. A follow-up invocation with `--seed 24002` raised `ForbiddenSeed` and instantiated no stream.
 
 ## Governance
 
-Do not commit, push, write code, generate seeds, or run any stage without Jessica Fox's explicit yes at each gate: protocol freeze → pre-code audit → code → independent code audit → pilot → calibration → confirmatory test.
+Do not run the pilot, generate study worlds/queries, touch calibration or test seeds, or proceed to calibration or confirmatory test without Jessica Fox's explicit yes at each remaining gate: independent code audit → pilot → calibration → confirmatory test.
